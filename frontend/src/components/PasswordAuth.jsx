@@ -15,12 +15,11 @@ import { dateLocale } from '../lib/i18n-core.js'
 import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem } from '../lib/api.js'
 import { askAddDeviceData } from '../sheets.jsx'
 import { Row, Button } from './ui.jsx'
+import PasswordInput from './PasswordInput.jsx'
 import { adoptToken } from '../lib/remote.js'
 import { MOBILE } from '../lib/mobile.js'
 
-// The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
-// answered without a round trip. The server still decides.
-export const MIN_PASSWORD = 10
+// No length or format rule (api/password.js passwordProblem): a password only has to be there.
 export const passwordOn = config => !!config?.password_login
 // An address the way the server stores and compares it (nameKey in api/password.js): NFKC,
 // trimmed, lower-cased.
@@ -35,7 +34,6 @@ export const looksLikeEmail = s => {
 
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
-const length = s => [...String(s || '')].length
 const errStyle = { color: 'var(--red)', marginTop: 10 }
 
 // "in 5 minutes" in the UI language, for how long a pause (429, Retry-After) still lasts.
@@ -52,7 +50,7 @@ export function passwordError(e) {
   if (e?.status === 429 || code === 'locked') return t('Too many attempts. Try again {0}.', fmtIn(e?.data?.retryAfter || 60))
   switch (code) {
     case 'bad-credentials': return t('Wrong name, e-mail or password.')
-    case 'too-short': return t('Use at least {0} characters.', MIN_PASSWORD)
+    case 'too-short': return t('Enter your password.')
     case 'too-long': return t('That password is too long.')
     case 'too-common': return t('That password is too easy to guess. Try a longer one, or a few random words strung together.')
     case 'name-taken': return t('Another profile already signs in with this name.')
@@ -106,7 +104,7 @@ export function PasswordSignInSheet({ close, onPasskey }) {
     const bad = !n ? t('Enter your name or e-mail.')
       : !reset && !pw ? t('Enter your password.')
       : reset && !code.trim() ? t('Enter the reset code.')
-      : reset && length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : reset && !next ? t('Enter your password.')
       // A typo here is only found at the next sign-in, and fixing it takes another code.
       : reset && next !== again ? t('The two passwords are not the same.')
       : null
@@ -131,13 +129,12 @@ export function PasswordSignInSheet({ close, onPasskey }) {
         <input className="input" name="reset-code" autoComplete="one-time-code" placeholder={t('Reset code')} maxLength={20}
           value={code} onChange={e => setCode(e.target.value.toUpperCase())} {...field} style={codeStyle} />
         <div style={{ height: 10 }} />
-        <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('New password')}
+        <PasswordInput className="input" name="new-password" autoComplete="new-password" placeholder={t('New password')}
           value={next} onChange={e => setNext(e.target.value)} />
         <div style={{ height: 10 }} />
-        <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
+        <PasswordInput className="input" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
           value={again} onChange={e => setAgain(e.target.value)} />
-        <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
-      </> : <input className="input" type="password" name="password" autoComplete="current-password" placeholder={t('Password')}
+      </> : <PasswordInput className="input" name="password" autoComplete="current-password" placeholder={t('Password')}
         value={pw} onChange={e => setPw(e.target.value)} />}
       {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
       <div style={{ height: 12 }} />
@@ -173,7 +170,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     const bad = !n ? t('Enter a name')
       : mail && !looksLikeEmail(mail) ? t('That is not an e-mail address.')
       : inviteOnly && !code.trim() ? t('An invite code is required')
-      : length(pw) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : !pw ? t('Enter your password.')
       : pw !== again ? t('The two passwords are not the same.')
       : null
     if (bad) { setErr(bad); return }
@@ -201,12 +198,11 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
     <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('Password')}
+    <PasswordInput className="input" name="new-password" autoComplete="new-password" placeholder={t('Password')}
       value={pw} onChange={e => setPw(e.target.value)} />
     <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
+    <PasswordInput className="input" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
       value={again} onChange={e => setAgain(e.target.value)} />
-    <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
     {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
     <div style={{ height: 12 }} />
     <Button type="submit" variant="primary" disabled={busy}>{t('Create profile')}</Button>
@@ -280,7 +276,7 @@ export function ProveOwner({ passkey, password, onProof, explain = passwordError
       {withPasskey && <div className="dim small" style={{ margin: '14px 0 8px', textAlign: 'center' }}>{t('or with your password')}</div>}
       {/* Tells a password manager which account the password belongs to. */}
       <input type="text" name="username" autoComplete="username" value={name} readOnly hidden />
-      <input className="input" type="password" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
+      <PasswordInput className="input" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
         value={pw} onChange={e => setPw(e.target.value)} />
       <div style={{ height: 10 }} />
       <Button type="submit" variant={withPasskey && !danger ? 'plain' : main} disabled={busy}>{submitText || t('Continue')}</Button>
@@ -344,7 +340,7 @@ export function PasswordSheet({ status, close, done }) {
   const save = async withPasskey => {
     if (busy) return
     const bad = !withPasskey && !current ? t('Enter your password.')
-      : length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : !next ? t('Enter your password.')
       : next !== again ? t('The two passwords are not the same.')
       : null
     if (bad) { setErr(bad); return }
@@ -370,16 +366,15 @@ export function PasswordSheet({ status, close, done }) {
       {/* Tells a password manager which account the new password belongs to. */}
       <input type="text" name="username" autoComplete="username" value={status.name} readOnly hidden />
       {status.set && <>
-        <input className="input" type="password" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
+        <PasswordInput className="input" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
           value={current} onChange={e => setCurrent(e.target.value)} />
         <div style={{ height: 10 }} />
       </>}
-      <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('New password')}
+      <PasswordInput className="input" name="new-password" autoComplete="new-password" placeholder={t('New password')}
         value={next} onChange={e => setNext(e.target.value)} />
       <div style={{ height: 10 }} />
-      <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
+      <PasswordInput className="input" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
         value={again} onChange={e => setAgain(e.target.value)} />
-      <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
       {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
       <div style={{ height: 12 }} />
       <Button type="submit" variant="primary" disabled={busy}>{status.set ? t('Save') : t('Confirm with passkey & save')}</Button>

@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "बिना वज़न वाले व्यायामों में एलीट+ ट्रेनिंग करने वालों के 99.5वें पर्सेंटाइल से शुरू होता है: 200 में एक।",
   "An estimate from your logged sets, not an official result.": "आपके दर्ज किए सेट से एक अनुमान, आधिकारिक परिणाम नहीं।",
   "What Elite+ means": "एलीट+ का मतलब",
+  "Show password": "पासवर्ड दिखाएँ",
+  "Hide password": "पासवर्ड छिपाएँ",
 }

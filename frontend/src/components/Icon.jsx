@@ -110,6 +110,9 @@ const P = {
   sun: <><circle cx="12" cy="12" r="4.4" /><path d="M12 3.6v2M12 18.4v2M20.4 12h-2M5.6 12h-2M17.94 6.06l-1.42 1.42M7.48 16.52l-1.42 1.42M17.94 17.94l-1.42-1.42M7.48 7.48 6.06 6.06" /></>,
   key: <><circle cx="8.2" cy="15.8" r="3.8" /><path d="m10.9 13.1 8-8M16.6 7.4l2 2M14.6 9.4l2 2" /></>,
   lock: <><rect x="5" y="10.4" width="14" height="10" rx="2.8" /><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6" /></>,
+  // a password shown (eye) and hidden again (eye.off), components/PasswordInput.jsx
+  eye: <><path d="M2.8 12c2.2-4.1 5.3-6.2 9.2-6.2s7 2.1 9.2 6.2c-2.2 4.1-5.3 6.2-9.2 6.2S5 16.1 2.8 12Z" /><circle cx="12" cy="12" r="3" /></>,
+  'eye.off': <><path d="M9.9 6.1A9.4 9.4 0 0 1 12 5.8c3.9 0 7 2.1 9.2 6.2a14.6 14.6 0 0 1-2.3 3.2M14.1 17.9a9.4 9.4 0 0 1-2.1.3c-3.9 0-7-2.1-9.2-6.2a14.6 14.6 0 0 1 2.3-3.2M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m4 4 16 16" /></>,
   envelope: <><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m4.5 7 7.5 6 7.5-6" /></>,
   // the connection to the server (components/SyncBanner.jsx): there, and not there
   cloud: <path d="M7 18.2h10.2a3.6 3.6 0 0 0 .1-7.2 5.4 5.4 0 0 0-10.4.6A3.3 3.3 0 0 0 7 18.2Z" />,

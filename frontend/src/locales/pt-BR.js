@@ -3026,4 +3026,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Nos exercícios sem carga, o Elite+ começa no percentil 99,5 de quem treina: uma pessoa em 200.",
   "An estimate from your logged sets, not an official result.": "Uma estimativa a partir das séries que você registrou, não um resultado oficial.",
   "What Elite+ means": "O que significa Elite+",
+  "Show password": "Mostrar senha",
+  "Hide password": "Ocultar senha",
 }

@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "无负重动作中，精英+ 从训练人群的第 99.5 百分位开始：200 人中的 1 人。",
   "An estimate from your logged sets, not an official result.": "根据你记录的组数估算，并非正式成绩。",
   "What Elite+ means": "精英+ 是什么意思",
+  "Show password": "显示密码",
+  "Hide password": "隐藏密码",
 }

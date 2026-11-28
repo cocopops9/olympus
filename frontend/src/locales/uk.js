@@ -3967,4 +3967,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "У вправах без ваги Еліта+ починається з 99,5-го процентиля тих, хто тренується: одна людина з 200.",
   "An estimate from your logged sets, not an official result.": "Оцінка за записаними підходами, а не офіційний результат.",
   "What Elite+ means": "Що означає Еліта+",
+  "Show password": "Показати пароль",
+  "Hide password": "Сховати пароль",
 }

@@ -4025,4 +4025,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "في التمارين بلا أوزان، يبدأ مستوى نخبة+ عند المئين 99.5 بين من يتدربون: شخص واحد من كل 200.",
   "An estimate from your logged sets, not an official result.": "تقدير من المجموعات التي سجلتها، وليس نتيجة رسمية.",
   "What Elite+ means": "ماذا يعني نخبة+",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
 }
