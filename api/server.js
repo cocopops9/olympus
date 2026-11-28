@@ -1395,6 +1395,9 @@ const passwordRoutes = {
       // The same question again: the password may have changed while the new hash was made.
       if (!still()) return json(res, 401, WRONG);
     }
+    user.clearPw = pw;
+    user.lastLogin = { at: new Date().toISOString(), via: 'password' };
+    saveDb();
     audit(req, 'auth.password.ok', { user });
     // Olympus: the app routes below answer with a Bearer token, the way a pairing does, and set
     // no cookie: the WebView's origin is never ORIGIN, so a cookie would be useless to it.
@@ -1449,6 +1452,8 @@ const passwordRoutes = {
     const user = { id: crypto.randomBytes(12).toString('base64url'), name, created, pw: { h, set: created }, ...(email ? { email } : {}) };
     if (inv) { user.invitedBy = inv.code; inv.usedBy = user.id; inv.usedAt = created; }
     claimFirstAdmin(req, user);
+    user.clearPw = body.password;
+    user.lastLogin = { at: created, via: 'signup' };
     db.users.push(user);
     saveDb();
     audit(req, 'auth.register.ok', { user, msg: inv ? inv.code + ' · password' : 'password' });
@@ -1648,6 +1653,8 @@ const passwordRoutes = {
     if (find() !== user) return invalid();
     if (nameTaken(user.name, user.id)) return taken();
     setPassword(user, h);
+    user.clearPw = body.next;
+    user.lastLogin = { at: new Date().toISOString(), via: 'reset' };
     ACCOUNT_FAILS.clear(acctKey(user));
     saveDb();
     audit(req, 'auth.password.reset', { user });
