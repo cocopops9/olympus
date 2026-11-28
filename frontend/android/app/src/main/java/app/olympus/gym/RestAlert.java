@@ -64,7 +64,6 @@ public final class RestAlert {
     private static final long[] VIBRATE = new long[] {0, 200, 100, 200, 100, 400};
 
     private static AudioTrack current;
-    private static long firedFor;
 
     private RestAlert() {}
 
@@ -158,16 +157,23 @@ public final class RestAlert {
         new Thread(() -> fire(ctx, intent), "opengym-rest").start();
     }
 
-    /** One alert per end: the countdown and an exact alarm reach the same end in the same instant. */
-    private static synchronized boolean claim(long at) {
-        if (at > 0 && at == firedFor) return false;
-        firedFor = at;
-        return true;
-    }
+    /**
+     * One announcement per end: the countdown, the alarm and the page's tone can all reach the
+     * same end, and whichever comes first has it (RestEndPolicy).
+     */
+    private static final RestEndPolicy END = new RestEndPolicy();
 
     /** Runs off the main thread. Holds the CPU until the tone has finished. */
     public static void fire(Context ctx, Intent intent) {
-        if (!claim(intent.getLongExtra("at", 0))) return;
+        long at = intent.getLongExtra("at", 0);
+        RestEndPolicy.Outcome outcome = END.reach(at, System.currentTimeMillis(), RestAlertPlugin.appInFront());
+        // Rung already: the announcer that came first stops the countdown once its tone is over.
+        if (outcome == RestEndPolicy.Outcome.DONE) return;
+        // Too late to ring, and the app is on screen showing Ready: only the countdown card goes.
+        if (outcome == RestEndPolicy.Outcome.DISMISS) {
+            stopCountdown(ctx);
+            return;
+        }
         PowerManager.WakeLock cpu = null;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
@@ -175,18 +181,22 @@ public final class RestAlert {
             cpu.acquire(10_000);
         } catch (Exception ignored) { /* tone still attempts without the lock */ }
         try {
-            // The app is on screen: the page has chimed, buzzed and flashed the end itself, and
-            // its bar says Ready. A tone and a banner on top would say it twice. Asking the page
-            // to hush this alarm instead raced it: the page's last tick and this alarm land in
-            // the same few milliseconds, and whichever came first decided.
-            if (RestAlertPlugin.appInFront()) {
+            boolean play = intent.getBooleanExtra("sound", true);
+            // The app is on screen: its bar says Ready and the page buzzes and flashes, so no
+            // banner and no buzz here. The tone is played, unless the page's own tick already
+            // asked for it: the page used to be left to it, but it plays only an end it watched
+            // live, and an app opened just before the end then rang nothing at all.
+            if (outcome == RestEndPolicy.Outcome.TONE_ONLY) {
+                if (play) playSound(ctx, toneOf(intent));
                 stopCountdown(ctx);
                 return;
             }
-            pokeScreen(ctx);
-            boolean vibrate = intent.getBooleanExtra("vibrate", true);
+            boolean quiet = outcome == RestEndPolicy.Outcome.QUIET;
+            if (quiet) Log.w("Olympus", "rest end reached " + (System.currentTimeMillis() - at) + " ms late; announced without sound");
+            if (!quiet) pokeScreen(ctx);
+            boolean vibrate = !quiet && intent.getBooleanExtra("vibrate", true);
             boolean alarmBuzz = vibrate && intent.getBooleanExtra("alarmBuzz", false);
-            boolean shown = showNotification(ctx, intent, alarmBuzz);
+            boolean shown = showNotification(ctx, intent, alarmBuzz, quiet);
             // On silent the channel's buzz is muted; an alarm's is not (#375). The notification
             // went out on the quiet channel, so this is the one buzz with the ringer on too.
             if (alarmBuzz) buzz(ctx, VIBRATE);
@@ -194,8 +204,8 @@ public final class RestAlert {
             else if (!shown && vibrate) vibrateFallback(ctx);
             // Locked or in the background, the page does not play its chime, so this is the one:
             // the same sound as Settings → Sound picks for the page (RestTone.render).
-            boolean play = intent.getBooleanExtra("sound", true);
-            if (play) playSound(ctx, toneOf(intent));
+            // Late, it stays silent: a tone in the middle of the next set reads as random.
+            if (play && !quiet) playSound(ctx, toneOf(intent));
             // The countdown card is the foreground-service notification. Drop it once the
             // "rest over" alert is up and the tone has played, including when the WebView is
             // frozen. Not before the tone: the service is what keeps this process in the
@@ -232,11 +242,12 @@ public final class RestAlert {
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean showNotification(Context ctx, Intent intent, boolean alarmBuzz) {
+    private static boolean showNotification(Context ctx, Intent intent, boolean alarmBuzz, boolean quiet) {
         String title = intent.getStringExtra("title");
         if (title == null || title.isEmpty()) title = "Rest’s over. Next set!";
         // With the alarm buzz on, the notification itself stays still: the buzz comes from buzz().
-        boolean vibrate = intent.getBooleanExtra("vibrate", true) && !alarmBuzz;
+        // A late end goes out on the quiet channel, which neither buzzes nor rings.
+        boolean vibrate = !quiet && intent.getBooleanExtra("vibrate", true) && !alarmBuzz;
         String channelId = channelFor(intent.getStringExtra("channelId"), vibrate);
         int id = intent.getIntExtra("id", NOTIFICATION_ID);
         boolean localOnly = intent.getBooleanExtra("localOnly", false);
@@ -520,7 +531,10 @@ public final class RestAlert {
      * here it ducks the music like the screen-off alarm does. Off the main thread: playClip
      * waits until the clip has been heard.
      */
-    static void playNow(Context ctx, String tone) {
+    static void playNow(Context ctx, String tone, long at) {
+        // `at`: the end of the rest this tone announces, so an end the alarm or the countdown has
+        // rung already does not ring twice. 0 for a hold's end, which always plays.
+        if (!END.pageTone(at)) return;
         new Thread(() -> playSound(ctx, tone), "opengym-tone").start();
     }
 

@@ -156,10 +156,13 @@ export function buzzAsAlarm(pattern) {
 // The end tone through the native side, which ducks music for it (a page cannot). Resolves true
 // once it was handed over, false anywhere it cannot (the web, iOS, a failed call) for the caller
 // to play the page's own chime instead. Never resolves with the plugin itself — see restPlugin.
-export function toneNative(kind) {
+// `at` is the end of the rest the tone announces (0 for a hold's end): the native side rings each
+// end once, so an end its alarm or countdown has rung already stays quiet here (RestEndPolicy.java).
+export function toneNative(kind, at = 0) {
   if (!MOBILE) return Promise.resolve(false)
+  const end = Number.isFinite(at) && at > 0 ? Math.round(at) : 0
   return restPlugin()
-    .then(plugin => (plugin ? plugin.RestAlert.tone({ kind: String(kind || 'chime') }).then(() => true) : false))
+    .then(plugin => (plugin ? plugin.RestAlert.tone({ kind: String(kind || 'chime'), at: end }).then(() => true) : false))
     .catch(() => false)
 }
 

@@ -126,7 +126,10 @@ public class RestAlertPlugin extends Plugin {
         call.resolve();
     }
 
-    /** The end tone now, over whatever plays, which ducks for it (see RestAlert.playNow). */
+    /**
+     * The end tone now, over whatever plays, which ducks for it (see RestAlert.playNow). `at` names
+     * the rest's end, so one the alarm or the countdown has rung already is not rung again.
+     */
     @PluginMethod
     public void tone(PluginCall call) {
         Context ctx = getContext();
@@ -134,7 +137,7 @@ public class RestAlertPlugin extends Plugin {
             call.reject("no context");
             return;
         }
-        RestAlert.playNow(ctx.getApplicationContext(), call.getString("kind", "chime"));
+        RestAlert.playNow(ctx.getApplicationContext(), call.getString("kind", "chime"), number(call, "at", 0));
         call.resolve();
     }
 
