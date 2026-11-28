@@ -61,7 +61,11 @@ const POLICY_ERRORS = {
   'too-common': 'this password is too easy to guess',
 };
 const WRONG = { error: 'wrong name or password', code: 'bad-credentials' };
-const publicUser = u => ({ id: u.id, name: u.name, admin: !!u.admin, ...(u.founder ? { founder: true } : {}) });
+const publicUser = u => ({ id: u.id, name: u.name, admin: !!u.admin, ...(u.founder ? { founder: true } : {}), ...(u.staff ? { staff: true } : {}) });
+// Who runs the server with the founder: the founder, and the administrators the founder appointed
+// (`staff` on the user record, set in the database by the owner, never by a request). They reach
+// the owner's dashboard and may ban; nobody may ban the founder.
+const runsServer = u => !!(u?.founder || u?.staff);
 const sessionVersion = u => u.sv || 0;
 
 /**
@@ -361,7 +365,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
   // What the owner's dashboard reads: the accounts, every profile's telemetry, the feedback.
   async function ownerData(req) {
     const { user } = await signedIn(req);
-    if (!user.founder) throw new HttpError(403, 'only the owner of this server', 'forbidden');
+    if (!runsServer(user)) throw new HttpError(403, 'only the owner of this server', 'forbidden');
     const users = usersOf(await store.read('db'));
     const docs = await Promise.all(users.map(u => store.read('tel:' + u.id)));
     const tel = Object.fromEntries(users.map((u, i) => [u.id, docs[i]]).filter(([, d]) => d));
@@ -830,10 +834,11 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     // Olympus: the owner bans a profile, or lifts the ban. A banned profile cannot sign in, its
     // sessions stop working (signedIn refuses a disabled account) and it disappears from the
     // social layer (social.js leaves disabled profiles out); nothing of it is deleted, so the ban
-    // can be lifted. The founder cannot be banned, by anyone.
+    // can be lifted. The founder and the appointed administrators (runsServer) may ban; the
+    // founder cannot be banned, by anyone, and nobody bans themselves.
     'POST /api/owner/ban': async req => {
       const { user: me } = await signedIn(req);
-      if (!me.founder) throw new HttpError(403, 'only the owner of this server', 'forbidden');
+      if (!runsServer(me)) throw new HttpError(403, 'only the owner of this server', 'forbidden');
       const body = await readJson(req);
       const id = text(body.id), on = body.on !== false;
       let out = { status: 404, body: { error: 'no such profile', code: 'not-found' } };
@@ -842,6 +847,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
         const u = usersOf(db).find(x => x.id === id);
         if (!u) return;
         if (u.founder) { out = { status: 400, body: { error: 'the owner cannot be banned', code: 'founder' } }; return; }
+        if (u.id === me.id) { out = { status: 400, body: { error: 'you cannot ban yourself', code: 'self' } }; return; }
         if (on) u.disabled = true; else delete u.disabled;
         set('db', db);
         out = { status: 200, body: { ok: true, banned: on } };
@@ -1079,7 +1085,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     'GET /api/social/discover': async (req, q) => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.discover(me, { before: q.get('before') })) }; },
     'POST /api/social/posts': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.createPost(me, b)) } }; },
     'POST /api/social/posts/edit': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.editPost(me, b)) } }; },
-    'POST /api/social/posts/delete': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: await withSocial(s => s.deletePost(me, text(b.id), { asAdmin: !!me.admin })) }; },
+    'POST /api/social/posts/delete': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: await withSocial(s => s.deletePost(me, text(b.id), { asAdmin: !!(me.admin || me.staff) })) }; },
     'POST /api/social/posts/like': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.like(me, text(b.id), b.like !== false, text(b.kind) || 'heart')) } }; },
     'POST /api/social/posts/comment': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.comment(me, text(b.id), text(b.text))) } }; },
     'POST /api/social/posts/comment/delete': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.deleteComment(me, text(b.id), text(b.commentId))) } }; },

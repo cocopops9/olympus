@@ -52,7 +52,7 @@ import Notifications from './views/Notifications.jsx'
 import Chats, { ChatThread } from './views/Chats.jsx'
 import PostView from './views/PostView.jsx'
 import { startSocialPolling, stopSocialPolling } from './store/useSocial.js'
-import { socialReady } from './lib/social.js'
+import { socialReady, runsServer } from './lib/social.js'
 import CheckIn from './views/CheckIn.jsx'
 import Plan from './views/Plan.jsx'
 import RoutineEdit from './views/RoutineEdit.jsx'
@@ -328,7 +328,7 @@ function Shell() {
               <Route path="/coach/intake" element={<CoachIntake />} />
               <Route path="/coach/proposal" element={<Navigate to="/coach" replace />} />
               <Route path="/coach/setup" element={<CoachSetup />} />
-              <Route path="/owner" element={user?.founder ? <Owner /> : <Navigate to="/home" replace />} />
+              <Route path="/owner" element={runsServer(user) ? <Owner /> : <Navigate to="/home" replace />} />
               <Route path="/admin" element={user?.admin ? <Admin /> : <Navigate to="/home" replace />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>

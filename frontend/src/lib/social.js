@@ -20,6 +20,13 @@ const q = params => {
 }
 const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) })
 
+/**
+ * Whether a profile runs the server: the founder, or an administrator the founder appointed
+ * (`staff`, set by the server). Both get the golden name and the owner's dashboard, where they
+ * may ban; the server checks the same rule on every request (core.js runsServer).
+ */
+export const runsServer = user => !!(user?.founder || user?.staff)
+
 export const searchUsers = text => api('/api/social/search' + q({ q: text })).then(r => r.users || [])
 export const fetchProfile = (id, before) => api('/api/social/profile' + q({ id, before }))
 

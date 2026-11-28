@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { workoutPostSummary, initialsOf, hueOf, socialReady, socialErrorText, fitWithin, followLabel, notificationLine } from './social.js'
+import { workoutPostSummary, initialsOf, hueOf, socialReady, socialErrorText, fitWithin, followLabel, notificationLine, runsServer } from './social.js'
 
 // What a post says about a workout. The server keeps only these fields (api/social.js
 // cleanWorkout), so this is the whole of what other people get to see of a session.
@@ -128,5 +128,15 @@ describe('suggested people', () => {
       { id: 'me', name: 'Me', me: true },
     ])
     expect(list.map(u => u.id)).toEqual(['c', 'b', 'a'])
+  })
+})
+
+describe('who runs the server', () => {
+  it('is the founder or an appointed administrator, nobody else', () => {
+    expect(runsServer({ id: 'c', founder: true })).toBe(true)
+    expect(runsServer({ id: 'o', staff: true })).toBe(true)
+    expect(runsServer({ id: 'a', admin: true })).toBe(false)
+    expect(runsServer({ id: 'n', name: 'Omar' })).toBe(false)
+    expect(runsServer(null)).toBe(false)
   })
 })

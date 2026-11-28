@@ -31,7 +31,7 @@ import { MOBILE, isAndroid, shareExport, shareExportBlob, syncReminder } from '.
 import { NUDGE_COPY, NUDGE_TONES, toneOf } from '../lib/nudge.js'
 import { referencedFiles } from '../lib/media-refs.js'
 import { mediaStore } from '../lib/media-store.js'
-import { socialReady, fetchProfile } from '../lib/social.js'
+import { socialReady, fetchProfile, runsServer } from '../lib/social.js'
 import { Avatar } from '../components/Social.jsx'
 import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../lib/media-owed.js'
@@ -930,9 +930,9 @@ export default function Settings({ page = null, find = null, via = null }) {
       {user && !DEMO && MOBILE && <SignInSection />}
       {/* The phone's account block: the owner's or admin's dashboard. The account's id is the
           server's business, not something a person needs to see or copy. */}
-      {user && !DEMO && MOBILE && (user.founder || user.admin) && <Section title={t('Your account')}>
+      {user && !DEMO && MOBILE && (runsServer(user) || user.admin) && <Section title={t('Your account')}>
         {/* Olympus: the Supabase server has the owner's dashboard instead of the Node server's admin pages. */}
-        {user.founder ? <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} accessory="chevron" onClick={() => nav('/owner')} />
+        {runsServer(user) ? <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} accessory="chevron" onClick={() => nav('/owner')} />
           : <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
       </Section>}
 
