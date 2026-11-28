@@ -39,7 +39,9 @@ test('signup, sign in, the token, wrong passwords and the pause', async () => {
   const ben = await signup(s, 'Ben', PW + ' two');
   assert.equal(ben.user.admin, false);
   assert.equal((await s.call('POST', '/api/app/signup', { body: { name: 'ana', password: PW + ' x', email: 'other@example.com' } })).status, 409);
-  assert.equal((await s.call('POST', '/api/app/signup', { body: { name: 'Cleo', password: 'short', email: 'cleo@example.com' } })).body.code, 'too-short');
+  assert.equal((await s.call('POST', '/api/app/signup', { body: { name: 'Cleo', password: '', email: 'cleo@example.com' } })).body.code, 'too-short');
+  // No length or format rule: a one-character password makes an account.
+  assert.equal((await s.call('POST', '/api/app/signup', { body: { name: 'Dora', password: '1', email: 'dora@example.com' } })).status, 200);
 
   const me = await s.call('GET', '/api/me', { token: ana.token });
   assert.equal(me.status, 200);

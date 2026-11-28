@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Ağırlıksız egzersizlerde Elit+, antrenman yapanların 99,5. yüzdelik diliminde başlar: 200 kişide bir.",
   "An estimate from your logged sets, not an official result.": "Kaydettiğin setlerden bir tahmin, resmi bir sonuç değil.",
   "What Elite+ means": "Elit+ ne demek",
+  "Show password": "Şifreyi göster",
+  "Hide password": "Şifreyi gizle",
 }

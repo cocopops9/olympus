@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "W ćwiczeniach bez obciążenia Elita+ zaczyna się od 99,5. percentyla trenujących: jedna osoba na 200.",
   "An estimate from your logged sets, not an official result.": "Szacunek na podstawie zapisanych serii, nie oficjalny wynik.",
   "What Elite+ means": "Co oznacza Elita+",
+  "Show password": "Pokaż hasło",
+  "Hide password": "Ukryj hasło",
 }

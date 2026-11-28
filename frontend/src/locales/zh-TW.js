@@ -3963,4 +3963,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "無負重動作中，菁英+ 從訓練人群的第 99.5 百分位開始：200 人中的 1 人。",
   "An estimate from your logged sets, not an official result.": "根據你記錄的組數估算，並非正式成績。",
   "What Elite+ means": "菁英+ 是什麼意思",
+  "Show password": "顯示密碼",
+  "Hide password": "隱藏密碼",
 }

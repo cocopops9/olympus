@@ -3981,4 +3981,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "สำหรับท่าที่ไม่มีน้ำหนัก ระดับยอดเยี่ยม+ เริ่มที่เปอร์เซ็นไทล์ที่ 99.5 ของคนที่ออกกำลังกาย: หนึ่งใน 200 คน",
   "An estimate from your logged sets, not an official result.": "ค่าประมาณจากเซ็ตที่คุณบันทึก ไม่ใช่ผลอย่างเป็นทางการ",
   "What Elite+ means": "ระดับยอดเยี่ยม+ หมายถึงอะไร",
+  "Show password": "แสดงรหัสผ่าน",
+  "Hide password": "ซ่อนรหัสผ่าน",
 }

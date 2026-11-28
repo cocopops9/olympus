@@ -57,6 +57,39 @@ describe('an account on the built-in server', () => {
     expect(close).toHaveBeenCalled()
   })
 
+  it('takes any password, one character included: no length or format rule', async () => {
+    await act(async () => root.render(<AccountSheet close={() => {}} mode="signup" />))
+    act(() => { type(field('acct-name'), 'giuseppe_27'); type(field('acct-mail'), 'g@example.com'); type(field('acct-pw'), '1'); type(field('acct-pw2'), '1') })
+    await flush(600)
+    await submit(); await flush()
+    expect(join).toHaveBeenCalledWith('https://olympus.example.org', 'signup', { name: 'giuseppe_27', password: '1', email: 'g@example.com' }, expect.any(Function))
+  })
+
+  it('shows and hides each password with its eye, and keeps what was typed', async () => {
+    await act(async () => root.render(<AccountSheet close={() => {}} mode="signup" />))
+    act(() => { type(field('acct-pw'), 'my secret') })
+    expect(field('acct-pw').type).toBe('password')
+    expect(field('acct-pw2').type).toBe('password')
+    const eye = field('acct-pw').parentElement.querySelector('.pw-eye')
+    expect(eye.getAttribute('aria-label')).toBe('Show password')
+    await act(async () => eye.click())
+    expect(field('acct-pw').type).toBe('text')
+    expect(field('acct-pw').value).toBe('my secret')
+    expect(eye.getAttribute('aria-label')).toBe('Hide password')
+    expect(field('acct-pw2').type).toBe('password')
+    await act(async () => eye.click())
+    expect(field('acct-pw').type).toBe('password')
+  })
+
+  it('switches between Create account and Sign in with the tabs', async () => {
+    await act(async () => root.render(<AccountSheet close={() => {}} mode="signup" />))
+    expect(field('acct-pw2')).not.toBeNull()
+    await act(async () => [...host.querySelectorAll('[role=tab]')].find(b => b.textContent === 'Sign in').click())
+    expect(host.querySelector('h3').textContent).toBe('Sign in')
+    expect(field('acct-pw2')).toBeNull()
+    expect(host.textContent).toContain('Forgot password?')
+  })
+
   it('says a username is taken while it is typed, and does not send the form', async () => {
     mocks.username.mockResolvedValue({ available: false, code: 'name-taken' })
     await act(async () => root.render(<AccountSheet close={() => {}} mode="signup" />))
@@ -67,7 +100,7 @@ describe('an account on the built-in server', () => {
     expect(join).not.toHaveBeenCalled()
   })
 
-  it('stops a bad username, a missing e-mail, a short or mistyped password before asking the server', async () => {
+  it('stops a bad username, a missing e-mail, a missing or mistyped password before asking the server', async () => {
     await act(async () => root.render(<AccountSheet close={() => {}} mode="signup" />))
     act(() => { type(field('acct-name'), 'g!'); type(field('acct-pw'), 'squat bench deadlift'); type(field('acct-pw2'), 'squat bench deadlift') })
     await submit()
@@ -76,9 +109,9 @@ describe('an account on the built-in server', () => {
     await flush(600)
     await submit()
     expect(alertText()).toBe('Enter your e-mail.')
-    act(() => { type(field('acct-mail'), 'g@example.com'); type(field('acct-pw'), 'short'); type(field('acct-pw2'), 'short') })
+    act(() => { type(field('acct-mail'), 'g@example.com'); type(field('acct-pw'), ''); type(field('acct-pw2'), '') })
     await submit()
-    expect(alertText()).toBe('Use at least 10 characters.')
+    expect(alertText()).toBe('Enter your password.')
     act(() => { type(field('acct-pw'), 'squat bench deadlift'); type(field('acct-pw2'), 'squat bench deadlif') })
     await submit()
     expect(alertText()).toBe('The two passwords are not the same.')

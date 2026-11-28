@@ -11,7 +11,8 @@ import { askAddDeviceData } from '../sheets.jsx'
 import { normalizeServerUrl } from '../lib/remote.js'
 import { loadCfAccess, saveCfAccess } from '../lib/cf-access.js'
 import { DEFAULT_SERVER } from '../lib/app-info.js'
-import { MIN_PASSWORD, looksLikeEmail, passwordError } from '../components/PasswordAuth.jsx'
+import { looksLikeEmail, passwordError } from '../components/PasswordAuth.jsx'
+import PasswordInput from '../components/PasswordInput.jsx'
 import { pendingInvite, clearPendingInvite } from '../lib/referral.js'
 import { appConfig, appForgot, appUsername } from '../lib/api.js'
 import { googleAvailable, googleIdToken } from '../lib/google.js'
@@ -129,7 +130,7 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
 
 /* Olympus: an account on the app's own server (lib/app-info.js DEFAULT_SERVER), the way most
    apps do it. Create account: a unique username, an e-mail to recover it with, a password typed
-   twice. Sign in: username or e-mail and the password, with "Forgot password?" sending a 6-digit
+   twice (any password: no length or format rule, api/password.js; the eye shows what was typed). Sign in: username or e-mail and the password, with "Forgot password?" sending a 6-digit
    code to the account's e-mail. Continue with Google where the server has it set up
    (lib/google.js). The session then lasts (90 days, renewed while the app is used): nobody signs
    in again on every start. Creating an account moves what this phone already logged into it
@@ -192,7 +193,8 @@ function useUsernameCheck(name, on) {
   return st
 }
 
-function GoogleButton({ clientId, busy, setBusy, setErr, done, invite }) {
+// `first`: the button leads, and the divider follows it; otherwise the divider comes first.
+function GoogleButton({ clientId, busy, setBusy, setErr, done, invite, first = false }) {
   const joinServer = useStore(s => s.joinServer)
   if (!googleAvailable(clientId)) return null
   const go = async () => {
@@ -206,11 +208,12 @@ function GoogleButton({ clientId, busy, setBusy, setErr, done, invite }) {
     finally { setBusy(false) }
   }
   return <>
-    <div className="acct-or"><span>{t('or')}</span></div>
+    {!first && <div className="acct-or"><span>{t('or')}</span></div>}
     <button type="button" className="acct-google" disabled={busy} onClick={go}>
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       {t('Continue with Google')}
     </button>
+    {first && <div className="acct-or"><span>{t('or')}</span></div>}
   </>
 }
 
@@ -252,7 +255,7 @@ export function AccountSheet({ close, mode: start = 'signup', email: email0 = ''
       bad = !n ? t('Choose a username.') : usernameLocal(n) ? accountError({ code: usernameLocal(n) })
         : user.state === 'bad' ? accountError({ code: user.code })
         : !mail ? t('Enter your e-mail.') : !looksLikeEmail(mail) ? t('That is not an e-mail address.')
-        : [...pw].length < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+        : !pw ? t('Enter your password.')
         : pw !== again ? t('The two passwords are not the same.') : null
     } else if (login) {
       bad = !n ? t('Enter your username or e-mail.') : !pw ? t('Enter your password.') : null
@@ -260,7 +263,7 @@ export function AccountSheet({ close, mode: start = 'signup', email: email0 = ''
       bad = !looksLikeEmail(mail) ? t('Enter the e-mail of your account.') : null
     } else if (reset) {
       bad = code.replace(/\D/g, '').length !== 6 ? t('Enter the 6-digit code from the e-mail.')
-        : [...pw].length < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+        : !pw ? t('Enter your password.')
         : pw !== again ? t('The two passwords are not the same.') : null
     }
     if (bad) { setErr(bad); return }
@@ -302,8 +305,14 @@ export function AccountSheet({ close, mode: start = 'signup', email: email0 = ''
         : <span className="acct-hint dim">{t('3 to 20 letters, digits, dots or underscores.')}</span>
 
   return <div className="acct">
+    <div className="acct-eyebrow">Olympus</div>
     <h3>{title}</h3>
+    {(signup || login) && <div className="acct-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected={signup} className={signup ? 'on' : ''} onClick={() => !signup && go('signup')}>{t('Create account')}</button>
+      <button type="button" role="tab" aria-selected={login} className={login ? 'on' : ''} onClick={() => !login && go('login')}>{t('Sign in')}</button>
+    </div>}
     <div className="muted small acct-lead">{lead}</div>
+    {(signup || login) && <GoogleButton first clientId={cfg?.google_client_id} busy={busy} setBusy={setBusy} setErr={setErr} done={who => done(who, false)} invite={signup ? ref.trim() : ''} />}
     <form onSubmit={submit} noValidate>
       {(signup || login) && <>
         <label className="acct-l" htmlFor="acct-name">{signup ? t('Username') : t('Username or e-mail')}</label>
@@ -324,15 +333,15 @@ export function AccountSheet({ close, mode: start = 'signup', email: email0 = ''
       </>}
       {(signup || login || reset) && <>
         <label className="acct-l" htmlFor="acct-pw">{reset ? t('New password') : t('Password')}</label>
-        <input id="acct-pw" className="input" type="password" name={login ? 'password' : 'new-password'} autoComplete={login ? 'current-password' : 'new-password'}
+        <PasswordInput id="acct-pw" name={login ? 'password' : 'new-password'} autoComplete={login ? 'current-password' : 'new-password'}
           value={pw} onChange={e => setPw(e.target.value)} />
       </>}
       {login && <button type="button" className="acct-link acct-forgot" onClick={() => { setEmail(name.includes('@') ? name.trim() : ''); go('forgot') }}>{t('Forgot password?')}</button>}
       {(signup || reset) && <>
         <label className="acct-l" htmlFor="acct-pw2">{t('Confirm password')}</label>
-        <input id="acct-pw2" className={'input' + (mismatch ? ' invalid' : '')} type="password" name="new-password-again" autoComplete="new-password"
+        <PasswordInput id="acct-pw2" className={'input' + (mismatch ? ' invalid' : '')} name="new-password-again" autoComplete="new-password"
           value={again} onChange={e => setAgain(e.target.value)} />
-        <span className={'acct-hint' + (mismatch ? ' bad' : ' dim')}>{mismatch ? t('The two passwords are not the same.') : t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</span>
+        {mismatch && <span className="acct-hint bad">{t('The two passwords are not the same.')}</span>}
       </>}
       {signup && (showRef
         ? <>
@@ -349,12 +358,10 @@ export function AccountSheet({ close, mode: start = 'signup', email: email0 = ''
         {busy ? t('Connecting…') : signup ? t('Create account') : login ? t('Sign in') : forgot ? t('Send code') : t('Set new password')}</Button>
     </form>
     {reset && <button type="button" className="acct-link acct-center" disabled={busy} onClick={resend}>{t('Send the code again')}</button>}
-    {(signup || login) && <GoogleButton clientId={cfg?.google_client_id} busy={busy} setBusy={setBusy} setErr={setErr} done={who => done(who, false)} invite={signup ? ref.trim() : ''} />}
-    <div className="acct-foot small">
-      {signup ? <>{t('Already have an account?')} <button type="button" className="acct-link" onClick={() => go('login')}>{t('Sign in')}</button></>
-        : login ? <>{t('New to Olympus?')} <button type="button" className="acct-link" onClick={() => go('signup')}>{t('Create account')}</button></>
-          : <button type="button" className="acct-link" onClick={() => go('login')}>{t('Back to sign in')}</button>}
-    </div>
+    {/* Create account and Sign in switch with the tabs above; only the reset steps need a way back. */}
+    {(forgot || reset) && <div className="acct-foot small">
+      <button type="button" className="acct-link" onClick={() => go('login')}>{t('Back to sign in')}</button>
+    </div>}
   </div>
 }
 export const openAccountSheet = (mode, opts = {}) => useUI.getState().openSheet(close => <AccountSheet close={close} mode={mode} email={opts.email || ''} />)
@@ -366,15 +373,16 @@ export default function MobileOnboarding() {
   const [err, setErr] = useState('')
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '86vh', textAlign: 'center' }
   return (
-    <div className="narrow acct-welcome" style={wrap}>
+    <div className={'narrow acct-welcome' + (DEFAULT_SERVER ? ' gold' : '')} style={wrap}>
       <Logo />
-      <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-.028em', margin: '10px 0 4px' }}>Olympus</h1>
+      <h1 className="acct-brand">Olympus</h1>
       {DEFAULT_SERVER ? <>
-        <div className="muted" style={{ marginBottom: 34 }}>{t('Train, follow your progress and share it with friends.')}</div>
-        <Button variant="primary" onClick={() => openAccountSheet('signup')}>{t('Create account')}</Button>
+        <div className="acct-rule" aria-hidden="true"><span /></div>
+        <div className="acct-tag">{t('Train, follow your progress and share it with friends.')}</div>
+        <GoogleButton first clientId={cfg?.google_client_id} busy={busy} setBusy={setBusy} setErr={setErr} done={who => useUI.getState().toast(t('Welcome, {0}', who))} invite={pendingInvite()} />
+        <button type="button" className="acct-cta" onClick={() => openAccountSheet('signup')}>{t('Create account')}</button>
         <div style={{ height: 10 }} />
-        <Button onClick={() => openAccountSheet('login')}>{t('Sign in')}</Button>
-        <GoogleButton clientId={cfg?.google_client_id} busy={busy} setBusy={setBusy} setErr={setErr} done={who => useUI.getState().toast(t('Welcome, {0}', who))} invite={pendingInvite()} />
+        <button type="button" className="acct-cta ghost" onClick={() => openAccountSheet('login')}>{t('Sign in')}</button>
         {err && <div className="small acct-err" role="alert">{err}</div>}
 
         {/* An account is required here: there is no way in without one (lib/guest.js). */}

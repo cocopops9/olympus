@@ -96,7 +96,7 @@ describe('passwordError', () => {
     expect(passwordError(fail(400, { code: 'email-invalid' }))).toBe('That is not an e-mail address.')
     expect(passwordError(fail(409, { code: 'email-taken' }))).toBe('Another profile already uses this e-mail address.')
     expect(passwordError(fail(400, { code: 'too-common' }))).toMatch(/too easy to guess/)
-    expect(passwordError(fail(400, { code: 'too-short' }))).toBe('Use at least 10 characters.')
+    expect(passwordError(fail(400, { code: 'too-short' }))).toBe('Enter your password.')
     expect(passwordError(fail(409, { code: 'last-way-in' }))).toMatch(/only way into your profile/)
     expect(passwordError(fail(429, { code: 'locked', retryAfter: 120 }))).toBe('Too many attempts. Try again in 2 minutes.')
     expect(passwordError(fail(429, { code: 'locked', retryAfter: 30 }))).toBe('Too many attempts. Try again in 30 seconds.')
@@ -136,16 +136,15 @@ describe('PasswordSignInSheet', () => {
     expect(close).not.toHaveBeenCalled()
   })
 
-  it('redeems a reset code with a new password; a too-short or mistyped one is caught before any request', async () => {
+  it('redeems a reset code with a new password of any length; a missing or mistyped one is caught before any request', async () => {
     mocks.passwordResetRedeem.mockResolvedValue({ id: 'u1', name: 'Ana' })
     const host = mount(<PasswordSignInSheet close={() => {}} />)
     act(() => button(host, 'Have a reset code from your admin?').click())
     expect(host.querySelector('h3').textContent).toBe('Reset your password')
     type(byPlaceholder(host, 'Name or e-mail'), 'Ana')
     type(byPlaceholder(host, 'Reset code'), 'k7wq-2mzp-4hxa')
-    type(byPlaceholder(host, 'New password'), 'short')
     await submit(host)
-    expect(alertText(host)).toBe('Use at least 10 characters.')
+    expect(alertText(host)).toBe('Enter your password.')
     expect(mocks.passwordResetRedeem).not.toHaveBeenCalled()
     // A typo would only show at the next sign-in, and cost another code from the admin.
     const again = byPlaceholder(host, 'Repeat the password')
@@ -155,9 +154,11 @@ describe('PasswordSignInSheet', () => {
     await submit(host)
     expect(alertText(host)).toBe('The two passwords are not the same.')
     expect(mocks.passwordResetRedeem).not.toHaveBeenCalled()
-    type(again, 'a brand new passphrase')
+    // No length or format rule: one character is a password.
+    type(byPlaceholder(host, 'New password'), 'x')
+    type(again, 'x')
     await submit(host)
-    expect(mocks.passwordResetRedeem).toHaveBeenCalledWith('Ana', 'K7WQ-2MZP-4HXA', 'a brand new passphrase')
+    expect(mocks.passwordResetRedeem).toHaveBeenCalledWith('Ana', 'K7WQ-2MZP-4HXA', 'x')
     expect(mocks.setUser).toHaveBeenCalled()
   })
 

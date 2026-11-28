@@ -1217,7 +1217,7 @@ const acctKey = u => 'acct:' + u.id;
 const passkeyCount = u => db.creds.filter(c => c.userId === u.id).length;
 const publicUser = u => ({ id: u.id, name: u.name, admin: isAdmin(u) });
 const POLICY_ERRORS = {
-  'too-short': `the password needs at least ${MIN_LENGTH} characters`,
+  'too-short': 'enter a password',
   'too-long': `the password can have at most ${MAX_LENGTH} characters`,
   'too-common': 'this password is too easy to guess'
 };

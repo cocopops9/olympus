@@ -9,6 +9,7 @@ import { t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
 import { PasswordSheet, looksLikeEmail, foldEmail, notReached, useAgainOnceReached } from './PasswordAuth.jsx'
 import { Button, Row, Section, Segmented } from './ui.jsx'
+import PasswordInput from './PasswordInput.jsx'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -127,7 +128,7 @@ export function EmailSheet({ status, close, done }) {
       autoFocus value={email} onChange={e => setEmail(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
     {hasPw && <>
       <div style={{ height: 10 }} />
-      <input className="input" type="password" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
+      <PasswordInput className="input" name="current-password" autoComplete="current-password" placeholder={t('Current password')}
         value={current} onChange={e => setCurrent(e.target.value)} />
     </>}
     {errLine}
@@ -223,7 +224,7 @@ function DeleteSheet({ status, close }) {
     <h3>{t('Delete your profile?')}</h3>
     <p className="muted" style={{ lineHeight: 1.5 }}>{t('Your profile, your training, your posts, photos, likes, comments and follows are deleted for good. This cannot be undone.')}</p>
     {hasPw
-      ? <input className="field" type="password" autoComplete="current-password" value={v} onChange={e => setV(e.target.value)}
+      ? <PasswordInput className="field" autoComplete="current-password" value={v} onChange={e => setV(e.target.value)}
         placeholder={t('Your password')} aria-label={t('Your password')} autoFocus />
       : <input className="field" value={v} onChange={e => setV(e.target.value)} autoCapitalize="characters"
         placeholder={t('Type DELETE to confirm')} aria-label={t('Type DELETE to confirm')} autoFocus />}

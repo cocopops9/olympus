@@ -40,15 +40,12 @@ test('no stored hash, or a malformed one, never verifies — and still does the 
   }
 });
 
-test('policy: length first, then the passwords every script tries first', () => {
-  assert.equal(passwordProblem('short', 'Ana'), 'too-short');
+test('policy: no length or format rule, only a password that is there and a bound on the work', () => {
+  assert.equal(passwordProblem('', 'Ana'), 'too-short', 'empty');
   assert.equal(passwordProblem(12345678901, 'Ana'), 'too-short', 'not a string');
   assert.equal(passwordProblem('x'.repeat(257) + 'yz', 'Ana'), 'too-long');
   assert.equal(passwordProblem('correct horse battery staple '.repeat(9).slice(0, 256), 'Ana'), null, '256 characters are fine');
-  for (const pw of ['Password123!', 'qwerty.2024!!', '1234567890', 'aaaaaaaaaaaa', 'abababababab', 'ana.2024.2024', 'Olympus2026!']) {
-    assert.equal(passwordProblem(pw, 'Ana'), 'too-common', pw);
-  }
-  for (const pw of ['correct horse battery', '日本語のパスワードです', '73920184652', 'Ana likes deadlifts']) {
+  for (const pw of ['1', 'ab', 'short', 'Password123!', '1234567890', 'aaaaaaaaaaaa', 'ana.2024.2024', ' ', 'correct horse battery', '日本語のパスワードです', 'Ana likes deadlifts']) {
     assert.equal(passwordProblem(pw, 'Ana'), null, pw);
   }
 });

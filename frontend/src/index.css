@@ -2546,3 +2546,12 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .cal-legend .cal-rest{width:9px;height:9px;color:var(--indigo);fill:currentColor;margin-inline-end:4px;vertical-align:-1px}
 .cal-legend{flex-wrap:wrap;row-gap:6px}
 .cal-legend span{display:inline-flex;align-items:center;white-space:nowrap}
+
+/* A password field with its eye (components/PasswordInput.jsx): the button sits inside the field's
+   end, and the text stops before it. */
+.pw-wrap{position:relative;display:block;width:100%}
+.pw-wrap > .pw-input{padding-inline-end:52px}
+.pw-eye{position:absolute;inset-block:0;inset-inline-end:2px;width:48px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--label-3);cursor:pointer;font-size:21px;-webkit-tap-highlight-color:transparent}
+.pw-eye[aria-pressed="true"]{color:var(--acc)}
+.pw-eye:focus-visible{outline:2px solid var(--acc);outline-offset:-6px;border-radius:12px}

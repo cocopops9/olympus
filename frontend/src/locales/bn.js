@@ -4049,4 +4049,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "ওজন ছাড়া ব্যায়ামে এলিট+ শুরু হয় যারা অনুশীলন করে তাদের 99.5তম পার্সেন্টাইলে: 200 জনে একজন।",
   "An estimate from your logged sets, not an official result.": "তোমার লগ করা সেট থেকে একটি অনুমান, অফিসিয়াল ফল নয়।",
   "What Elite+ means": "এলিট+ মানে কী",
+  "Show password": "পাসওয়ার্ড দেখাও",
+  "Hide password": "পাসওয়ার্ড লুকাও",
 }

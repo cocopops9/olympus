@@ -25,3 +25,68 @@
 .acct-welcome .acct-link{font-size:15px}
 .acct-welcome .acct-link.small{font-size:13px;font-weight:500}
 .acct-recover{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+
+/* ---- The 2026-11-28 redo: gold on black with cream, like Settings (.wset) and the coaches'
+   medallions (calliope.css). The gold is fixed here, whatever accent the person picked later:
+   these screens come before any choice, and they are the brand. ---- */
+.acct,.acct-welcome.gold{
+  --acct-gold:#e6b43c; --acct-gold-2:#b8861b; --acct-cream:#f6ecd6; --acct-ink:#14110b;
+  --acc:var(--acct-gold); --acc-2:var(--acct-gold-2); --on-acc:var(--acct-ink);
+}
+:root[data-theme="light"] .acct,:root[data-theme="light"] .acct-welcome.gold{
+  --acct-gold:#a87700; --acct-gold-2:#7d5800; --acc:var(--acct-gold); --acc-2:var(--acct-gold-2); --on-acc:#fff;
+}
+
+/* Welcome: a warm light from above, the name in gold, a thin rule with a diamond under it. */
+.acct-welcome.gold{position:relative;isolation:isolate}
+.acct-welcome.gold::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--acct-gold) 22%,transparent),transparent 62%),
+    radial-gradient(90% 40% at 50% 100%,color-mix(in srgb,var(--acct-gold) 8%,transparent),transparent 70%)}
+.acct-brand{font-size:38px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:16px 0 6px;line-height:1.1}
+.acct-welcome.gold .acct-brand{background:linear-gradient(180deg,var(--acct-cream) 0%,var(--acct-gold) 55%,var(--acct-gold-2) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .acct-welcome.gold .acct-brand{background:linear-gradient(180deg,#c99a1e,#7d5800);-webkit-background-clip:text;background-clip:text}
+.acct-rule{display:flex;align-items:center;gap:10px;width:62%;margin:4px auto 14px;color:var(--acct-gold)}
+.acct-rule::before,.acct-rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+.acct-rule::after{transform:scaleX(-1)}
+.acct-rule span{width:7px;height:7px;transform:rotate(45deg);background:currentColor}
+.acct-tag{color:var(--label-2);margin-bottom:34px;line-height:1.45}
+:root:not([data-theme="light"]) .acct-welcome.gold .acct-tag{color:color-mix(in srgb,var(--acct-cream) 72%,transparent)}
+
+/* The two big buttons: gold, and gold outline. */
+.acct-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;border:0;cursor:pointer;
+  font:inherit;font-size:17px;font-weight:700;letter-spacing:.01em;color:var(--on-acc);
+  background:linear-gradient(180deg,var(--acct-gold),var(--acct-gold-2));
+  box-shadow:0 6px 18px color-mix(in srgb,var(--acct-gold) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform var(--fast)}
+.acct-cta:active{transform:scale(.98)}
+.acct-cta.ghost{background:transparent;color:var(--acct-gold);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acct-gold) 70%,transparent)}
+.acct-cta:disabled{opacity:.6}
+
+/* Google: cream, with a gold hairline, never a generic white slab. */
+.acct-google{background:var(--acct-cream);color:var(--acct-ink);border:1px solid color-mix(in srgb,var(--acct-gold) 55%,transparent);
+  min-height:52px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.acct-google:active{transform:scale(.98)}
+.acct-or{color:color-mix(in srgb,var(--acct-gold) 80%,var(--label-3));text-transform:uppercase;letter-spacing:.14em;font-size:11.5px;font-weight:700}
+.acct-or::before,.acct-or::after{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acct-gold) 45%,transparent))}
+.acct-or::after{transform:scaleX(-1)}
+.acct-welcome .acct-or{margin:16px 0}
+
+/* The sheet: an eyebrow, the title, the two tabs, labels in small gold capitals. */
+.acct-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acct-gold);margin-bottom:4px}
+.acct h3{font-size:24px;letter-spacing:-.02em}
+:root:not([data-theme="light"]) .acct h3{color:var(--acct-cream)}
+.acct-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--acct-gold) 8%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acct-gold) 22%,transparent)}
+.acct-tabs button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--label-2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.acct-tabs button.on{background:linear-gradient(180deg,var(--acct-gold),var(--acct-gold-2));color:var(--on-acc);font-weight:700;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--acct-gold) 30%,transparent)}
+.acct .acct-google{margin-top:2px}
+.acct .acct-or{margin:16px 0 4px}
+.acct-l{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acct-gold)}
+.acct .input{background:color-mix(in srgb,var(--acct-gold) 4%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acct-gold) 20%,transparent)}
+.acct .input:focus{box-shadow:inset 0 0 0 2px var(--acct-gold),0 0 0 4px color-mix(in srgb,var(--acct-gold) 16%,transparent)}
+.acct .input.invalid{box-shadow:inset 0 0 0 1.5px var(--red)}
+.acct .btn.primary{background:linear-gradient(180deg,var(--acct-gold),var(--acct-gold-2));font-weight:700;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--acct-gold) 24%,transparent)}
+.acct-link{color:var(--acct-gold,var(--acc))}

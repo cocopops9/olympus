@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "중량 없는 운동에서 엘리트+는 운동하는 사람들의 99.5번째 백분위에서 시작합니다: 200명 중 1명.",
   "An estimate from your logged sets, not an official result.": "기록한 세트로 낸 추정치이며 공식 기록이 아닙니다.",
   "What Elite+ means": "엘리트+의 의미",
+  "Show password": "비밀번호 표시",
+  "Hide password": "비밀번호 숨기기",
 }

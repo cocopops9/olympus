@@ -3970,4 +3970,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "En los ejercicios sin peso, Élite+ empieza en el percentil 99,5 de quienes entrenan: una persona de cada 200.",
   "An estimate from your logged sets, not an official result.": "Una estimación a partir de tus series registradas, no un resultado oficial.",
   "What Elite+ means": "Qué significa Élite+",
+  "Show password": "Mostrar contraseña",
+  "Hide password": "Ocultar contraseña",
 }

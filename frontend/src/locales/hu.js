@@ -3973,4 +3973,6 @@ export default {
   "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Súly nélküli gyakorlatoknál az Elit+ az edzők 99,5. percentilisénél kezdődik: 200 emberből egy.",
   "An estimate from your logged sets, not an official result.": "Becslés a rögzített sorozataidból, nem hivatalos eredmény.",
   "What Elite+ means": "Mit jelent az Elit+",
+  "Show password": "Jelszó megjelenítése",
+  "Hide password": "Jelszó elrejtése",
 }
