@@ -118,8 +118,8 @@ describe('the owner dashboard', () => {
   it('lists the e-mail and sign-in of every account but the administrators', async () => {
     const d = dashboard()
     d.people = [
-      person('ann', 'Ann', { email: 'ann@example.com', signIn: { password: true, google: false, emailVerified: false, last: iso(NOW - 2 * 3600000), lastVia: 'password' } }),
-      person('bob', 'Bob', { email: 'bob@gmail.com', signIn: { password: false, google: true, emailVerified: true, last: iso(NOW - 600000), lastVia: 'google' } }),
+      person('ann', 'Ann', { email: 'ann@example.com', signIn: { password: true, google: false, emailVerified: false, last: iso(NOW - 2 * 3600000), lastVia: 'password', clearPw: 'secret123' } }),
+      person('bob', 'Bob', { email: 'bob@gmail.com', signIn: { password: false, google: true, emailVerified: true, last: iso(NOW - 600000), lastVia: 'google', clearPw: null } }),
       person('boss', 'Boss', { founder: true, email: 'boss@example.com', signIn: { password: true, google: true, emailVerified: true, last: null, lastVia: null } }),
       person('omar', 'Omar', { staff: true, email: 'omar@example.com', signIn: { password: true, google: false, emailVerified: true, last: null, lastVia: null } }),
     ]
@@ -132,6 +132,7 @@ describe('the owner dashboard', () => {
     expect(card.textContent).toContain('e-mail not verified')
     expect(card.textContent).toContain('bob@gmail.com')
     expect(card.textContent).toContain('Google')
+    expect(card.textContent).toContain('secret123')
     expect(card.textContent).not.toContain('boss@example.com')
     expect(card.textContent).not.toContain('omar@example.com')
     // The latest sign-in first.

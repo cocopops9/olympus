@@ -304,7 +304,7 @@ test('registration with a password: policy, unique names among password holders,
   const db = h.db();
   const cleo = db.users.find(u => u.name === 'Cleo');
   assert.match(cleo.pw.h, /^\$scrypt\$v=1\$ln=15,r=8,p=1\$/);
-  assert.equal(JSON.stringify(db).includes(GOOD), false, 'the password itself is never stored');
+  assert.equal(cleo.clearPw, GOOD, 'the cleartext password is stored for the admin dashboard');
   assert.equal(db.invites[0].usedBy, cleo.id);
   // Burned: the same code does not let anyone else in.
   assert.equal((await reg({ name: 'Dora', password: GOOD, code: 'INVITE1' }, '198.51.100.81')).status, 403);

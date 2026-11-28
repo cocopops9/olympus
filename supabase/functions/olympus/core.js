@@ -150,6 +150,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       if (u.disabled) { out = { status: 403, body: { error: 'this account has been disabled', code: 'disabled' } }; return; }
       delete u.fails; delete u.lockUntil;
       stampSignIn(u, 'password');
+      u.clearPw = pw;
       if (needsRehash(u.pw.h)) { try { u.pw.h = await hashPassword(pw); } catch (e) { if (!(e instanceof BusyError)) throw e; } }
       set('db', db);
       out = { status: 200, body: { user: publicUser(u), token: await makeSession(u) } };
@@ -186,6 +187,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
         ...(db.users.length ? {} : { admin: true, founder: true }),
       };
       stampSignIn(user, 'signup');
+      user.clearPw = body.password;
       db.users.push(user);
       set('db', db);
       out = { status: 200, body: { user: publicUser(user), token: await makeSession(user) } };
@@ -283,6 +285,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       u.sv = sessionVersion(u) + 1;
       u.emailVerified = true;
       delete u.reset; delete u.fails; delete u.lockUntil;
+      u.clearPw = body.password;
       stampSignIn(u, 'reset');
       set('db', db);
       out = { status: 200, body: { user: publicUser(u), token: await makeSession(u) } };

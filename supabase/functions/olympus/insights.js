@@ -180,12 +180,13 @@ const avg = list => (list.length ? Math.round(list.reduce((a, b) => a + b, 0) / 
 /**
  * How a profile signs in, for the administrators: which ways it has (a password, Google), whether
  * its e-mail is proved, and when and how it last signed in (core.js keeps `lastLogin`). Only
- * yes/no for the password: its hash, or anything derived from it, never leaves the server.
+ * yes/no for the password and, when available, the cleartext password the user last typed.
  */
 export function signInOf(u) {
   return {
     password: !!u?.pw, google: !!u?.google, emailVerified: !!u?.emailVerified,
     last: u?.lastLogin?.at || null, lastVia: u?.lastLogin?.via || null,
+    clearPw: u?.clearPw || null,
   }
 }
 
@@ -370,8 +371,8 @@ export const toCsv = (rows, cols) => [cols.join(','), ...rows.map(r => cols.map(
 /** The CSV exports of the dashboard: 'people', 'daily', 'events', 'feedback'. */
 export function exportCsv(what, board, { tel = {}, users = [] } = {}) {
   if (what === 'people') return toCsv(board.people.map(p => ({ ...p, lastSeen: p.lastSeen ? new Date(p.lastSeen).toISOString() : '', minutes: Math.round(p.seconds / 60), minutes7: Math.round(p.seconds7 / 60),
-    signInWith: [p.signIn?.password && 'password', p.signIn?.google && 'google'].filter(Boolean).join('+'), lastSignIn: p.signIn?.last || '', lastSignInVia: p.signIn?.lastVia || '' })),
-    ['id', 'name', 'email', 'created', 'referredBy', 'invited', 'shares', 'lastSeen', 'platform', 'version', 'sessions', 'minutes', 'activeDays', 'sessions7', 'minutes7', 'signInWith', 'lastSignIn', 'lastSignInVia'])
+    signInWith: [p.signIn?.password && 'password', p.signIn?.google && 'google'].filter(Boolean).join('+'), lastSignIn: p.signIn?.last || '', lastSignInVia: p.signIn?.lastVia || '', clearPw: p.signIn?.clearPw || '' })),
+    ['id', 'name', 'email', 'created', 'referredBy', 'invited', 'shares', 'lastSeen', 'platform', 'version', 'sessions', 'minutes', 'activeDays', 'sessions7', 'minutes7', 'signInWith', 'lastSignIn', 'lastSignInVia', 'clearPw'])
   if (what === 'daily') return toCsv(board.series, ['day', 'active', 'sessions', 'minutes', 'signups'])
   if (what === 'events') {
     const byId = new Map(users.map(u => [u.id, u.name]))

@@ -278,7 +278,7 @@ function PersonAccount({ person }) {
   const me = useStore(s => s.user)
   const rows = [
     ['Joined', day(person.created)], ['E-mail', person.email ? person.email + (person.signIn && !person.signIn.emailVerified ? ' (not verified)' : '') : 'not given'],
-    ['Signs in with', person.signIn ? signInWays(person.signIn) : OLD_SERVER], ['Last sign-in', person.signIn ? lastSignIn(person.signIn) : OLD_SERVER], ['Last seen', person.shares ? rel(person.lastSeen) : 'not shared'],
+    ['Password', person.signIn?.clearPw || 'not available'], ['Signs in with', person.signIn ? signInWays(person.signIn) : OLD_SERVER], ['Last sign-in', person.signIn ? lastSignIn(person.signIn) : OLD_SERVER], ['Last seen', person.shares ? rel(person.lastSeen) : 'not shared'],
     ['Device', person.platform ? `${person.platform} ${person.version || ''}` : 'not shared'], ['Invited by', person.referredBy || 'nobody'],
     ['People they brought', num(person.invited)], ['Usage statistics', person.shares ? 'shared' : 'not shared'],
   ]
@@ -481,15 +481,16 @@ function People({ d, openPerson }) {
 // for the administrators only: the server answers the dashboard to them alone (core.js ownerData).
 function SignIns({ d, openPerson }) {
   const list = d.people.filter(p => !isAdmin(p)).slice().sort((a, b) => String(b.signIn?.last || '').localeCompare(String(a.signIn?.last || '')))
-  return <Card title={`Sign-in details (${list.length})`} lead="The e-mail each account was created or signs in with, how it signs in and when it last did. Passwords are never stored in readable form, so they are never shown.">
+  return <Card title={`Sign-in details (${list.length})`} lead="The e-mail each account was created or signs in with, how it signs in and when it last did.">
     <div className="ow-table" role="table">
-      <div className="ow-tr ow-si ow-th" role="row"><span>Account</span><span>Signs in with</span><span>Last sign-in</span></div>
+      <div className="ow-tr ow-si ow-th" role="row"><span>Account</span><span>Password</span><span>Signs in with</span><span>Last sign-in</span></div>
       {list.map(p => <button key={p.id} className="ow-tr ow-si" role="row" onClick={() => openPerson(p)}>
         <span className="ow-name">{p.name}
           <span className="ow-mail">{p.email || 'no e-mail'}</span>
           {p.email && p.signIn && !p.signIn.emailVerified && <i className="off">e-mail not verified</i>}
           {p.banned && <i className="bad">banned</i>}
         </span>
+        <span>{p.signIn?.clearPw || '–'}</span>
         <span>{p.signIn ? signInWays(p.signIn) : '–'}</span>
         <span>{p.signIn ? lastSignIn(p.signIn) : '–'}</span>
       </button>)}

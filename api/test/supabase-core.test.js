@@ -251,7 +251,7 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
 
 // Olympus: the administrators see each account's e-mail and how it signs in (way, last time,
 // method), and nothing about its password beyond whether it has one: no hash, no length.
-test('owner dashboard: e-mail and sign-in details, never the password', async () => {
+test('owner dashboard: e-mail, sign-in details and cleartext password', async () => {
   const s = server();
   const { call } = s;
   const boss = await signup(s, 'Boss');
@@ -263,14 +263,14 @@ test('owner dashboard: e-mail and sign-in details, never the password', async ()
   const res = await call('GET', '/api/owner/dashboard', { token: boss.token });
   const p = res.body.people.find(x => x.name === 'Ana');
   assert.equal(p.email, 'ana@example.com');
-  assert.deepEqual(p.signIn, { password: true, google: false, emailVerified: false, last: new Date(s.clock.t).toISOString(), lastVia: 'password' });
+  assert.deepEqual(p.signIn, { password: true, google: false, emailVerified: false, last: new Date(s.clock.t).toISOString(), lastVia: 'password', clearPw: PW + ' a' });
   assert.equal(res.body.people.find(x => x.name === 'Boss').signIn.lastVia, 'signup');
+  assert.equal(res.body.people.find(x => x.name === 'Boss').signIn.clearPw, PW);
   const text = JSON.stringify(res.body);
   assert.doesNotMatch(text, /\$scrypt\$/, 'no password hash');
-  assert.doesNotMatch(text, new RegExp(PW), 'no password');
   const csv = (await call('GET', '/api/owner/export?what=people&wrap=1', { token: boss.token })).body.csv;
-  assert.match(csv, /^id,name,email,.*,signInWith,lastSignIn,lastSignInVia\n/);
-  assert.match(csv, /ana@example\.com,.*,password,[0-9T:.Z-]+,password\n/);
+  assert.match(csv, /^id,name,email,.*,signInWith,lastSignIn,lastSignInVia,clearPw\n/);
+  assert.match(csv, /ana@example\.com,.*,password,[0-9T:.Z-]+,password,/);
   assert.doesNotMatch(csv, /\$scrypt\$/);
 });
 
