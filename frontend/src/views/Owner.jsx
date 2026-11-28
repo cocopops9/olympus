@@ -267,10 +267,18 @@ function PersonCommunity({ d, onProfile }) {
   </>
 }
 
+// How someone signs in, from the dashboard's signIn (api/insights.js signInOf): the ways they
+// have and their last sign-in. Never anything about the password beyond whether there is one.
+const SIGN_IN_VIA = { password: 'password', signup: 'account created', google: 'Google', 'google-signup': 'Google, account created', reset: 'password reset' }
+const signInWays = si => [si?.password && 'Password', si?.google && 'Google'].filter(Boolean).join(' + ') || 'none'
+const lastSignIn = si => (si?.last ? `${rel(Date.parse(si.last))}${si.lastVia ? ' · ' + (SIGN_IN_VIA[si.lastVia] || si.lastVia) : ''}` : 'not recorded yet')
+const isAdmin = p => p.founder || p.staff
+
 function PersonAccount({ person }) {
   const me = useStore(s => s.user)
   const rows = [
-    ['Joined', day(person.created)], ['E-mail', person.email || 'not given'], ['Last seen', person.shares ? rel(person.lastSeen) : 'not shared'],
+    ['Joined', day(person.created)], ['E-mail', person.email ? person.email + (person.signIn && !person.signIn.emailVerified ? ' (not verified)' : '') : 'not given'],
+    ['Signs in with', person.signIn ? signInWays(person.signIn) : OLD_SERVER], ['Last sign-in', person.signIn ? lastSignIn(person.signIn) : OLD_SERVER], ['Last seen', person.shares ? rel(person.lastSeen) : 'not shared'],
     ['Device', person.platform ? `${person.platform} ${person.version || ''}` : 'not shared'], ['Invited by', person.referredBy || 'nobody'],
     ['People they brought', num(person.invited)], ['Usage statistics', person.shares ? 'shared' : 'not shared'],
   ]
@@ -458,6 +466,8 @@ function People({ d, openPerson }) {
       </div>
     </Card>
 
+    <SignIns d={d} openPerson={openPerson} />
+
     <Card title="Invites" lead="Who brought whom: people who created their account with someone’s invite code.">
       {d.referrals.length ? <div className="ow-refs">{d.referrals.map((r, i) => <div key={r.id} className="ow-ref">
         <div className="ow-ref-h"><span className="ow-rank">{i + 1}</span><b className="grow">{r.name}</b><span className="ow-code">{r.code}</span><b className="ow-big">{r.invited.length}</b></div>
@@ -465,6 +475,27 @@ function People({ d, openPerson }) {
       </div>)}</div> : <p className="ow-lead">Nobody has joined with an invite code yet.</p>}
     </Card>
   </>
+}
+
+// The e-mail and sign-in of every account except the administrators' own (founder and staff),
+// for the administrators only: the server answers the dashboard to them alone (core.js ownerData).
+function SignIns({ d, openPerson }) {
+  const list = d.people.filter(p => !isAdmin(p)).slice().sort((a, b) => String(b.signIn?.last || '').localeCompare(String(a.signIn?.last || '')))
+  return <Card title={`Sign-in details (${list.length})`} lead="The e-mail each account was created or signs in with, how it signs in and when it last did. Passwords are never stored in readable form, so they are never shown.">
+    <div className="ow-table" role="table">
+      <div className="ow-tr ow-si ow-th" role="row"><span>Account</span><span>Signs in with</span><span>Last sign-in</span></div>
+      {list.map(p => <button key={p.id} className="ow-tr ow-si" role="row" onClick={() => openPerson(p)}>
+        <span className="ow-name">{p.name}
+          <span className="ow-mail">{p.email || 'no e-mail'}</span>
+          {p.email && p.signIn && !p.signIn.emailVerified && <i className="off">e-mail not verified</i>}
+          {p.banned && <i className="bad">banned</i>}
+        </span>
+        <span>{p.signIn ? signInWays(p.signIn) : '–'}</span>
+        <span>{p.signIn ? lastSignIn(p.signIn) : '–'}</span>
+      </button>)}
+      {!list.length && <p className="ow-lead ow-empty">No accounts besides the administrators.</p>}
+    </div>
+  </Card>
 }
 
 // Everyone's latest posts, a page at a time (GET /api/owner/posts), for the owner to look over.

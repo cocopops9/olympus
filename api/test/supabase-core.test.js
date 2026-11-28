@@ -249,6 +249,31 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
   assert.equal((await call('GET', '/api/data', { token: friend.token })).status, 200, 'lifted, the profile is back');
 });
 
+// Olympus: the administrators see each account's e-mail and how it signs in (way, last time,
+// method), and nothing about its password beyond whether it has one: no hash, no length.
+test('owner dashboard: e-mail and sign-in details, never the password', async () => {
+  const s = server();
+  const { call } = s;
+  const boss = await signup(s, 'Boss');
+  const ana = await signup(s, 'Ana', PW + ' a');
+  s.clock.t += 3600000;
+  assert.equal((await call('POST', '/api/app/login', { body: { identifier: 'ana@example.com', password: PW + ' a' } })).status, 200);
+  assert.equal((await call('GET', '/api/owner/dashboard', { token: ana.token })).status, 403, 'not for a plain account');
+  assert.equal((await call('GET', '/api/owner/dashboard')).status, 401, 'not without signing in');
+  const res = await call('GET', '/api/owner/dashboard', { token: boss.token });
+  const p = res.body.people.find(x => x.name === 'Ana');
+  assert.equal(p.email, 'ana@example.com');
+  assert.deepEqual(p.signIn, { password: true, google: false, emailVerified: false, last: new Date(s.clock.t).toISOString(), lastVia: 'password' });
+  assert.equal(res.body.people.find(x => x.name === 'Boss').signIn.lastVia, 'signup');
+  const text = JSON.stringify(res.body);
+  assert.doesNotMatch(text, /\$scrypt\$/, 'no password hash');
+  assert.doesNotMatch(text, new RegExp(PW), 'no password');
+  const csv = (await call('GET', '/api/owner/export?what=people&wrap=1', { token: boss.token })).body.csv;
+  assert.match(csv, /^id,name,email,.*,signInWith,lastSignIn,lastSignInVia\n/);
+  assert.match(csv, /ana@example\.com,.*,password,[0-9T:.Z-]+,password\n/);
+  assert.doesNotMatch(csv, /\$scrypt\$/);
+});
+
 // Olympus: an administrator the founder appointed (`staff` on the user record, set only in the
 // database) has the owner's dashboard and may ban anyone but the founder; the founder may ban
 // them. A request can never make itself staff, and the name is not what grants it.
