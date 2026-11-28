@@ -14,7 +14,7 @@ import { speedUnitOf } from '../lib/speed.js'
 import {
   initialsOf, hueOf, workoutPostSummary, createPost, deletePost, setLike, addComment,
   deleteComment, setFollow, saveProfile, fetchConnections, socialErrorText, followLabel,
-  uploadPhoto, photoBlob, fetchBlocked, setBlock, fetchMuted, setMute, removeFollower, avatarUrl,
+  uploadPhoto, photoBlob, fetchBlocked, setBlock, fetchMuted, setMute, removeFollower, avatarUrl, runsServer,
 } from '../lib/social.js'
 import { preparePhoto, prepareAvatar } from '../lib/social-photo.js'
 import { Button, MediaTile, TextArea, TextField, SelectRow, Section, Row, Switch } from './ui.jsx'
@@ -93,11 +93,14 @@ export function FounderBadge() {
   </svg>
 }
 
-/** A person's name; the founder's in cosmic colors with the seal after it. */
+/**
+ * A person's name; the founder's and the appointed administrators' in cosmic colors, the
+ * founder's with the seal after it.
+ */
 export function Name({ user }) {
   if (!user) return null
-  return user.founder
-    ? <span className="uname founder"><span className="uname-t">{user.name}</span><FounderBadge /></span>
+  return runsServer(user)
+    ? <span className="uname founder"><span className="uname-t">{user.name}</span>{user.founder && <FounderBadge />}</span>
     : <>{user.name}</>
 }
 

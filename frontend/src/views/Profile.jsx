@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
-import { socialReady, fetchProfile, socialErrorText } from '../lib/social.js'
+import { socialReady, fetchProfile, socialErrorText, runsServer } from '../lib/social.js'
 import { streakWeeks } from '../lib/history.js'
 import { Button, Segmented, Section, Row } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
@@ -226,7 +226,7 @@ export default function Profile() {
           <span className="prof-av-cam" aria-hidden="true"><Icon name="camera" /></span>
         </button>
         : <Avatar user={user || { id: 'local', name }} size="lg" />}
-      <div className="prof-n">{ready && me?.founder ? <Name user={{ ...me, name }} /> : name}</div>
+      <div className="prof-n">{ready && runsServer(me) ? <Name user={{ ...me, name }} /> : name}</div>
       {ready && me?.private && <p className="prof-bio small"><Icon name="lock" className="person-lock" /> {t('Private profile')}</p>}
       {ready && me?.bio && <p className="prof-bio">{me.bio}</p>}
       {ready && requests > 0 && <Button size="sm" variant="tinted" icon="person" style={{ marginTop: 10 }} onClick={() => nav('/notifications')}>
@@ -276,7 +276,7 @@ export default function Profile() {
     {ready && <Section title={t('Olympus')}>
       <Row icon="person" iconTint="var(--acc)" title={t('Invite friends')} subtitle={t('Share the app with your invite code')} accessory="chevron" onClick={inviteSheet} />
       <Row icon="envelope" iconTint="var(--blue)" title={t('Send feedback')} subtitle={t('Rate the app and tell the developer what to change')} accessory="chevron" onClick={feedbackSheet} />
-      {user?.founder && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} subtitle={t('Users, usage, invites and feedback')} accessory="chevron" onClick={() => nav('/owner')} />}
+      {runsServer(user) && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} subtitle={t('Users, usage, invites and feedback')} accessory="chevron" onClick={() => nav('/owner')} />}
     </Section>}
   </div>
 }

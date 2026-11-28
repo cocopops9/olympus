@@ -247,6 +247,45 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
   assert.equal((await call('GET', '/api/data', { token: friend.token })).status, 200, 'lifted, the profile is back');
 });
 
+// Olympus: an administrator the founder appointed (`staff` on the user record, set only in the
+// database) has the owner's dashboard and may ban anyone but the founder; the founder may ban
+// them. A request can never make itself staff, and the name is not what grants it.
+test('appointed administrator: bans anyone but the founder, and the founder can ban them', async () => {
+  const s = server();
+  const { call, store } = s;
+  const chaos = await signup(s, 'Chaos');
+  const omar = await signup(s, 'Omar', PW + ' o');
+  const ana = await signup(s, 'Ana', PW + ' a');
+  const fake = await signup(s, 'Omar2', PW + ' f');
+  const appoint = id => store.update(['db'], ({ get, set }) => { const db = get('db'); db.users.find(u => u.id === id).staff = true; set('db', db); });
+
+  assert.equal((await call('POST', '/api/owner/ban', { token: omar.token, body: { id: ana.user.id } })).status, 403, 'not yet appointed');
+  assert.equal((await call('GET', '/api/owner/dashboard', { token: omar.token })).status, 403);
+  await appoint(omar.user.id);
+
+  const me = (await call('GET', '/api/me', { token: omar.token })).body;
+  assert.equal(me.user?.staff ?? me.staff, true, 'the app learns it is staff');
+  assert.equal((await call('GET', '/api/social/profile?id=' + omar.user.id, { token: ana.token })).body.user.staff, true, 'others see the golden name');
+  assert.equal((await call('GET', '/api/social/profile?id=' + omar.user.id, { token: ana.token })).body.user.founder, undefined, 'without the founder seal');
+  assert.equal((await call('GET', '/api/owner/dashboard', { token: omar.token })).status, 200);
+
+  const chaosBan = await call('POST', '/api/owner/ban', { token: omar.token, body: { id: chaos.user.id } });
+  assert.deepEqual([chaosBan.status, chaosBan.body.code], [400, 'founder'], 'never the founder');
+  assert.equal((await call('GET', '/api/data', { token: chaos.token })).status, 200, 'the founder is untouched');
+  assert.equal((await call('POST', '/api/owner/ban', { token: omar.token, body: { id: omar.user.id } })).body.code, 'self');
+  assert.deepEqual((await call('POST', '/api/owner/ban', { token: omar.token, body: { id: ana.user.id } })).body, { ok: true, banned: true });
+  assert.equal((await call('GET', '/api/data', { token: ana.token })).status, 401);
+  assert.deepEqual((await call('POST', '/api/owner/ban', { token: omar.token, body: { id: ana.user.id, on: false } })).body, { ok: true, banned: false });
+
+  // Same-sounding name, different account: no powers.
+  assert.equal((await call('POST', '/api/owner/ban', { token: fake.token, body: { id: ana.user.id } })).status, 403);
+
+  // The founder bans the administrator, and lifts it.
+  assert.deepEqual((await call('POST', '/api/owner/ban', { token: chaos.token, body: { id: omar.user.id } })).body, { ok: true, banned: true });
+  assert.equal((await call('GET', '/api/data', { token: omar.token })).status, 401);
+  assert.deepEqual((await call('POST', '/api/owner/ban', { token: chaos.token, body: { id: omar.user.id, on: false } })).body, { ok: true, banned: false });
+});
+
 test('messages between two profiles: sent, read, taken back, stopped by a block, gone with the account', async () => {
   const s = server();
   const ana = await signup(s, 'Ana');

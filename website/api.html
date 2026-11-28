@@ -5997,6 +5997,16 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">boolean</span>
     <span class="p-desc"></span>
   </div>
+  <div class="prow">
+    <span class="p-name">founder</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Olympus server: present and true for the founder of the server. Set by the server, never by a request.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">staff</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Olympus server: present and true for an administrator the founder appointed (owner dashboard, may ban anyone but the founder). Set in the database, never by a request.</span>
+  </div>
 </div>
   </div>
 </details>
@@ -6846,6 +6856,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-name">founder</span>
     <span class="p-type">boolean</span>
     <span class="p-desc">Present and true for the founder of this server (its first profile): shown with a badge. Set by the server, never by a request.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">staff</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc">Present and true for an administrator the founder appointed: shown with the same golden name, without the badge. Set in the database, never by a request.</span>
   </div>
   <div class="prow">
     <span class="p-name">followers</span>

@@ -1,5 +1,5 @@
-// Olympus: the owner's dashboard. Only the founder of the server reaches it (the route checks
-// user.founder, the server checks it again on every request: api/insights.js, core.js ownerData).
+// Olympus: the owner's dashboard. Only the founder of the server and the administrators the
+// founder appointed reach it (the route checks runsServer(user), the server checks it again on every request: api/insights.js, core.js ownerData).
 //
 // Five tabs, each one question:
 //   Overview    how is the app doing: people, who came back, activity per day, who is new and who
@@ -23,6 +23,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUI } from '../store/useUI.js'
+import { useStore } from '../store/useStore.js'
 import { api } from '../lib/api.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
 import { FEATURES } from '../lib/telemetry.js'
@@ -267,6 +268,7 @@ function PersonCommunity({ d, onProfile }) {
 }
 
 function PersonAccount({ person }) {
+  const me = useStore(s => s.user)
   const rows = [
     ['Joined', day(person.created)], ['E-mail', person.email || 'not given'], ['Last seen', person.shares ? rel(person.lastSeen) : 'not shared'],
     ['Device', person.platform ? `${person.platform} ${person.version || ''}` : 'not shared'], ['Invited by', person.referredBy || 'nobody'],
@@ -275,7 +277,9 @@ function PersonAccount({ person }) {
   return <>
     <div className="ow-rows">{rows.map(([k, v]) => <div key={k} className="ow-row"><span className="grow">{k}</span><b className="ow-val">{v}</b></div>)}</div>
     <div style={{ height: 14 }} />
-    {person.founder ? <p className="ow-lead">This is you, the owner of the server.</p> : <BanButton person={person} />}
+    {person.id === me?.id ? <p className="ow-lead">This is you{me.founder ? ', the owner of the server' : ''}.</p>
+      : person.founder ? <p className="ow-lead">The owner of the server cannot be banned.</p>
+        : <BanButton person={person} />}
   </>
 }
 
@@ -287,7 +291,7 @@ function PersonSheet({ id, person, close, nav }) {
   const [tab, setTab] = useState(person.shares ? 'usage' : 'community')
   useEffect(() => { api('/api/owner/person?id=' + encodeURIComponent(id)).then(setD, e => setErr(e.message)) }, [id])
   return <div className="ow-person">
-    <h3>{person.name}{person.banned && <i className="ow-flag">banned</i>}{person.founder && <i className="ow-flag acc">owner</i>}</h3>
+    <h3>{person.name}{person.banned && <i className="ow-flag">banned</i>}{person.founder && <i className="ow-flag acc">owner</i>}{person.staff && <i className="ow-flag acc">admin</i>}</h3>
     <div className="ow-pmeta">
       <span>Joined {day(person.created)}</span>
       {person.shares && <span>Last seen {rel(person.lastSeen)}</span>}

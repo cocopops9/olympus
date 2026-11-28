@@ -250,7 +250,7 @@ export function createSocial({ dataDir = '.', write, users, now = () => Date.now
     const u = userById(uid);
     if (!u) return null;
     const { avatar, portrait } = prof(uid);
-    return { id: u.id, name: u.name, ...(avatar ? { avatar } : portrait ? { portrait } : {}), ...(u.founder ? { founder: true } : {}) };
+    return { id: u.id, name: u.name, ...(avatar ? { avatar } : portrait ? { portrait } : {}), ...(u.founder ? { founder: true } : {}), ...(u.staff ? { staff: true } : {}) };
   };
 
   // A profile as `viewer` sees it. Null when the viewer may not know it exists: it blocked them.
@@ -267,6 +267,8 @@ export function createSocial({ dataDir = '.', write, users, now = () => Date.now
       // The app's founder, shown with a badge and a golden name. Set on the user record by the
       // server (the first profile of a new server), never by a request, and never handed on.
       ...(u.founder ? { founder: true } : {}),
+      // An administrator the founder appointed: the same golden name, without the founder's seal.
+      ...(u.staff ? { staff: true } : {}),
       private: isPrivate(u.id),
       followers: followersOf(u.id).filter(id => !blockedEither(id, u.id)).length,
       following: followsOf(u.id).filter(userById).length,
