@@ -91,6 +91,11 @@
          on Android 12+. Where it isn't granted, scheduling silently falls back to inexact
          alarms — the reminder still arrives, just not to the minute. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- The rest-over alarm, on time. Android 14 no longer grants SCHEDULE_EXACT_ALARM at install,
+         so the alarm was inexact and could come most of a rest late: in the middle of the next
+         set, which read as a random sound. USE_EXACT_ALARM (Android 13+) is granted at install
+         to a timer; Play restricts it to alarm and timer apps, and Olympus is not on Play. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Rest countdown (#296): the notification (asked for at the first rest on Android 13+),
          the foreground service that keeps its clock, and the wake lock that lets that clock
          reach the end on time with the screen off. The rest-over alarm uses the exact-alarm

@@ -7,6 +7,7 @@ import { t } from '../lib/i18n.js'
 import { deviceId } from '../lib/push.js'
 import { MOBILE } from '../lib/mobile.js'
 import { armRestAlert, bindNativeRest, disarmRestAlert, holdRestAlert, toneNative } from '../lib/rest-alert.js'
+import { restEndOnPage } from '../lib/rest-end.js'
 import { useStore } from './useStore.js'
 import { REST_MAX } from '../lib/duration.js'
 import { accentValue } from '../lib/accent.js'
@@ -171,26 +172,29 @@ const runRest = (set, get) => {
     if (left === tm.left) return
     const { S: st } = useStore.getState()
     const snd = st.sound, endSound = restSoundOf(st)
-    if (left <= 0 && tm.kind === 'switch') {
+    // The end: see restEndOnPage for who rings it and when the native alarm is called off.
+    const end = left <= 0 ? restEndOnPage({ seenLive, visible: !document.hidden, lateMs: Date.now() - tm.endsAt, mobile: MOBILE }) : null
+    if (end?.disarm) disarmRestAlert()
+    if (end && tm.kind === 'switch') {
       // Over like a hold is: the chime and its buzz, then the bar goes. No "Ready", no toast:
       // the other side is the next thing, one tap away.
-      if (seenLive) { endTone(snd, endSound); alertBuzz([200, 100, 200]); get().flashTimer() }
+      if (end.play) { endTone(snd, endSound, tm.endsAt); alertBuzz([200, 100, 200]); get().flashTimer() }
       stopRestTicking()
       set({ timer: null })
       return
     }
-    if (left <= 0) {
-      if (seenLive) {
-        // The Android alarm for this end stays quiet while the app is on screen, so this chime is
-        // the only one. Locked, this branch never runs and the alarm's tone does.
-        endTone(snd, endSound)
+    if (end) {
+      if (end.play) {
+        // In the app the native side rings each end once: this tone, or its alarm's if that
+        // came first. Locked, this branch never runs and the alarm's tone does.
+        endTone(snd, endSound, tm.endsAt)
         alertBuzz([200, 100, 200]); get().flashTimer()
       }
       // The toast stays even when the rest ran out while the app was hidden: a guest, or anyone
       // without push permission, gets no notification, and a countdown that silently vanishes
       // on reopen reads like a bug. Only the loud parts (beep, vibration, flash) are gated.
-      // The native alarm is left armed: this tick can come a little early, and with the screen
-      // locked it never runs at all.
+      // Hidden, the native alarm is left armed: this tick can come a little early, and with the
+      // screen locked it never runs at all. On screen it was called off above.
       get().toast(t('Rest’s over. Next set!'))
       if (!MOBILE) maybeRestNotification()
       cancelPushRestTimer()
@@ -207,10 +211,11 @@ const runRest = (set, get) => {
 
 // The end of a rest or a hold, on screen. In the Android app the native side plays it, so music
 // ducks for it; anywhere else, or if that fails, the page's own chime.
-function endTone(enabled, kind) {
+// `at` is the end of the rest it announces (none for a hold's), so the native side rings it once.
+function endTone(enabled, kind, at = 0) {
   if (!enabled) return
   if (!MOBILE) { chime(enabled, kind); return }
-  toneNative(kind === true ? 'classic' : kind).then(ok => { if (!ok) chime(enabled, kind) })
+  toneNative(kind === true ? 'classic' : kind, at).then(ok => { if (!ok) chime(enabled, kind) })
 }
 
 export const useUI = create((set, get) => ({

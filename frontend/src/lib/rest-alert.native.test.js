@@ -216,7 +216,7 @@ describe('the Android side of the alarm buzz (#375)', () => {
   })
 
   it('posts the notification on the quiet channel then, so the ringer-on phone buzzes once', () => {
-    expect(alert).toMatch(/boolean vibrate = intent\.getBooleanExtra\("vibrate", true\) && !alarmBuzz;/)
+    expect(alert).toMatch(/boolean vibrate = !quiet && intent\.getBooleanExtra\("vibrate", true\) && !alarmBuzz;/)
     expect(alert).toMatch(/if \(alarmBuzz\) buzz\(ctx, VIBRATE\);/)
     expect(alert.match(/intent\.putExtra\("alarmBuzz", lastAlarmBuzz\);/g)).toHaveLength(2)
   })
@@ -324,5 +324,18 @@ describe('the notification permission never holds the rest alarm back', () => {
       await settle()
     }
     expect(h.request).not.toHaveBeenCalled()
+  })
+})
+
+// The rest-over alarm on time (Android 14 no longer grants SCHEDULE_EXACT_ALARM at install, and an
+// inexact alarm rang most of a rest late), and each end rung once whoever reaches it first.
+describe('the Android side of the rest end', () => {
+  const read = path => readFileSync(new URL(`../../android/app/src/main/${path}`, import.meta.url), 'utf8')
+  it('asks for exact alarms the way Android 13+ grants them at install', () => {
+    expect(read('AndroidManifest.xml')).toMatch(/<uses-permission android:name="android\.permission\.USE_EXACT_ALARM" \/>/)
+  })
+  it('names the end the page tone announces, so the native side rings it once', () => {
+    expect(read('java/app/olympus/gym/RestAlertPlugin.java')).toMatch(/RestAlert\.playNow\([^;]*number\(call, "at", 0\)\)/)
+    expect(read('java/app/olympus/gym/RestAlert.java')).toMatch(/if \(!END\.pageTone\(at\)\) return;/)
   })
 })

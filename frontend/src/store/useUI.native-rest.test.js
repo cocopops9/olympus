@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The Android rest notification (#296) and the bar in the app are one rest. The locked-phone bug
 // it fixes: the WebView countdown never reaches zero, so the only alert that can fire is the one
-// armed when the rest starts — the end must not cancel it, Skip and Dismiss must. And whatever
+// armed when the rest starts — an end reached while hidden must not cancel it, Skip and Dismiss
+// must, and so must an end the page reaches on screen (a late alarm left armed rang mid-set). And whatever
 // moves the rest on one side (a pause, a resume, ±15 s) must leave the other in the same place.
 // The native side is mocked at lib/rest-alert.js; MOBILE is on, so useUI takes the app's path.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
@@ -79,28 +80,58 @@ describe('the rest the app starts, pauses and ends', () => {
     expect(armRestAlert).toHaveBeenLastCalledWith(Date.now() + 75_000, expect.objectContaining({ totalSec: 90 }))
   })
 
-  it('keeps the alarm when the countdown ends, including while the app is hidden', () => {
+  // Locked, the page's tick may still run (and a little early): the alarm armed at the start is
+  // the one thing that can ring, so the end must not call it off.
+  it('keeps the alarm when the countdown ends while the app is hidden', () => {
     useUI.getState().startRest(90)
     const armed = disarmRestAlert.mock.calls.length
     hide(true)
-    vi.setSystemTime(Date.now() + 91_000)
-    hide(false)   // reopening catches up; the alarm armed at the start must still be pending
-    expect(disarmRestAlert.mock.calls.length).toBe(armed)
+    vi.advanceTimersByTime(91_000)
     expect(useUI.getState().timer).toMatchObject({ left: 0, ready: true })
-    expect(chime).not.toHaveBeenCalled()
+    expect(disarmRestAlert.mock.calls.length).toBe(armed)
     expect(toneNative).not.toHaveBeenCalled()
   })
 
-  // On screen the native side plays the end tone (it ducks music, the page cannot).
-  it('still sounds in the app when the rest finishes on screen, and keeps the alarm', () => {
+  // The "random" ring: an alarm Android delivered late rang during the next set, because the
+  // page reached the end on screen and left it armed. Seen on screen, the end calls it off.
+  it('calls the alarm off once the end is reached on screen, late or on time', () => {
+    useUI.getState().startRest(90)
+    const armed = disarmRestAlert.mock.calls.length
+    hide(true)
+    vi.setSystemTime(Date.now() + 120_000)
+    hide(false)
+    expect(useUI.getState().timer).toMatchObject({ left: 0, ready: true })
+    expect(disarmRestAlert.mock.calls.length).toBe(armed + 1)
+    // Half a minute late is too late to ring: the next set is under way.
+    expect(toneNative).not.toHaveBeenCalled()
+    expect(chime).not.toHaveBeenCalled()
+  })
+
+  // The missed ring: opened just before the end, the native side deferred to the page and the
+  // page, still catching up from hidden, rang only what it had watched live. Nothing rang.
+  it('rings an end it catches up on screen while it is still timely, for the native side to ring once', () => {
+    useUI.getState().startRest(90)
+    const startedAt = Date.now()
+    hide(true)
+    vi.setSystemTime(startedAt + 90_000 + 2_000)
+    hide(false)
+    expect(toneNative).toHaveBeenCalledTimes(1)
+    expect(toneNative.mock.calls[0][1]).toBe(startedAt + 90_000)
+  })
+
+  // On screen the native side plays the end tone (it ducks music, the page cannot), named by the
+  // rest's end so the countdown or the alarm reaching the same end does not ring it a second time.
+  it('still sounds in the app when the rest finishes on screen, once, and calls the alarm off', () => {
     useStore.setState({ S: { ...useStore.getState().S, timerFlash: true } })
     useUI.getState().startRest(1)
+    const endsAt = useUI.getState().timer.endsAt
     const armed = disarmRestAlert.mock.calls.length
     vi.advanceTimersByTime(1000)
     expect(toneNative).toHaveBeenCalledTimes(1)
+    expect(toneNative.mock.calls[0][1]).toBe(endsAt)
     expect(chime).not.toHaveBeenCalled()
     expect(useUI.getState().timerFlashId).toBe(1)
-    expect(disarmRestAlert.mock.calls.length).toBe(armed)
+    expect(disarmRestAlert.mock.calls.length).toBe(armed + 1)
   })
 
   it('falls back to the page\'s chime when the native tone cannot play', async () => {
