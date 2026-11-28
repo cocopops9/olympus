@@ -3961,4 +3961,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Személyes érmek: ahhoz mérve, amit elérhetsz, az első edzéseid, a korod, a nemed és a tested alapján. Minden fokozat nagyjából ugyanannyi munkát kíván mindenkitől; az Olimpikon évekig tart.",
   "Add your date of birth and body weight to unlock them.": "Add meg a születési dátumodat és a testsúlyodat a feloldásukhoz.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Ismerkedünk a szinteddel: {0}. A személyes érmek egy gyakorlat két héten belüli 3 edzése után jelennek meg.",
+  'Barbell weight': 'Rúdsúly',
+  'What you type on a barbell set.': 'Amit egy rudas sorozatnál beírsz.',
+  'With bar': 'Rúddal együtt',
+  'Plates only': 'Csak tárcsák',
+  'You log the plates only: volume and the 1RM add this bar.': 'Csak a tárcsákat írod be: a volumen és az 1RM hozzáadja ezt a rudat.',
 }

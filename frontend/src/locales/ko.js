@@ -3958,4 +3958,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "개인 메달: 첫 세션들, 나이, 성별, 체격을 바탕으로 내가 도달할 수 있는 수준에 맞춰 측정돼요. 각 등급은 누구에게나 비슷한 노력이 필요하고, 올림피언은 몇 년이 걸려요.",
   "Add your date of birth and body weight to unlock them.": "잠금을 해제하려면 생년월일과 체중을 추가하세요.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "레벨을 파악하는 중: {0}. 한 운동을 2주에 걸쳐 3번 하면 개인 메달이 나타나요.",
+  'Barbell weight': '바벨 무게',
+  'What you type on a barbell set.': '바벨 세트에 입력하는 값.',
+  'With bar': '바 포함',
+  'Plates only': '원판만',
+  'You log the plates only: volume and the 1RM add this bar.': '원판만 기록합니다: 볼륨과 1RM에 이 바가 더해집니다.',
 }

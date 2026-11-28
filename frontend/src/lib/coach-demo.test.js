@@ -303,9 +303,13 @@ describe('coach-demo — the debrief', () => {
     expect(p.workout.vol).toBe(3 * 60 * 8)                           // the 20×10 warm-up is not in it
   })
 
-  it('trusts a stored volume over recomputing it', () => {
+  // The sets are the truth: a stored figure goes stale when a weigh-in or a bar setting changes
+  // what a set moved (lib/lifted-load.js). Only a record without sets falls back on it.
+  it('reads the volume from the sets, and a stored one only without them', () => {
     const p = think(() => demoDebrief(state({ workouts: [workout({ vol: 1234.4 })] })))
-    expect(p.workout.vol).toBe(1234)
+    expect(p.workout.vol).toBe(3 * 60 * 8)
+    const bare = think(() => demoDebrief(state({ workouts: [workout({ vol: 1234.4, entries: undefined })] })))
+    expect(bare.workout.vol).toBe(1234)
   })
 
   it('warns about the clock only past eighty minutes, and about missing effort otherwise', () => {

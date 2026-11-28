@@ -3958,4 +3958,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "निजी पदक: आप जो हासिल कर सकते हैं उसके आधार पर मापे जाते हैं, आपके पहले सेशन, उम्र, लिंग और शरीर से। हर स्तर में सबको लगभग बराबर मेहनत लगती है; ओलंपियन में सालों लगते हैं।",
   "Add your date of birth and body weight to unlock them.": "इन्हें खोलने के लिए अपनी जन्मतिथि और शरीर का वज़न जोड़ें।",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "आपके स्तर को समझा जा रहा है: {0}। दो सप्ताह में किसी एक्सरसाइज़ के 3 सेशन के बाद निजी पदक दिखेंगे।",
+  'Barbell weight': 'बारबेल वज़न',
+  'What you type on a barbell set.': 'बारबेल सेट में आप क्या लिखते हैं।',
+  'With bar': 'बार सहित',
+  'Plates only': 'सिर्फ़ प्लेटें',
+  'You log the plates only: volume and the 1RM add this bar.': 'आप सिर्फ़ प्लेटें लिखते हैं: वॉल्यूम और 1RM इस बार को जोड़ते हैं।',
 }

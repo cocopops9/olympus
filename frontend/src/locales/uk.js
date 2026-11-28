@@ -3955,4 +3955,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Особисті медалі: вимірюються відносно того, чого ви можете досягти, за першими тренуваннями, віком, статтю й тілом. Кожен рівень вимагає від усіх приблизно однакових зусиль; Олімпієць вимагає років.",
   "Add your date of birth and body weight to unlock them.": "Додайте дату народження та вагу тіла, щоб відкрити їх.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus пізнає ваш рівень: {0}. Особисті медалі з'являться після 3 тренувань вправи протягом двох тижнів.",
+  'Barbell weight': 'Вага зі штангою',
+  'What you type on a barbell set.': 'Що ви вводите в підході зі штангою.',
+  'With bar': 'Зі штангою',
+  'Plates only': 'Лише млинці',
+  'You log the plates only: volume and the 1RM add this bar.': 'Ви записуєте лише млинці: обсяг і 1ПМ додають цей гриф.',
 }

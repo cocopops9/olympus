@@ -3969,4 +3969,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "เหรียญส่วนตัว: วัดจากสิ่งที่คุณทำได้ จากเซสชันแรก ๆ อายุ เพศ และร่างกายของคุณ แต่ละระดับใช้ความพยายามพอ ๆ กันสำหรับทุกคน ส่วนโอลิมเปียนใช้เวลาหลายปี",
   "Add your date of birth and body weight to unlock them.": "เพิ่มวันเกิดและน้ำหนักตัวเพื่อปลดล็อก",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "กำลังทำความรู้จักระดับของคุณ: {0} เหรียญส่วนตัวจะปรากฏหลังฝึกท่าหนึ่ง 3 ครั้งในสองสัปดาห์",
+  'Barbell weight': 'น้ำหนักบาร์เบล',
+  'What you type on a barbell set.': 'สิ่งที่คุณพิมพ์ในเซ็ตบาร์เบล',
+  'With bar': 'รวมบาร์',
+  'Plates only': 'เฉพาะแผ่นน้ำหนัก',
+  'You log the plates only: volume and the 1RM add this bar.': 'คุณบันทึกเฉพาะแผ่นน้ำหนัก: วอลุ่มและ 1RM จะบวกบาร์นี้',
 }

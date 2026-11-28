@@ -5,7 +5,7 @@ import { useStore } from '../store/useStore.js'
 import { tn, exerciseNameFor, exerciseNameClass, dateLocale } from '../lib/i18n.js'
 import { EXIDX } from '../lib/exercises.js'
 import { fmtDate, fmtDur, fmtNum } from '../lib/format.js'
-import { workoutVolume, workoutDuration, setsDone, setLabel } from '../lib/history.js'
+import { volumeOfWorkout, workoutDuration, setsDone, setLabel } from '../lib/history.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
@@ -27,14 +27,14 @@ function bestSet(entry) {
   return best
 }
 
-export const volumeOf = w => (Number.isFinite(w?.vol) ? w.vol : workoutVolume(w))
+export const volumeOf = (w, S) => volumeOfWorkout(w, S)
 
 export default function WorkoutCard({ w, onClick }) {
   const S = useStore(s => s.S)
   const unit = S.unit || 'kg'
   const entries = (w.entries || []).filter(e => (e.sets || []).some(s => s?.done))
   const dur = workoutDuration(w)
-  const vol = volumeOf(w)
+  const vol = volumeOf(w, S)
   const records = new Set([...(w.prs || []), ...entries.filter(e => e.rec?.length).map(e => e.id)]).size
   const [y, m, d] = String(w.d || '').split('-').map(Number)
   const day = y ? new Date(y, m - 1, d) : null
@@ -77,7 +77,7 @@ export function MonthHead({ ym, list }) {
   const S = useStore(s => s.S)
   const [y, m] = ym.split('-').map(Number)
   const label = new Date(y, m - 1, 15).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
-  const vol = list.reduce((n, w) => n + (volumeOf(w) || 0), 0)
+  const vol = list.reduce((n, w) => n + (volumeOf(w, S) || 0), 0)
   const dur = list.reduce((n, w) => n + (workoutDuration(w) || 0), 0)
   return <div className="wmonth">
     <h3 className="capitalize">{label}</h3>

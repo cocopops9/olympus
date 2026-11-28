@@ -4013,4 +4013,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "ميداليات شخصية: تُقاس بما يمكنك بلوغه، بحسب جلساتك الأولى وعمرك وجنسك وجسمك. كل مستوى يتطلب من الجميع الجهد نفسه تقريبًا؛ والأولمبية تستغرق سنوات.",
   "Add your date of birth and body weight to unlock them.": "أضف تاريخ ميلادك ووزن جسمك لفتحها.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "نتعرف على مستواك: {0}. تظهر الميداليات الشخصية بعد 3 جلسات لتمرين خلال أسبوعين.",
+  'Barbell weight': 'وزن البار',
+  'What you type on a barbell set.': 'ما تكتبه في مجموعة البار.',
+  'With bar': 'مع البار',
+  'Plates only': 'الأقراص فقط',
+  'You log the plates only: volume and the 1RM add this bar.': 'تسجّل الأقراص فقط: الحجم و1RM يضيفان هذا البار.',
 }

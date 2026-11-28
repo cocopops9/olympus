@@ -4037,4 +4037,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "ব্যক্তিগত পদক: আপনি যা অর্জন করতে পারেন তার ভিত্তিতে মাপা, আপনার প্রথম সেশন, বয়স, লিঙ্গ ও শরীর থেকে। প্রতিটি স্তরে সবার প্রায় একই পরিশ্রম লাগে; অলিম্পিয়ান পেতে বছর লাগে।",
   "Add your date of birth and body weight to unlock them.": "এগুলো খুলতে আপনার জন্মতারিখ ও শরীরের ওজন যোগ করুন।",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "আপনার স্তর বোঝা হচ্ছে: {0}। দুই সপ্তাহে একটি ব্যায়ামের ৩টি সেশনের পর ব্যক্তিগত পদক দেখা যাবে।",
+  'Barbell weight': 'বারবেলের ওজন',
+  'What you type on a barbell set.': 'বারবেল সেটে আপনি কী লেখেন।',
+  'With bar': 'বারসহ',
+  'Plates only': 'শুধু প্লেট',
+  'You log the plates only: volume and the 1RM add this bar.': 'আপনি শুধু প্লেট লেখেন: ভলিউম ও 1RM এই বার যোগ করে।',
 }

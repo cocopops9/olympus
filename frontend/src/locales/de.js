@@ -3978,4 +3978,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Persönliche Medaillen: gemessen an dem, was du erreichen kannst, nach deinen ersten Einheiten, deinem Alter, Geschlecht und Körper. Jede Stufe kostet jeden etwa gleich viel Arbeit; Olympionike dauert Jahre.",
   "Add your date of birth and body weight to unlock them.": "Gib dein Geburtsdatum und Körpergewicht an, um sie freizuschalten.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus lernt dein Niveau kennen: {0}. Persönliche Medaillen erscheinen nach 3 Einheiten einer Übung über zwei Wochen.",
+  'Barbell weight': 'Langhantelgewicht',
+  'What you type on a barbell set.': 'Was du bei einem Langhantelsatz einträgst.',
+  'With bar': 'Mit Stange',
+  'Plates only': 'Nur Scheiben',
+  'You log the plates only: volume and the 1RM add this bar.': 'Du trägst nur die Scheiben ein: Volumen und 1RM rechnen diese Stange dazu.',
 }

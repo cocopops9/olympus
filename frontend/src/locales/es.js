@@ -3958,4 +3958,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Medallas personales: medidas según lo que puedes alcanzar, a partir de tus primeras sesiones, tu edad, sexo y cuerpo. Cada nivel cuesta más o menos el mismo trabajo a todos; Olímpico lleva años.",
   "Add your date of birth and body weight to unlock them.": "Añade tu fecha de nacimiento y tu peso corporal para desbloquearlas.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Conociendo tu nivel: {0}. Las medallas personales aparecen tras 3 sesiones de un ejercicio en dos semanas.",
+  'Barbell weight': 'Peso con barra',
+  'What you type on a barbell set.': 'Lo que escribes en una serie con barra.',
+  'With bar': 'Con la barra',
+  'Plates only': 'Solo discos',
+  'You log the plates only: volume and the 1RM add this bar.': 'Registras solo los discos: el volumen y el 1RM suman esta barra.',
 }

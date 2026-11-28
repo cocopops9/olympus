@@ -13,7 +13,7 @@
 // replaces at build time.
 
 import { EXIDX, EXDB } from './exercises.js'
-import { modeOf, workoutVolume, workoutAt } from './history.js'
+import { modeOf, volumeOfWorkout, workoutAt } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { best1RM } from './onerm.js'
 import { fmtNum } from './format.js'
@@ -130,7 +130,7 @@ function buildDebrief(S, workoutId) {
   const entries = (w.entries || []).map(en => ({ ...en, sets: en.sets || [] }))
   const done = entries.reduce((n, en) => n + en.sets.filter(s => s.done && !isWarmupRow(s)).length, 0)
   const planned = entries.reduce((n, en) => n + en.sets.filter(s => !isWarmupRow(s)).length, 0)
-  const vol = Math.round(Number.isFinite(w.vol) ? w.vol : workoutVolume({ ...w, entries }))
+  const vol = Math.round(volumeOfWorkout(w, S))
   const prs = (w.prs || []).length
   const minutes = w.end && w.start ? Math.round((w.end - w.start) / 60000) : null
   const complete = planned > 0 && done >= planned

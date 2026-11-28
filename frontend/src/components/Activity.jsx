@@ -20,17 +20,17 @@ import Icon from './Icon.jsx'
 import Heatmap from './Heatmap.jsx'
 import '../activity.css'
 
-const volumeOf = w => (Array.isArray(w?.entries) ? Math.max(0, Number(workoutVolume(w)) || 0) : Math.max(0, Number(w?.vol) || 0))
+const volumeOf = (w, S) => (Array.isArray(w?.entries) ? Math.max(0, Number(workoutVolume(w, S)) || 0) : Math.max(0, Number(w?.vol) || 0))
 
 /** Per day: { n, min, vol }. */
-export function activityByDay(workouts) {
+export function activityByDay(workouts, S) {
   const agg = {}
   for (const w of workouts || []) {
     const day = workoutDay(w)
     if (!day) continue
     const a = agg[day] = agg[day] || { n: 0, vol: 0, min: 0 }
     a.n++
-    a.vol += volumeOf(w)
+    a.vol += volumeOf(w, S)
     a.min += Math.max(0, Math.round(workoutDuration(w) / 60000))
   }
   return agg
@@ -151,7 +151,7 @@ export default function Activity({ S, onDay }) {
   const [offsets, setOffsets] = useState({ month: 0, weeks: 0, year: 0 })
   const metric = S.heatmapMetric === 'vol' ? 'vol' : 'time'
   const setMetric = v => useStore.getState().update(s => { s.heatmapMetric = v })
-  const agg = useMemo(() => activityByDay(S.workouts), [S.workouts])
+  const agg = useMemo(() => activityByDay(S.workouts, S), [S.workouts, S.bodyweight, S.barLog, S.barWeights])
   const ws = weekStartOf(S)
   const offset = offsets[view]
   const { from, to } = periodOf(view, offset, todayISO(), ws)

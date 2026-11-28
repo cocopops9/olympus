@@ -5,7 +5,9 @@
 //   weight  the heaviest weight lifted in a work set (the same rule as the PR at the finish:
 //           beatsWeight, so on an assisted machine less help is the record);
 //   rm      the best estimated one-rep max (lib/onerm.js, the formula chosen in Settings);
-//   volume  the most weight moved in the exercise in one session (weight x reps of its work sets).
+//   volume  the most weight moved in the exercise in one session (load x reps of its work sets,
+//           body weight and bar included where they move: lib/lifted-load.js).
+//   (rm reads the load moved too; weight stays the logged number, so a heavier body is no record.)
 // An exercise done for the first time sets one record: its weight is the heaviest it has ever been
 // lifted, which is what the finish already calls a PR (sheets.jsx: beatsWeight against nothing).
 // Until 2026-11-26 a first time set none here, so a first session showed no medal however heavy
@@ -19,20 +21,18 @@ import { isWarmupRow } from './workout-model.js'
 
 export const RECORD_KINDS = ['weight', 'rm', 'volume']
 
-const entryVolume = e => workoutVolume({ entries: [e] })
-
-/** The most volume of exercise `exId` in one finished workout, or 0. */
+/** The most volume of exercise `exId` in one finished workout, or 0. Load moved (lib/lifted-load.js). */
 export function bestVolumeFor(S, exId) {
   let best = 0
   for (const w of S?.workouts || []) {
     const mine = (w.entries || []).filter(e => e && e.id === exId)
-    if (mine.length) best = Math.max(best, workoutVolume({ entries: mine }))
+    if (mine.length) best = Math.max(best, workoutVolume({ ...w, entries: mine }, S))
   }
   return best
 }
 
 /** Which records the logged sets of `entry` beat, against `S.workouts`: a subset of RECORD_KINDS. */
-export function recordsOf(S, entry) {
+export function recordsOf(S, entry, session = S?.active) {
   if (!entry?.id) return []
   const out = []
   const work = (entry.sets || []).filter(s => s && s.done && !isWarmupRow(s))
@@ -42,10 +42,11 @@ export function recordsOf(S, entry) {
     const best = bestWeightFor(S, entry.id, entryDbLoad(entry))
     const mx = loads.reduce((a, b) => betterWeight(entry.id, a, b))
     if (beatsWeight(entry.id, mx, best)) out.push('weight')
-    const rm = is1RMRecord(S, entry.id, entry)
-    if (rm && rm.prev > 0) out.push('rm')
   }
-  const vol = entryVolume(entry)
+  // Outside the loaded-sets test: a pull-up logged at 0 added still moved the body (lib/lifted-load.js).
+  const rm = is1RMRecord(S, entry.id, entry, undefined, session)
+  if (rm && rm.prev > 0) out.push('rm')
+  const vol = workoutVolume({ ...(session || {}), entries: [entry] }, S)
   const before = bestVolumeFor(S, entry.id)
   if (before > 0 && vol > before) out.push('volume')
   return out

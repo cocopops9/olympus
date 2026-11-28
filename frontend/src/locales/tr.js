@@ -3958,4 +3958,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Kişisel madalyalar: ilk antrenmanlarına, yaşına, cinsiyetine ve vücuduna göre ulaşabileceğin seviyeye göre ölçülür. Her kademe herkese aşağı yukarı aynı emeği gerektirir; Olimpiyatçı yıllar alır.",
   "Add your date of birth and body weight to unlock them.": "Kilidini açmak için doğum tarihini ve vücut ağırlığını ekle.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Seviyeni tanıyoruz: {0}. Kişisel madalyalar, bir egzersizde iki hafta içinde 3 antrenmandan sonra görünür.",
+  'Barbell weight': 'Halter ağırlığı',
+  'What you type on a barbell set.': 'Halter setinde yazdığın sayı.',
+  'With bar': 'Bar dahil',
+  'Plates only': 'Sadece plakalar',
+  'You log the plates only: volume and the 1RM add this bar.': 'Sadece plakaları yazıyorsun: hacim ve 1RM bu barı ekler.',
 }

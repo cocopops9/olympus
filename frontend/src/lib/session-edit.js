@@ -155,7 +155,7 @@ export function saveWorkoutEdit(state, now = Date.now()) {
     state.active = null
     return current
   }
-  record.vol = workoutVolume(record)
+  record.vol = workoutVolume(record, state)
   stampWorkout(record, now)
   state.workouts[index] = record
 

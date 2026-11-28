@@ -3958,4 +3958,9 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "个人奖牌：根据你的头几次训练、年龄、性别和身体，以你能达到的水平来衡量。每个等级对所有人需要的努力大致相同；奥林匹克需要数年。",
   "Add your date of birth and body weight to unlock them.": "添加出生日期和体重即可解锁。",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "正在了解你的水平：{0}。一个动作在两周内练 3 次后会出现个人奖牌。",
+  'Barbell weight': '杠铃重量',
+  'What you type on a barbell set.': '杠铃组里你输入的数字。',
+  'With bar': '含杠',
+  'Plates only': '仅杠片',
+  'You log the plates only: volume and the 1RM add this bar.': '你只记录杠片：容量和 1RM 会加上这根杠。',
 }
