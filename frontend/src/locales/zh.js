@@ -3958,4 +3958,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "个人奖牌：根据你的头几次训练、年龄、性别和身体，以你能达到的水平来衡量。每个等级对所有人需要的努力大致相同；奥林匹克需要数年。",
   "Add your date of birth and body weight to unlock them.": "添加出生日期和体重即可解锁。",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "正在了解你的水平：{0}。一个动作在两周内练 3 次后会出现个人奖牌。",
+  "Elite+": "精英+",
+  "Elite+: competition level": "精英+：竞赛水平",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}：按你的性别、年龄和体重（{2}），这是竞赛水平的表现，即力量项目参赛运动员的水平。",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "负重动作中，精英+ 的起点是你的深蹲、卧推和硬拉合计可达 100 IPF GL 分。GL 分是国际力量举联合会（IPF）用来比较不同性别、不同体重选手的公式；100 分大约是国际锦标赛的水平。年龄按元老赛的方式计算。",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "无负重动作中，精英+ 从训练人群的第 99.5 百分位开始：200 人中的 1 人。",
+  "An estimate from your logged sets, not an official result.": "根据你记录的组数估算，并非正式成绩。",
+  "What Elite+ means": "精英+ 是什么意思",
 }

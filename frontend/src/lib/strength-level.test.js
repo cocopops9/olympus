@@ -1,7 +1,7 @@
 // Strength levels (lib/strength-level.js): a log-normal of the ratio 1RM / body weight, centred
 // for sex, age and body weight, cut at the 30th, 80th and 97.5th percentiles.
 import { describe, expect, it } from 'vitest'
-import { LIFTS, METRICS, levelOf, phi, ageFactor, ageOn, strengthLevels, levelUps, missingFor, readCardio, entryValue, runVO2, vo2maxOfRun, speedForVo2max, aerobicAgeFactor } from './strength-level.js'
+import { LIFTS, METRICS, LEVELS, ELITE_PLUS_Z, ipfGL, levelStart, levelOfValue, levelOf, phi, ageFactor, ageOn, strengthLevels, levelUps, missingFor, readCardio, entryValue, runVO2, vo2maxOfRun, speedForVo2max, aerobicAgeFactor } from './strength-level.js'
 
 const bench = LIFTS.find(l => l.key === 'bench')
 const squat = LIFTS.find(l => l.key === 'squat')
@@ -120,5 +120,62 @@ describe('running is read by the kind of session', () => {
     expect(aerobicAgeFactor(25)).toBe(1)
     expect(aerobicAgeFactor(45)).toBeCloseTo(0.84, 6)
     expect(aerobicAgeFactor(120)).toBe(0.4)
+  })
+})
+
+describe('Elite+: competition level', () => {
+  const three = ['squat', 'bench', 'deadlift'].map(k => LIFTS.find(l => l.key === k))
+  const total = (sex, bw, age = 28) => three.reduce((a, l) => a + levelStart(l, 'elite-plus', { sex, age, bw }), 0)
+
+  it('is the fifth level, above Elite', () => {
+    expect(LEVELS).toEqual(['beginner', 'intermediate', 'advanced', 'elite', 'elite-plus'])
+    expect(ELITE_PLUS_Z.male).toBeGreaterThan(1.96)
+    expect(ELITE_PLUS_Z.female).toBeGreaterThan(1.96)
+  })
+  it('the IPF GL formula gives the published coefficient', () => {
+    // 100 / (A - B e^(-C x 93)) for classic men, from the IPF 2020 coefficients.
+    expect(ipfGL(100, 93, 'male')).toBeCloseTo(100 / (1199.72839 - 1025.18162 * Math.exp(-0.00921 * 93)) * 100, 6)
+  })
+  it('starts where the three-lift total scores 100 IPF GL points, for men and for women', () => {
+    expect(ipfGL(total('male', 80), 80, 'male')).toBeCloseTo(100, 3)
+    expect(ipfGL(total('female', 62), 62, 'female')).toBeCloseTo(100, 3)
+  })
+  it('scores 100 GL at every body weight, and older lifters need less', () => {
+    for (const bw of [60, 66, 74, 93, 105, 120, 140]) expect(ipfGL(total('male', bw), bw, 'male')).toBeCloseTo(100, 2)
+    for (const bw of [47, 52, 57, 69, 76, 84, 100]) expect(ipfGL(total('female', bw), bw, 'female')).toBeCloseTo(100, 2)
+    // At 55 the bar is the peak-age one times the age factor (as masters coefficients do).
+    expect(total('male', 80, 55) / total('male', 80, 28)).toBeCloseTo(ageFactor(55), 6)
+  })
+  it('works in pounds', () => {
+    const LB = 0.45359237
+    const kg = levelStart(bench, 'elite-plus', { sex: 'male', age: 28, bw: 90 })
+    const lb = levelStart(bench, 'elite-plus', { sex: 'male', age: 28, bw: 90 / LB, unit: 'lb' })
+    expect(lb * LB).toBeCloseTo(kg, 1)
+  })
+  it('is about the 99.5th percentile for men and higher for women', () => {
+    expect(phi(ELITE_PLUS_Z.male)).toBeCloseTo(0.995, 2)
+    expect(phi(ELITE_PLUS_Z.female)).toBeGreaterThan(0.997)
+  })
+  it('a lift on either side of the cut reads Elite or Elite+, and Elite points to Elite+', () => {
+    const start = levelStart(bench, 'elite-plus', { sex: 'male', age: 28, bw: 80 })
+    expect(start).toBeGreaterThan(185); expect(start).toBeLessThan(195)
+    expect(levelOf(bench, start + 0.1, 80, 'male', 28).level).toBe('elite-plus')
+    const elite = levelOf(bench, start - 0.1, 80, 'male', 28)
+    expect(elite.level).toBe('elite')
+    expect(elite.next.level).toBe('elite-plus')
+    expect(elite.next.weight).toBeCloseTo(start, 6)
+    expect(levelOf(bench, start + 0.1, 80, 'male', 28).next).toBe(null)
+  })
+  it('accounts for age: the same lift is Elite+ at 55 before it is at 30', () => {
+    const at30 = levelStart(bench, 'elite-plus', { sex: 'male', age: 30, bw: 80 })
+    const at55 = levelStart(bench, 'elite-plus', { sex: 'male', age: 55, bw: 80 })
+    expect(at55).toBeLessThan(at30)
+  })
+  it('exercises without a weight cut Elite+ at the 99.5th percentile', () => {
+    const pull = METRICS.find(m => m.key === 'pull-up')
+    const start = levelStart(pull, 'elite-plus', { sex: 'male', age: 28 })
+    expect(levelOfValue(pull, start + 0.01, 'male', 28).level).toBe('elite-plus')
+    expect(levelOfValue(pull, start - 0.01, 'male', 28).level).toBe('elite')
+    expect(levelOfValue(pull, start + 0.01, 'male', 28).percentile).toBeCloseTo(0.995, 3)
   })
 })

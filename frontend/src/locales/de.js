@@ -3978,4 +3978,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Persönliche Medaillen: gemessen an dem, was du erreichen kannst, nach deinen ersten Einheiten, deinem Alter, Geschlecht und Körper. Jede Stufe kostet jeden etwa gleich viel Arbeit; Olympionike dauert Jahre.",
   "Add your date of birth and body weight to unlock them.": "Gib dein Geburtsdatum und Körpergewicht an, um sie freizuschalten.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus lernt dein Niveau kennen: {0}. Persönliche Medaillen erscheinen nach 3 Einheiten einer Übung über zwei Wochen.",
+  "Elite+": "Elite+",
+  "Elite+: competition level": "Elite+: Wettkampfniveau",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} mit {1}: Für dein Geschlecht, Alter und Körpergewicht ({2}) ist das eine Leistung auf Wettkampfniveau, das Niveau von Athleten im Kraftsport.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "Bei Übungen mit Gewicht beginnt Elite+ dort, wo Kniebeuge, Bankdrücken und Kreuzheben zusammen 100 IPF-GL-Punkte erreichen würden. GL-Punkte sind die Formel, mit der die International Powerlifting Federation Athleten beider Geschlechter und jedes Körpergewichts vergleicht; 100 entspricht etwa einer internationalen Meisterschaft. Das Alter zählt wie bei Masters-Wettkämpfen.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Bei Übungen ohne Gewicht beginnt Elite+ beim 99,5. Perzentil der Trainierenden: eine Person von 200.",
+  "An estimate from your logged sets, not an official result.": "Eine Schätzung aus deinen erfassten Sätzen, kein offizielles Ergebnis.",
+  "What Elite+ means": "Was Elite+ bedeutet",
 }

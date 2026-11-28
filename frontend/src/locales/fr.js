@@ -3958,4 +3958,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Médailles personnelles : mesurées par rapport à ce que tu peux atteindre, d'après tes premières séances, ton âge, ton sexe et ton corps. Chaque niveau demande à peu près le même travail à chacun ; Olympien demande des années.",
   "Add your date of birth and body weight to unlock them.": "Ajoute ta date de naissance et ton poids pour les débloquer.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Découverte de ton niveau : {0}. Les médailles personnelles apparaissent après 3 séances d'un exercice sur deux semaines.",
+  "Elite+": "Élite+",
+  "Elite+: competition level": "Élite+ : niveau compétition",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} à {1} : pour ton sexe, ton âge et ton poids ({2}), c'est une performance de niveau compétition, celui des athlètes des sports de force.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "Pour les exercices avec charge, Élite+ commence là où ton squat, ton développé couché et ton soulevé de terre totaliseraient 100 points IPF GL. Les points GL sont la formule de l'International Powerlifting Federation pour classer les athlètes des deux sexes et de tout poids ; 100 correspond à peu près au niveau d'un championnat international. L'âge compte comme en compétition masters.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Pour les exercices sans charge, Élite+ commence au 99,5e centile des personnes qui s'entraînent : une sur 200.",
+  "An estimate from your logged sets, not an official result.": "Une estimation d'après tes séries enregistrées, pas un résultat officiel.",
+  "What Elite+ means": "Ce que signifie Élite+",
 }

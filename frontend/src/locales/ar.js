@@ -4013,4 +4013,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "ميداليات شخصية: تُقاس بما يمكنك بلوغه، بحسب جلساتك الأولى وعمرك وجنسك وجسمك. كل مستوى يتطلب من الجميع الجهد نفسه تقريبًا؛ والأولمبية تستغرق سنوات.",
   "Add your date of birth and body weight to unlock them.": "أضف تاريخ ميلادك ووزن جسمك لفتحها.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "نتعرف على مستواك: {0}. تظهر الميداليات الشخصية بعد 3 جلسات لتمرين خلال أسبوعين.",
+  "Elite+": "نخبة+",
+  "Elite+: competition level": "نخبة+: مستوى المنافسات",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} بـ {1}: بالنسبة إلى جنسك وعمرك ووزنك ({2})، هذا أداء بمستوى المنافسات، مستوى الرياضيين الذين يتنافسون في رياضات القوة.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "في التمارين بالأوزان، يبدأ مستوى نخبة+ حيث يحقق مجموع القرفصاء وضغط البنش والرفعة الميتة 100 نقطة IPF GL. نقاط GL هي المعادلة التي يقارن بها الاتحاد الدولي لرفع القوة (IPF) بين الرياضيين من الجنسين وبأي وزن؛ و100 تعادل تقريبًا مستوى بطولة دولية. ويُحتسب العمر كما في منافسات الماسترز.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "في التمارين بلا أوزان، يبدأ مستوى نخبة+ عند المئين 99.5 بين من يتدربون: شخص واحد من كل 200.",
+  "An estimate from your logged sets, not an official result.": "تقدير من المجموعات التي سجلتها، وليس نتيجة رسمية.",
+  "What Elite+ means": "ماذا يعني نخبة+",
 }

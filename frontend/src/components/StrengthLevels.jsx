@@ -17,7 +17,38 @@ import Icon from './Icon.jsx'
 import '../strength.css'
 
 export const levelLabel = lvl => (lvl === 'beginner' ? t('Beginner') : lvl === 'intermediate' ? t('Intermediate')
-  : lvl === 'advanced' ? t('Advanced') : lvl === 'elite' ? t('Elite') : lvl)
+  : lvl === 'advanced' ? t('Advanced') : lvl === 'elite' ? t('Elite') : lvl === 'elite-plus' ? t('Elite+') : lvl)
+
+// How Elite+ starts, in words: by IPF GL points for a lift with a weight, by percentile otherwise.
+const elitePlusRule = type => (type || 'load') === 'load'
+  ? t('For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.')
+  : t('For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.')
+
+/** What an Elite+ level means for this person and this lift: a sheet opened from the badge's "?". */
+export function elitePlusSheet({ name, value, who, type }) {
+  useUI.getState().openSheet(close => <>
+    <h3 style={{ marginBottom: 8 }}>{t('Elite+: competition level')}</h3>
+    <p className="small" style={{ lineHeight: 1.45 }}>{t('{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.', name, value, who)}</p>
+    <p className="small" style={{ lineHeight: 1.45 }}>{elitePlusRule(type)}</p>
+    <p className="small muted" style={{ lineHeight: 1.45 }}>{t('An estimate from your logged sets, not an official result.')}</p>
+    <Button onClick={close}>{t('Close')}</Button>
+  </>)
+}
+
+/**
+ * A level badge; at Elite+ it carries a "?" that opens elitePlusSheet. `info` is what the sheet
+ * needs ({ name, value, who, type }).
+ */
+export function LevelBadge({ level, info }) {
+  const badge = <span className={'sl-badge lvl-' + level}>{levelLabel(level)}</span>
+  if (level !== 'elite-plus' || !info) return badge
+  return <span className="sl-badge-wrap">{badge}
+    <button className="sl-why" onClick={e => { e.stopPropagation(); elitePlusSheet(info) }} aria-label={t('What Elite+ means')}>?</button>
+  </span>
+}
+
+/** "Male · Age 28 · 80 kg": who a level is worked out for. */
+export const whoText = S => `${t(S.body === 'female' ? 'Female' : 'Male')} · ${t('Age {0}', ageOn(S.birth))} · ${fmtNum(lastBW(S)?.w || 0)} ${S.unit || 'kg'}`
 
 const pct = p => Math.round(Math.max(1, Math.min(99, p * 100)))
 
@@ -57,6 +88,7 @@ function aboutSheet() {
     <h3 style={{ marginBottom: 8 }}>{t('How the levels are worked out')}</h3>
     <p className="small" style={{ lineHeight: 1.45 }}>{t('Your best estimated one-rep max of the last 12 months is compared with lifters of your sex, age and body weight. Among people who train, the ratio of a lift to body weight is close to a log-normal distribution; Olympus centres it for your age (strength peaks between about 23 and 35) and scales it for your weight (strength grows with about body weight to the power 2/3).')}</p>
     <p className="small" style={{ lineHeight: 1.45 }}>{t('Beginner: below the 30th percentile. Intermediate: 30th to 80th. Advanced: 80th to 97.5th. Elite: above the 97.5th.')}</p>
+    <p className="small" style={{ lineHeight: 1.45 }}><b>{t('Elite+: competition level')}.</b> {elitePlusRule('load')} {elitePlusRule('reps')}</p>
     <p className="small" style={{ lineHeight: 1.45 }}>{t('Running is read by the kind of session. A steady run gives an estimated VO2max from its speed and how long you held it, so a longer run at the same speed counts for more. Intervals give one from the speed of the hard segments, which are run close to the speed at VO2max. Sprints, short all-out efforts with a long recovery, give no VO2max: their level is the top speed reached. The equations are those of Daniels and Gilbert, and the figure is the best your sessions show: an easy run reads lower than what you could do.')}</p>
     <p className="small muted" style={{ lineHeight: 1.45 }}>{t('The reference figures are rounded from common strength standards, not from a scientific study: read the level as an estimate that shows your progress, not as a measurement.')}</p>
     <Button onClick={close}>{t('Close')}</Button>
@@ -99,11 +131,11 @@ export default function StrengthLevels() {
           ? t('No main lift in the last 12 months with a set of 12 reps or fewer.')
           : t('Log a squat, bench press, deadlift, overhead press or barbell row to see your level.')}</p>
           : <>
-            <div className="small muted sl-who">{t(S.body === 'female' ? 'Female' : 'Male')} · {t('Age {0}', ageOn(S.birth))} · {fmtNum(lastBW(S).w)} {unit} · {t('Your most trained exercises first.')}</div>
+            <div className="small muted sl-who">{whoText(S)} · {t('Your most trained exercises first.')}</div>
             {levels.map(x => <div key={x.lift.key} className={'sl-row lvl-' + x.level}>
               <div className="row between" style={{ alignItems: 'baseline', gap: 8 }}>
                 <span className="sl-name capitalize">{nameOf(x)}</span>
-                <span className={'sl-badge lvl-' + x.level}>{levelLabel(x.level)}</span>
+                <LevelBadge level={x.level} info={{ name: nameOf(x), value: levelValue(x.type, x.value, unit, su), who: whoText(S), type: x.type }} />
               </div>
               <div className="sl-bar" aria-hidden="true"><i style={{ width: Math.round(x.progress * 100) + '%' }} /></div>
               <div className="small muted row between">
