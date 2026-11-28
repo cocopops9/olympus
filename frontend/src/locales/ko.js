@@ -3958,4 +3958,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "개인 메달: 첫 세션들, 나이, 성별, 체격을 바탕으로 내가 도달할 수 있는 수준에 맞춰 측정돼요. 각 등급은 누구에게나 비슷한 노력이 필요하고, 올림피언은 몇 년이 걸려요.",
   "Add your date of birth and body weight to unlock them.": "잠금을 해제하려면 생년월일과 체중을 추가하세요.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "레벨을 파악하는 중: {0}. 한 운동을 2주에 걸쳐 3번 하면 개인 메달이 나타나요.",
+  "Elite+": "엘리트+",
+  "Elite+: competition level": "엘리트+: 대회 수준",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}: 성별, 나이, 체중({2})을 고려하면 대회 수준의 기록으로, 근력 종목 선수들의 수준입니다.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "중량 운동에서 엘리트+는 스쿼트, 벤치프레스, 데드리프트 합계가 IPF GL 100점이 되는 지점에서 시작합니다. GL 점수는 국제파워리프팅연맹(IPF)이 성별과 체중이 다른 선수들을 비교하는 공식이며, 100점은 대략 국제 대회 수준입니다. 나이는 마스터스 대회처럼 반영됩니다.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "중량 없는 운동에서 엘리트+는 운동하는 사람들의 99.5번째 백분위에서 시작합니다: 200명 중 1명.",
+  "An estimate from your logged sets, not an official result.": "기록한 세트로 낸 추정치이며 공식 기록이 아닙니다.",
+  "What Elite+ means": "엘리트+의 의미",
 }

@@ -36,7 +36,7 @@ import ExerciseGuide from './components/ExerciseGuide.jsx'
 import EquipChips from './components/EquipChips.jsx'
 import RecordMedals, { Medal } from './components/RecordMedals.jsx'
 import SetChips from './components/SetChips.jsx'
-import { levelLabel, levelValue, levelWhat } from './components/StrengthLevels.jsx'
+import { levelLabel, levelValue, levelWhat, LevelBadge, whoText, metricName } from './components/StrengthLevels.jsx'
 import { levelUps, liftOf, strengthLevels } from './lib/strength-level.js'
 import './strength.css'
 import './greek-month.css'
@@ -1065,7 +1065,7 @@ function LiftLevel({ ex }) {
   if (!levels.length) return null
   const su = speedUnitOf(st)
   return levels.map(lv => <div key={lv.lift.key} className="small row" style={{ gap: 6, margin: '2px 0 8px', alignItems: 'center', flexWrap: 'wrap' }}>
-    <span className={'sl-badge lvl-' + lv.level}>{levelLabel(lv.level)}</span>
+    <LevelBadge level={lv.level} info={{ name: metricName(lv.lift, exerciseNameFor(ex)), value: levelValue(lv.type, lv.value, st.unit, su), who: whoText(st), type: lv.type }} />
     <span className="muted">{lv.type === 'aerobic' || lv.type === 'sprint' ? levelWhat(lv.type) + ' ' + levelValue(lv.type, lv.value, st.unit, su) + ' · ' : ''}{t('better than {0}%', Math.round(Math.max(1, Math.min(99, lv.percentile * 100))))}{lv.next ? ' · ' + t('{0} from {1}', levelLabel(lv.next.level), lv.type === 'load' ? fmtNum(Math.ceil(lv.next.weight)) + ' ' + st.unit : levelValue(lv.type, lv.next.value, st.unit, su)) : ''}</span>
   </div>)
 }

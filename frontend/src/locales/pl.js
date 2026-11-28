@@ -3958,4 +3958,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Osobiste medale: mierzone tym, co możesz osiągnąć, na podstawie pierwszych treningów, wieku, płci i ciała. Każdy poziom wymaga od każdego mniej więcej tyle samo pracy; Olimpijczyk wymaga lat.",
   "Add your date of birth and body weight to unlock them.": "Dodaj datę urodzenia i masę ciała, aby je odblokować.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus poznaje twój poziom: {0}. Osobiste medale pojawią się po 3 treningach ćwiczenia w ciągu dwóch tygodni.",
+  "Elite+": "Elita+",
+  "Elite+: competition level": "Elita+: poziom zawodniczy",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} – {1}: przy twojej płci, wieku i masie ciała ({2}) to wynik na poziomie zawodów, poziom sportowców startujących w sportach siłowych.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "W ćwiczeniach z obciążeniem Elita+ zaczyna się tam, gdzie przysiad, wyciskanie na ławce i martwy ciąg razem dałyby 100 punktów IPF GL. Punkty GL to wzór, którym International Powerlifting Federation porównuje zawodników obu płci i każdej masy ciała; 100 to mniej więcej poziom mistrzostw międzynarodowych. Wiek liczy się jak w zawodach masters.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "W ćwiczeniach bez obciążenia Elita+ zaczyna się od 99,5. percentyla trenujących: jedna osoba na 200.",
+  "An estimate from your logged sets, not an official result.": "Szacunek na podstawie zapisanych serii, nie oficjalny wynik.",
+  "What Elite+ means": "Co oznacza Elita+",
 }

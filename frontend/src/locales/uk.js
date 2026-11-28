@@ -3955,4 +3955,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Особисті медалі: вимірюються відносно того, чого ви можете досягти, за першими тренуваннями, віком, статтю й тілом. Кожен рівень вимагає від усіх приблизно однакових зусиль; Олімпієць вимагає років.",
   "Add your date of birth and body weight to unlock them.": "Додайте дату народження та вагу тіла, щоб відкрити їх.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus пізнає ваш рівень: {0}. Особисті медалі з'являться після 3 тренувань вправи протягом двох тижнів.",
+  "Elite+": "Еліта+",
+  "Elite+: competition level": "Еліта+: змагальний рівень",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: для вашої статі, віку й ваги ({2}) це результат змагального рівня, рівень спортсменів силових видів спорту.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "У вправах з вагою Еліта+ починається там, де присідання, жим лежачи й станова тяга разом дали б 100 очок IPF GL. Очки GL — формула, за якою International Powerlifting Federation порівнює атлетів обох статей і будь-якої ваги; 100 — приблизно рівень міжнародного чемпіонату. Вік ураховується як у змаганнях мастерс.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "У вправах без ваги Еліта+ починається з 99,5-го процентиля тих, хто тренується: одна людина з 200.",
+  "An estimate from your logged sets, not an official result.": "Оцінка за записаними підходами, а не офіційний результат.",
+  "What Elite+ means": "Що означає Еліта+",
 }

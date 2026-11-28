@@ -3962,4 +3962,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "Личные медали: измеряются относительно того, чего вы можете достичь, по первым тренировкам, возрасту, полу и телосложению. Каждый уровень требует от всех примерно одинаковых усилий; Олимпиец требует лет.",
   "Add your date of birth and body weight to unlock them.": "Добавьте дату рождения и вес тела, чтобы открыть их.",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "Olympus узнаёт ваш уровень: {0}. Личные медали появятся после 3 тренировок упражнения за две недели.",
+  "Elite+": "Элита+",
+  "Elite+: competition level": "Элита+: соревновательный уровень",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: для вашего пола, возраста и веса ({2}) это результат соревновательного уровня, уровень спортсменов силовых видов спорта.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "В упражнениях с весом Элита+ начинается там, где присед, жим лёжа и становая тяга вместе дали бы 100 очков IPF GL. Очки GL — формула, по которой International Powerlifting Federation сравнивает атлетов обоего пола и любого веса; 100 — примерно уровень международного чемпионата. Возраст учитывается как в соревнованиях мастерс.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "В упражнениях без веса Элита+ начинается с 99,5-го процентиля тренирующихся: один человек из 200.",
+  "An estimate from your logged sets, not an official result.": "Оценка по записанным подходам, а не официальный результат.",
+  "What Elite+ means": "Что значит Элита+",
 }

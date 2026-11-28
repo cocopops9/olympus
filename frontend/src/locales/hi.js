@@ -3958,4 +3958,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "निजी पदक: आप जो हासिल कर सकते हैं उसके आधार पर मापे जाते हैं, आपके पहले सेशन, उम्र, लिंग और शरीर से। हर स्तर में सबको लगभग बराबर मेहनत लगती है; ओलंपियन में सालों लगते हैं।",
   "Add your date of birth and body weight to unlock them.": "इन्हें खोलने के लिए अपनी जन्मतिथि और शरीर का वज़न जोड़ें।",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "आपके स्तर को समझा जा रहा है: {0}। दो सप्ताह में किसी एक्सरसाइज़ के 3 सेशन के बाद निजी पदक दिखेंगे।",
+  "Elite+": "एलीट+",
+  "Elite+: competition level": "एलीट+: प्रतियोगिता स्तर",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1} पर {0}: आपके लिंग, उम्र और वज़न ({2}) के हिसाब से यह प्रतियोगिता स्तर का प्रदर्शन है, शक्ति खेलों में मुकाबला करने वाले एथलीटों का स्तर।",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "वज़न वाले व्यायामों में एलीट+ वहाँ से शुरू होता है जहाँ आपका स्क्वाट, बेंच प्रेस और डेडलिफ्ट मिलकर 100 IPF GL अंक बनाते। GL अंक वह सूत्र है जिससे International Powerlifting Federation हर लिंग और हर वज़न के लिफ्टरों की तुलना करता है; 100 लगभग एक अंतरराष्ट्रीय चैंपियनशिप का स्तर है। उम्र मास्टर्स प्रतियोगिताओं की तरह गिनी जाती है।",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "बिना वज़न वाले व्यायामों में एलीट+ ट्रेनिंग करने वालों के 99.5वें पर्सेंटाइल से शुरू होता है: 200 में एक।",
+  "An estimate from your logged sets, not an official result.": "आपके दर्ज किए सेट से एक अनुमान, आधिकारिक परिणाम नहीं।",
+  "What Elite+ means": "एलीट+ का मतलब",
 }

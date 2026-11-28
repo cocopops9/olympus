@@ -4037,4 +4037,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "ব্যক্তিগত পদক: আপনি যা অর্জন করতে পারেন তার ভিত্তিতে মাপা, আপনার প্রথম সেশন, বয়স, লিঙ্গ ও শরীর থেকে। প্রতিটি স্তরে সবার প্রায় একই পরিশ্রম লাগে; অলিম্পিয়ান পেতে বছর লাগে।",
   "Add your date of birth and body weight to unlock them.": "এগুলো খুলতে আপনার জন্মতারিখ ও শরীরের ওজন যোগ করুন।",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "আপনার স্তর বোঝা হচ্ছে: {0}। দুই সপ্তাহে একটি ব্যায়ামের ৩টি সেশনের পর ব্যক্তিগত পদক দেখা যাবে।",
+  "Elite+": "এলিট+",
+  "Elite+: competition level": "এলিট+: প্রতিযোগিতার স্তর",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1}-এ {0}: তোমার লিঙ্গ, বয়স ও ওজন ({2}) অনুযায়ী এটি প্রতিযোগিতার স্তরের পারফরম্যান্স, শক্তির খেলায় যারা প্রতিযোগিতা করে তাদের স্তর।",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "ওজনসহ ব্যায়ামে এলিট+ শুরু হয় যেখানে তোমার স্কোয়াট, বেঞ্চ প্রেস ও ডেডলিফট মিলে 100 IPF GL পয়েন্ট হবে। GL পয়েন্ট হলো সেই সূত্র যা দিয়ে International Powerlifting Federation যেকোনো লিঙ্গ ও ওজনের লিফটারদের তুলনা করে; 100 মোটামুটি একটি আন্তর্জাতিক চ্যাম্পিয়নশিপের স্তর। বয়স মাস্টার্স প্রতিযোগিতার মতো গোনা হয়।",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "ওজন ছাড়া ব্যায়ামে এলিট+ শুরু হয় যারা অনুশীলন করে তাদের 99.5তম পার্সেন্টাইলে: 200 জনে একজন।",
+  "An estimate from your logged sets, not an official result.": "তোমার লগ করা সেট থেকে একটি অনুমান, অফিসিয়াল ফল নয়।",
+  "What Elite+ means": "এলিট+ মানে কী",
 }

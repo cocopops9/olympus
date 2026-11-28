@@ -3969,4 +3969,11 @@ export default {
   "Personal medals: measured against what you can reach, from your first sessions, your age, sex and body. Each tier takes about the same work for everyone; Olympian takes years.": "เหรียญส่วนตัว: วัดจากสิ่งที่คุณทำได้ จากเซสชันแรก ๆ อายุ เพศ และร่างกายของคุณ แต่ละระดับใช้ความพยายามพอ ๆ กันสำหรับทุกคน ส่วนโอลิมเปียนใช้เวลาหลายปี",
   "Add your date of birth and body weight to unlock them.": "เพิ่มวันเกิดและน้ำหนักตัวเพื่อปลดล็อก",
   "Getting to know your level: {0}. Personal medals appear after 3 sessions of an exercise over two weeks.": "กำลังทำความรู้จักระดับของคุณ: {0} เหรียญส่วนตัวจะปรากฏหลังฝึกท่าหนึ่ง 3 ครั้งในสองสัปดาห์",
+  "Elite+": "ระดับยอดเยี่ยม+",
+  "Elite+: competition level": "ระดับยอดเยี่ยม+: ระดับแข่งขัน",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} ที่ {1}: สำหรับเพศ อายุ และน้ำหนักตัวของคุณ ({2}) นี่คือผลงานระดับแข่งขัน ระดับของนักกีฬาที่แข่งกีฬาด้านพละกำลัง",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "สำหรับท่าที่มีน้ำหนัก ระดับยอดเยี่ยม+ เริ่มที่จุดที่สควอท เบนช์เพรส และเดดลิฟต์ของคุณรวมกันได้ 100 คะแนน IPF GL คะแนน GL คือสูตรที่ International Powerlifting Federation ใช้เปรียบเทียบนักกีฬาทุกเพศและทุกน้ำหนักตัว และ 100 คะแนนเทียบได้กับระดับการแข่งขันชิงแชมป์นานาชาติโดยประมาณ อายุนับแบบเดียวกับการแข่งขันรุ่นมาสเตอร์",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "สำหรับท่าที่ไม่มีน้ำหนัก ระดับยอดเยี่ยม+ เริ่มที่เปอร์เซ็นไทล์ที่ 99.5 ของคนที่ออกกำลังกาย: หนึ่งใน 200 คน",
+  "An estimate from your logged sets, not an official result.": "ค่าประมาณจากเซ็ตที่คุณบันทึก ไม่ใช่ผลอย่างเป็นทางการ",
+  "What Elite+ means": "ระดับยอดเยี่ยม+ หมายถึงอะไร",
 }
