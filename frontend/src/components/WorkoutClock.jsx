@@ -78,7 +78,8 @@ export function HeaderClock({ active }) {
  */
 export function WorkoutStats({ active, unit }) {
   const paused = isPaused(active)
-  const vol = workoutVolume(active)
+  const S = useStore(s => s.S)
+  const vol = workoutVolume(active, S)
   // Up to six digits ("123.456 kg") fit whole; past that the number steps down a size rather than
   // being cut to "5,0…".
   const volText = fmtNum(Math.round(vol))

@@ -300,7 +300,7 @@ export const listWorkouts = {
         sets_done: setsDone(w),
         sets_planned: plannedSets(w),
         sets_ratio: ratio(setsDone(w), plannedSets(w)),
-        volume: workoutVolume(w),
+        volume: workoutVolume(w, S),
         duration_ms: w.end && w.start ? (w.end - w.start) : null,
         duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
         prs: (w.prs || []).length,
@@ -346,7 +346,7 @@ export const getWorkout = {
             id: x.id || null,
             routine_name: x.name || null,
             sets_done: setsDone(x),
-            volume: workoutVolume(x),
+            volume: workoutVolume(x, S),
             duration: x.end && x.start ? friendlyDuration(x.end - x.start) : null
           }))
         }
@@ -362,7 +362,7 @@ export const getWorkout = {
       routine_name: w.name || null,
       unit: S.unit || 'kg',
       bodyweight_at_workout: w.bw || null,
-      volume: workoutVolume(w),
+      volume: workoutVolume(w, S),
       sets_done: setsDone(w),
       sets_planned: plannedSets(w),
       duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,

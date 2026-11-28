@@ -5,11 +5,11 @@ import { workoutDay, workoutDuration, workoutVolume, setsDone } from './history.
 
 const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 
-function totals(list) {
+function totals(list, S) {
   return list.reduce((a, w) => ({
     count: a.count + 1,
     durMs: a.durMs + workoutDuration(w),
-    vol: a.vol + (workoutVolume(w) || 0),
+    vol: a.vol + (workoutVolume(w, S) || 0),
     sets: a.sets + setsDone(w),
   }), { count: 0, durMs: 0, vol: 0, sets: 0 })
 }
@@ -30,7 +30,7 @@ export function weekSummary(S, today, now = today) {
   return {
     days: days.map(iso => ({ iso, day: new Date(iso + 'T12:00:00').getDay(), trained: trained.has(iso), today: iso === now, future: iso > now })),
     workouts,
-    totals: totals(workouts),
-    before: totals(prev),
+    totals: totals(workouts, S),
+    before: totals(prev, S),
   }
 }

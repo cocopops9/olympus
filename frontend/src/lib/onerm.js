@@ -2,6 +2,7 @@ import { isAssisted } from './exercises.js'
 import { isSideSet } from './workout-model.js'
 import { entriesForExercise, metricRowsForEntry, workoutAt } from './history.js'
 import { currentDbLoad, entryDbLoad, workoutAs } from './dumbbells.js'
+import { loadedEntry, loadedWorkout, sessionBodyweight } from './lifted-load.js'
 // Estimated one-rep max (issue #18, extended issue #155).
 //
 // Deliberately knows nothing about the exercise database: an estimate needs a weight AND a
@@ -167,11 +168,13 @@ function bestSetOfEntries(entries, formula = DEFAULT_FORMULA) {
 // Chronological, matching the order workouts are appended in.
 // `as` is the meaning a dumbbell weight is read in (lib/dumbbells.js): the exercise's own by
 // default, so a session logged as "40 total" sits on the same curve as one logged as "20 each".
+// Each set is read as the load it moved (lib/lifted-load.js): a pull-up is body weight plus what
+// hung from the belt, a bar logged as plates carries the bar. That is what a one-rep max is of.
 export function e1rmSeries(S, exId, formula = formulaOf(S), as = currentDbLoad(S, exId)) {
   if (isAssisted(exId)) return []
   const pts = []
   ;(S.workouts || []).forEach(w => {
-    const best = bestSetOfEntries(entriesForExercise(workoutAs(w, exId, as), exId), formula)
+    const best = bestSetOfEntries(entriesForExercise(loadedWorkout(S, workoutAs(w, exId, as)), exId), formula)
     if (best) pts.push({ t: workoutAt(w), d: w.d, y: best.est, w: best.w, r: best.r })
   })
   return pts
@@ -187,8 +190,9 @@ export function best1RM(S, exId, formula = formulaOf(S), as) {
 
 // Did this workout beat every estimate that came before it? Used for the finish summary,
 // so it compares against history that does not yet contain `w`.
-export function is1RMRecord(S, exId, entry, formula = formulaOf(S)) {
-  const now = bestSetOf(entry, formula)
+// `session` is the workout the entry belongs to (its weigh-in and day), the active one by default.
+export function is1RMRecord(S, exId, entry, formula = formulaOf(S), session = S?.active) {
+  const now = bestSetOf(loadedEntry(S, entry, sessionBodyweight(S, session || {})), formula)
   if (!now) return null
   // Held against history read the way this session logged its weight (lib/dumbbells.js).
   const prev = best1RM(S, exId, formula, entryDbLoad(entry))

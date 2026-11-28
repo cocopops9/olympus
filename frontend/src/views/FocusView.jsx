@@ -19,7 +19,7 @@ import { tapIncrement, stepWeight } from '../lib/progression.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { isIntervals } from '../lib/intervals.js'
 import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet } from '../sheets.jsx'
-import { baseWeightFor, inventoryFor, loadKindFor, rowLoad } from '../lib/plates.js'
+import { baseWeightFor, inventoryFor, loadKindFor, rowLoad, onBar } from '../lib/plates.js'
 import { ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import Icon from '../components/Icon.jsx'
 import { Button, Stepper } from '../components/ui.jsx'
@@ -100,7 +100,7 @@ function PlanBadge({ entry, mode }) {
 
 function PlateBadge({ S, entry, set }) {
   if (modeOf({ ...(entry.target || {}), id: entry.id }) !== 'reps') return null
-  const load = rowLoad(loadKindFor(S, { ...(entry.target || {}), id: entry.id }), set.w, baseWeightFor(S, entry.id), inventoryFor(S))
+  const load = rowLoad(loadKindFor(S, { ...(entry.target || {}), id: entry.id }), onBar(S, entry.id, set.w), baseWeightFor(S, entry.id), inventoryFor(S))
   if (!load) return null
   const stack = load.plates.map(fmtPlate).join(' + ')
   const text = load.barOnly ? t('Bar only')

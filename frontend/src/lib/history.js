@@ -5,6 +5,7 @@ import { fmtSpeed } from './speed.js'
 import { hasIncline, inclineFrom } from './incline.js'
 import { isCardio, isSport, EXIDX, isBodyweightEq, isAssisted, betterWeight } from './exercises.js'
 import { barWeightFor } from './bar.js'
+import { loadedWorkout, barLoggedAsPlates } from './lifted-load.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
@@ -573,8 +574,9 @@ export const MAX_PLANNED_WARMUPS = 5
  * The lightest warm-up a lift can have: the bar it is done with (bar.js barWeightFor, the
  * athlete's own bar weight included), 0 for anything without one. Half of a 55 lb press is
  * 25 lb, which no one can load onto a 45 lb bar, so a warm-up rung never goes under it.
+ * A profile that logs only the plates (lib/lifted-load.js) has its empty bar at 0.
  */
-export const barFloor = (S, exId) => barWeightFor(S, exId) || 0
+export const barFloor = (S, exId) => (barLoggedAsPlates(S) ? 0 : barWeightFor(S, exId) || 0)
 
 function buildWorkSets(S, cfg, options = {}) {
   const preferLast = !!options.preferLast
@@ -758,8 +760,12 @@ function shapeRows(sets, cfg, grid) {
   }
   return [warmup, work]
 }
-export function workoutVolume(w) {
+export function workoutVolume(w, S) {
   let v = 0
+  // With the profile `S`, each set counts the load it moved (lib/lifted-load.js): body weight on a
+  // pull-up or a dip, the bar under plates logged alone. Without it, the logged numbers, as the
+  // social feed reads someone else's workout.
+  if (S) w = loadedWorkout(S, w)
   // Count each completed limb at its own load, including drops. A rest-pause side's r already
   // includes its bursts. Unchecked limbs and warm-ups contribute no volume.
   // Warm-ups are excluded here as everywhere else. The config sheet promises it in so many
@@ -806,6 +812,16 @@ export function workoutDay(w) {
 }
 
 // Duration is derived from the completed session timestamps rather than a cached display value.
+/**
+ * The volume of one of the profile's own workouts, as every screen shows it: worked out from its
+ * sets with `S` (load moved, lib/lifted-load.js) whenever it has them, so a weigh-in or a bar
+ * setting changed later reaches every past session; the number stored at the finish only for a
+ * record without sets.
+ */
+export function volumeOfWorkout(w, S) {
+  if (Array.isArray(w?.entries)) return workoutVolume(w, S)
+  return Number.isFinite(Number(w?.vol)) ? Number(w.vol) : 0
+}
 export function workoutDuration(w) {
   const start = timestampOf(w?.start)
   const end = timestampOf(w?.end)

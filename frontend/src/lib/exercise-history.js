@@ -3,6 +3,7 @@ import { completedVolumeOf } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
 import { beatsWeight } from './exercises.js'
 import { currentDbLoad, historyAs, volumeFactor, workoutAs } from './dumbbells.js'
+import { loadedEntry, sessionBodyweight } from './lifted-load.js'
 
 // One exercise's past, read back for the history sheet (issue #43): a chart series and the
 // last few sessions, derived in a single pass over the log so the sheet can memoise the
@@ -65,7 +66,10 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
   logged.forEach(({ w, en, mode: m, rows }) => {
     const same = m === mode
     const value = same ? valueOf({ en, rows }) : null
-    const e1rm = m === 'reps' ? (bestSetOf(en)?.est ?? null) : null
+    // Volume and the estimate read the load moved (lib/lifted-load.js): body weight on a pull-up,
+    // the bar under plates logged alone. The sets listed stay as they were logged.
+    const moved = loadedEntry(S, en, sessionBodyweight(S, w))
+    const e1rm = m === 'reps' ? (bestSetOf(moved)?.est ?? null) : null
     const t = workoutAt(w)
     // "PR" goes on the session that first reached the all-time best, not on every session
     // that later matched it — one marker says where the record was set.
@@ -74,7 +78,7 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
     if (e1rm != null) e1rmPoints.push({ t, d: w.d, y: e1rm })
     sessions.push({
       id: w.id, d: w.d, t, mode: m, target: en.target || null, sets: rows, value, e1rm,
-      volume: m === 'reps' ? entryVolume(rows, en) : null,
+      volume: m === 'reps' ? entryVolume(moved.sets, en) : null,
     })
   })
   // The "first reached" rule only holds for records above zero: a bodyweight session with

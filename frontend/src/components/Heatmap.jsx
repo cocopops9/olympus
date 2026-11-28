@@ -11,8 +11,8 @@ const normalizeMetric = value => value === 'vol' ? 'vol' : 'time'
 // Legacy records without entries only have the cached volume available. Current records are
 // always recomputed from their completed sets so unit changes and warm-up/per-side rules stay
 // authoritative.
-const volumeOf = w => {
-  if (Array.isArray(w?.entries)) return Math.max(0, Number(workoutVolume(w)) || 0)
+const volumeOf = (w, S) => {
+  if (Array.isArray(w?.entries)) return Math.max(0, Number(workoutVolume(w, S)) || 0)
   const volume = Number(w?.vol)
   return Number.isFinite(volume) ? Math.max(0, volume) : 0
 }
@@ -48,7 +48,7 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
     if (!day) return
     const a = agg[day] = agg[day] || { n: 0, vol: 0, min: 0 }
     a.n++
-    a.vol += volumeOf(w)
+    a.vol += volumeOf(w, S)
     a.min += Math.max(0, Math.round(workoutDuration(w) / 60000))
   })
   const values = Object.values(agg).map(a => a[metricValue]).filter(v => v > 0).sort((a, b) => a - b)

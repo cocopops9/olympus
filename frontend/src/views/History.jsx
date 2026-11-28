@@ -43,7 +43,7 @@ export default function History() {
     {S.workouts.length > 0 && <div className="hist-stats">
       <div><b>{S.workouts.length}</b><span>{t('Workouts')}</span></div>
       <div><b>{fmtDur(S.workouts.reduce((n, w) => n + (workoutDuration(w) || 0), 0))}</b><span>{t('Time')}</span></div>
-      <div><b>{compact(S.workouts.reduce((n, w) => n + (volumeOf(w) || 0), 0))}</b><span>{t('Volume')} ({S.unit || 'kg'})</span></div>
+      <div><b>{compact(S.workouts.reduce((n, w) => n + (volumeOf(w, S) || 0), 0))}</b><span>{t('Volume')} ({S.unit || 'kg'})</span></div>
     </div>}
     <button type="button" className="hist-log" onClick={logPastWorkoutSheet}><Icon name="plus" />{t('Log a past workout')}</button>
     {rows.length ? months(rows).map(([ym, list]) => <section key={ym} className="wmonth-s">

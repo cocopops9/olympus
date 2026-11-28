@@ -14,6 +14,7 @@ import { usesBar, defaultBarWeight } from './bar.js'
 import { isBw } from './history.js'
 import { weightIncrement } from './progression.js'
 import { ownedWeightsFor, ownedFloor } from './dumbbells.js'
+import { barLoggedAsPlates } from './lifted-load.js'
 
 /** The plate sizes the inventory editor lists, heaviest first, per unit. */
 export const PLATE_SIZES = {
@@ -243,6 +244,15 @@ export const sameLoad = (a, b) =>
  * at or below the drop that those plates make — else on the exercise's own weight step. A drop
  * rounded to .5 read 48.5 kg on a bar that loads in 2.5s (QA 1.3.9).
  */
+/**
+ * The weight on the bar for a logged weight `w` of exercise `exId`: `w` itself, or `w` plus the
+ * bar on a profile that logs only the plates (lib/lifted-load.js). What the plate line loads.
+ */
+export function onBar(S, exId, w) {
+  const n = Number(w)
+  return barLoggedAsPlates(S) && usesBar(exId) && n > 0 ? n + baseWeightFor(S, exId) : w
+}
+
 export function dropGrid(S, cfg) {
   // A dumbbell lift with the bells you own listed (issue #376) drops to the heaviest one at or
   // under the drop: a 20% drop from 21 kg is 16.8, and the rack holds a 15.
@@ -253,11 +263,14 @@ export function dropGrid(S, cfg) {
     const base = baseWeightFor(S, cfg?.id)
     const inv = inventoryFor(S)
     const per = kind === 'pairs' ? 2 : 1
-    return w => {
+    const grid = w => {
       if (w <= base) return base > 0 ? base : w
       const { perSide, missing } = rowLoad(kind, w, base, inv)
       return base + per * Math.max(0, perSide - missing)
     }
+    // Plates logged alone: the drop is found on the bar and given back as plates.
+    if (barLoggedAsPlates(S) && usesBar(cfg?.id)) return w => Math.max(0, grid(w + base) - base)
+    return grid
   }
   return weightIncrement(cfg, S?.unit === 'lb' ? 'lb' : 'kg')
 }

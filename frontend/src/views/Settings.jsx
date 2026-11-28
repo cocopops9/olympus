@@ -727,6 +727,15 @@ export default function Settings({ page = null, find = null, via = null }) {
             options={[{ value: 1, label: t('0.5') }, { value: 2, label: t('0.25') }]}
             value={S.wdec === 2 ? 2 : 1} onChange={v => update(s => { s.wdec = v })} />
         </Row>
+        {/* What a barbell set's number means (lib/lifted-load.js). "Plates only" adds the bar set
+            for the exercise (its default, or the one on its loading page) to volume, the 1RM and
+            the strength levels, and the plate line loads the plates as typed. Progression and
+            the weight record compare the typed numbers with each other, so they are unchanged. */}
+        <Row icon="barbell" iconTint="var(--teal)" title={t('Barbell weight')} subtitle={t('What you type on a barbell set.')}>
+          <Segmented className="seg-inline"
+            options={[{ value: 'total', label: t('With bar') }, { value: 'plates', label: t('Plates only') }]}
+            value={S.barLog === 'plates' ? 'plates' : 'total'} onChange={v => update(s => { s.barLog = v })} />
+        </Row>
         {/* Cardio speed (Discord "miles per hour"). Unlike the weight unit this converts nothing:
             speeds stay stored in km/h and only what is shown and typed follows it (lib/speed.js).
             Until chosen it follows the weight unit, so a profile in pounds already reads mph. */}
