@@ -1,5 +1,5 @@
 // Olympus: how strong you are at the main barbell lifts, for your sex, age and body weight, as
-// one of four levels: Beginner, Intermediate, Advanced, Elite.
+// one of five levels: Beginner, Intermediate, Advanced, Elite, Elite+.
 //
 // The model. Among people who train, the ratio r = (estimated one-rep max) / (body weight) of a
 // lift is taken as log-normal: ln r ~ N(mu, sigma), with mu depending on sex, age and body weight.
@@ -15,7 +15,7 @@
 //     teenagers and falling from 35 on (about 12% at 50, 23% at 60), close to the age
 //     coefficients used in masters powerlifting.
 // The levels are cut at the 30th, 80th and 97.5th percentiles: Beginner below 30%, Intermediate
-// to 80%, Advanced to 97.5%, Elite above. The one-rep max is the best estimate from the sets
+// to 80%, Advanced to 97.5%, Elite above; Elite+ is competition level (ELITE_PLUS_Z below). The one-rep max is the best estimate from the sets
 // of the last 12 months (lib/onerm.js), so a level reflects current strength, not a long-gone peak.
 //
 // Nothing is worked out without all three of sex, birth date and a logged body weight.
@@ -25,10 +25,11 @@ import { lastBW } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { isIntervals } from './intervals.js'
 
-export const LEVELS = ['beginner', 'intermediate', 'advanced', 'elite']
-// Standard normal quantiles of the cut points.
-export const CUTS = { intermediate: -0.5244, advanced: 0.8416, elite: 1.96 }
-const CUT_P = { intermediate: 0.30, advanced: 0.80, elite: 0.975 }
+export const LEVELS = ['beginner', 'intermediate', 'advanced', 'elite', 'elite-plus']
+// Standard normal quantiles of the cut points. Intermediate and Elite also fix sigma (the two
+// anchors of each exercise sit on them), so they never move. 'elite-plus' here is the cut of
+// the exercises measured without a load: the 99.5th percentile, one trained person in 200.
+export const CUTS = { intermediate: -0.5244, advanced: 0.8416, elite: 1.96, 'elite-plus': 2.5758 }
 export const REF_BW = { male: 80, female: 62 }
 const YEAR_MS = 365.25 * 86400000
 const LB = 0.45359237
@@ -81,6 +82,70 @@ export const METRICS = [...LIFTS, ...MORE]
 
 export const liftOf = exId => METRICS.find(l => l.id === exId) || null
 
+/*
+ * Elite+ is competition level, and for a lift with a load it is set by the scoring formula
+ * powerlifting itself uses to compare lifters of either sex and any body weight: the IPF GL
+ * points (International Powerlifting Federation, "IPF GL Coefficients", 2020; classic, i.e.
+ * unequipped, three-lift coefficients below). GL points = 100 x total / (A - B e^(-C x BW)).
+ * The cut is the z at which squat + bench press + deadlift at that z, for a lifter of this sex
+ * and body weight at peak age, scores ELITE_PLUS_GL points. 100 GL is taken as the level of
+ * lifters at an IPF classic international championship (an assumption from published results,
+ * not a federation threshold: national champions score lower, world medallists higher). The z
+ * is solved for each body weight, since the model scales weight as W^(2/3) and GL by its own
+ * curve (with one z for all weights a 120 kg man would need 108 points). The age factor moves
+ * every lift alike, so the z found at peak age holds at any age: an older lifter's Elite+ is
+ * the peak-age one times the age factor, as masters coefficients do. The same z is used for
+ * every lift with a load of that sex and weight, since they share one model. At the reference
+ * weights it is about the 99.5th percentile for men and the 99.8th for women: the women's
+ * anchors sit lower on the GL scale than the men's, and GL is built to score the sexes alike.
+ */
+export const IPF_GL_CLASSIC_SBD = { male: [1199.72839, 1025.18162, 0.00921], female: [610.32796, 1045.59282, 0.03048] }
+export const ELITE_PLUS_GL = 100
+
+/** IPF GL points of a classic squat-bench-deadlift `total` at body weight `bwKg`, both in kg. */
+export function ipfGL(total, bwKg, sex) {
+  const [A, B, C] = IPF_GL_CLASSIC_SBD[sex === 'female' ? 'female' : 'male']
+  return 100 * total / (A - B * Math.exp(-C * bwKg))
+}
+
+const zCache = new Map()
+/** The z at which the three-lift total of `sex` at `bwKg` (peak age) scores ELITE_PLUS_GL. */
+export function elitePlusZ(sex, bwKg) {
+  const sx = sex === 'female' ? 'female' : 'male'
+  const bw = Math.round((bwKg > 0 ? bwKg : REF_BW[sx]) * 10) / 10
+  const key = sx + bw
+  if (zCache.has(key)) return zCache.get(key)
+  const three = ['squat', 'bench', 'deadlift'].map(k => LIFTS.find(l => l.key === k))
+  if (three.some(l => !l)) return CUTS['elite-plus']
+  const scale = Math.pow(bw / REF_BW[sx], -1 / 3)
+  const glAt = z => ipfGL(three.reduce((sum, l) => {
+    const [lo, hi] = l[sx]
+    const sigma = (Math.log(hi) - Math.log(lo)) / (CUTS.elite - CUTS.intermediate)
+    return sum + bw * scale * Math.exp(Math.log(lo) + (z - CUTS.intermediate) * sigma)
+  }, 0), bw, sx)
+  // GL grows with z: bisect between Elite and six sigma; never below Elite.
+  let a = CUTS.elite, b = 6
+  for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (glAt(m) < ELITE_PLUS_GL) a = m; else b = m }
+  const z = (a + b) / 2
+  zCache.set(key, z)
+  return z
+}
+/** Elite+ at the reference body weights. */
+export const ELITE_PLUS_Z = { male: elitePlusZ('male', REF_BW.male), female: elitePlusZ('female', REF_BW.female) }
+
+/** The z a `level` starts at for `metric`, a sex and a body weight in kg. */
+export function cutOf(level, metric, sex, bwKg) {
+  if (level === 'elite-plus' && (metric?.type || 'load') === 'load') return elitePlusZ(sex, bwKg)
+  return CUTS[level]
+}
+
+/** The index in LEVELS of a z, for `metric` and a sex. */
+function levelIndex(z, metric, sex, bwKg) {
+  let index = 0
+  for (let i = 1; i < LEVELS.length; i++) if (z >= cutOf(LEVELS[i], metric, sex, bwKg)) index = i
+  return index
+}
+
 // Age factor on the expected one-rep max: [age, factor], straight lines in between.
 const AGE = [[14, 0.78], [16, 0.86], [18, 0.93], [20, 0.97], [23, 1], [35, 1], [40, 0.97], [45, 0.93], [50, 0.88],
   [55, 0.83], [60, 0.77], [65, 0.71], [70, 0.65], [75, 0.58], [80, 0.52]]
@@ -129,16 +194,16 @@ export function distribution(lift, sex, age, bwKg) {
 /**
  * The level of a one-rep max `oneRm` at `lift` for a body weight `bw` (both in the same unit,
  * `unit` 'kg' or 'lb'), a sex and an age: { level, index, z, percentile, next: { level, weight } }.
- * `next.weight` is the one-rep max the next level starts at, in `unit`; null at Elite.
+ * `next.weight` is the one-rep max the next level starts at, in `unit`; null at Elite+.
  */
 export function levelOf(lift, oneRm, bw, sex, age, unit = 'kg') {
   if (!(oneRm > 0) || !(bw > 0) || !(age > 0)) return null
   const bwKg = unit === 'lb' ? bw * LB : bw
   const { mu, sigma } = distribution(lift, sex, age, bwKg)
   const z = (Math.log(oneRm / bw) - mu) / sigma
-  const index = z >= CUTS.elite ? 3 : z >= CUTS.advanced ? 2 : z >= CUTS.intermediate ? 1 : 0
+  const index = levelIndex(z, lift, sex, bwKg)
   const nextLevel = LEVELS[index + 1] || null
-  const at = lvl => bw * Math.exp(mu + CUTS[lvl] * sigma)
+  const at = lvl => bw * Math.exp(mu + cutOf(lvl, lift, sex, bwKg) * sigma)
   const from = index > 0 ? at(LEVELS[index]) : 0
   const to = nextLevel ? at(nextLevel) : null
   return {
@@ -146,7 +211,7 @@ export function levelOf(lift, oneRm, bw, sex, age, unit = 'kg') {
     next: nextLevel ? { level: nextLevel, weight: to } : null,
     // How far from this level's start to the next one, 0 to 1, for the bar.
     progress: to ? Math.max(0, Math.min(1, (oneRm - from) / (to - from))) : 1,
-    cutPercent: nextLevel ? CUT_P[nextLevel] : null,
+    cutPercent: nextLevel ? phi(cutOf(nextLevel, lift, sex, bwKg)) : null,
   }
 }
 
@@ -160,16 +225,16 @@ export function levelOfValue(metric, value, sex, age) {
   const sigma = (Math.log(hi) - Math.log(lo)) / (CUTS.elite - CUTS.intermediate)
   const mu = Math.log(lo) - CUTS.intermediate * sigma + Math.log(valueAgeFactor(metric, age))
   const z = (Math.log(value) - mu) / sigma
-  const index = z >= CUTS.elite ? 3 : z >= CUTS.advanced ? 2 : z >= CUTS.intermediate ? 1 : 0
+  const index = levelIndex(z, metric, sex)
   const nextLevel = LEVELS[index + 1] || null
-  const at = lvl => Math.exp(mu + CUTS[lvl] * sigma)
+  const at = lvl => Math.exp(mu + cutOf(lvl, metric, sex) * sigma)
   const from = index > 0 ? at(LEVELS[index]) : 0
   const to = nextLevel ? at(nextLevel) : null
   return {
     level: LEVELS[index], index, z, percentile: phi(z),
     next: nextLevel ? { level: nextLevel, value: to, weight: to } : null,
     progress: to ? Math.max(0, Math.min(1, (value - from) / (to - from))) : 1,
-    cutPercent: nextLevel ? CUT_P[nextLevel] : null,
+    cutPercent: nextLevel ? phi(cutOf(nextLevel, metric, sex)) : null,
   }
 }
 
@@ -181,12 +246,12 @@ export function levelStart(metric, level, { sex, age, bw, unit = 'kg' }) {
     const [lo, hi] = metric[sx]
     const sigma = (Math.log(hi) - Math.log(lo)) / (CUTS.elite - CUTS.intermediate)
     const mu = Math.log(lo) - CUTS.intermediate * sigma + Math.log(valueAgeFactor(metric, age))
-    return Math.exp(mu + CUTS[level] * sigma)
+    return Math.exp(mu + cutOf(level, metric, sx) * sigma)
   }
   if (!(bw > 0)) return null
   const bwKg = unit === 'lb' ? bw * LB : bw
   const { mu, sigma } = distribution(metric, sx, age, bwKg)
-  return bw * Math.exp(mu + CUTS[level] * sigma)
+  return bw * Math.exp(mu + cutOf(level, metric, sx, bwKg) * sigma)
 }
 
 

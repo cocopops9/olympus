@@ -3956,4 +3956,11 @@ export default {
   'With bar': '含槓',
   'Plates only': '僅槓片',
   'You log the plates only: volume and the 1RM add this bar.': '你只記錄槓片：訓練量和 1RM 會加上這根槓。',
+  "Elite+": "菁英+",
+  "Elite+: competition level": "菁英+：競賽水準",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}：依你的性別、年齡和體重（{2}），這是競賽水準的表現，也就是力量項目參賽選手的水準。",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "負重動作中，菁英+ 的起點是你的深蹲、臥推和硬舉合計可達 100 IPF GL 分。GL 分是國際健力總會（IPF）用來比較不同性別、不同體重選手的公式；100 分大約是國際錦標賽的水準。年齡依元老賽的方式計算。",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "無負重動作中，菁英+ 從訓練人群的第 99.5 百分位開始：200 人中的 1 人。",
+  "An estimate from your logged sets, not an official result.": "根據你記錄的組數估算，並非正式成績。",
+  "What Elite+ means": "菁英+ 是什麼意思",
 }

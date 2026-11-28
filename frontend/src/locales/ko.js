@@ -3963,4 +3963,11 @@ export default {
   'With bar': '바 포함',
   'Plates only': '원판만',
   'You log the plates only: volume and the 1RM add this bar.': '원판만 기록합니다: 볼륨과 1RM에 이 바가 더해집니다.',
+  "Elite+": "엘리트+",
+  "Elite+: competition level": "엘리트+: 대회 수준",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}: 성별, 나이, 체중({2})을 고려하면 대회 수준의 기록으로, 근력 종목 선수들의 수준입니다.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "중량 운동에서 엘리트+는 스쿼트, 벤치프레스, 데드리프트 합계가 IPF GL 100점이 되는 지점에서 시작합니다. GL 점수는 국제파워리프팅연맹(IPF)이 성별과 체중이 다른 선수들을 비교하는 공식이며, 100점은 대략 국제 대회 수준입니다. 나이는 마스터스 대회처럼 반영됩니다.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "중량 없는 운동에서 엘리트+는 운동하는 사람들의 99.5번째 백분위에서 시작합니다: 200명 중 1명.",
+  "An estimate from your logged sets, not an official result.": "기록한 세트로 낸 추정치이며 공식 기록이 아닙니다.",
+  "What Elite+ means": "엘리트+의 의미",
 }

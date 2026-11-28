@@ -3963,4 +3963,11 @@ export default {
   'With bar': 'Con la barra',
   'Plates only': 'Solo discos',
   'You log the plates only: volume and the 1RM add this bar.': 'Registras solo los discos: el volumen y el 1RM suman esta barra.',
+  "Elite+": "Élite+",
+  "Elite+: competition level": "Élite+: nivel de competición",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} con {1}: para tu sexo, edad y peso corporal ({2}), es un rendimiento de competición, el nivel de quienes compiten en deportes de fuerza.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "En los ejercicios con peso, Élite+ empieza donde tu sentadilla, press de banca y peso muerto sumarían 100 puntos IPF GL. Los puntos GL son la fórmula con la que la International Powerlifting Federation compara a atletas de ambos sexos y de cualquier peso corporal; 100 es más o menos el nivel de un campeonato internacional. La edad cuenta como en las competiciones máster.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "En los ejercicios sin peso, Élite+ empieza en el percentil 99,5 de quienes entrenan: una persona de cada 200.",
+  "An estimate from your logged sets, not an official result.": "Una estimación a partir de tus series registradas, no un resultado oficial.",
+  "What Elite+ means": "Qué significa Élite+",
 }

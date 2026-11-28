@@ -420,7 +420,7 @@ export function medalsOf(S, social = {}, now = Date.now(), { notes = [], all = f
 /** The name of a tier, in the app's language. */
 export const tierLabel = tier => ({ bronze: t('Bronze'), silver: t('Silver'), gold: t('Gold'), diamond: t('Diamond'), olympian: t('Olympian') }[tier] || tier)
 
-const levelName = lvl => (lvl === 'intermediate' ? t('Intermediate') : lvl === 'advanced' ? t('Advanced') : lvl === 'elite' ? t('Elite') : t('Beginner'))
+const levelName = lvl => (lvl === 'intermediate' ? t('Intermediate') : lvl === 'advanced' ? t('Advanced') : lvl === 'elite' ? t('Elite') : lvl === 'elite-plus' ? t('Elite+') : t('Beginner'))
 
 /** All medals in one list. */
 export const allMedals = groups => groups.flatMap(g => g.medals)

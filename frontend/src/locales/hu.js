@@ -3966,4 +3966,11 @@ export default {
   'With bar': 'Rúddal együtt',
   'Plates only': 'Csak tárcsák',
   'You log the plates only: volume and the 1RM add this bar.': 'Csak a tárcsákat írod be: a volumen és az 1RM hozzáadja ezt a rudat.',
+  "Elite+": "Elit+",
+  "Elite+: competition level": "Elit+: versenyszint",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: a nemed, korod és testsúlyod ({2}) alapján ez versenyszintű teljesítmény, az erősportban versenyzők szintje.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "Súllyal végzett gyakorlatoknál az Elit+ ott kezdődik, ahol a guggolásod, fekvenyomásod és felhúzásod együtt 100 IPF GL pontot érne. A GL pont az a képlet, amellyel az International Powerlifting Federation bármely nemű és testsúlyú versenyzőt összehasonlít; a 100 nagyjából egy nemzetközi bajnokság szintje. Az életkor úgy számít, mint a masters versenyeken.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Súly nélküli gyakorlatoknál az Elit+ az edzők 99,5. percentilisénél kezdődik: 200 emberből egy.",
+  "An estimate from your logged sets, not an official result.": "Becslés a rögzített sorozataidból, nem hivatalos eredmény.",
+  "What Elite+ means": "Mit jelent az Elit+",
 }

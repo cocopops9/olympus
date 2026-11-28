@@ -3963,4 +3963,11 @@ export default {
   'With bar': 'Bar dahil',
   'Plates only': 'Sadece plakalar',
   'You log the plates only: volume and the 1RM add this bar.': 'Sadece plakaları yazıyorsun: hacim ve 1RM bu barı ekler.',
+  "Elite+": "Elit+",
+  "Elite+: competition level": "Elit+: yarışma seviyesi",
+  "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1} ile {0}: cinsiyetin, yaşın ve vücut ağırlığın ({2}) için bu yarışma seviyesinde bir performans, kuvvet sporlarında yarışan sporcuların seviyesi.",
+  "For lifts with a weight, Elite+ starts where your squat, bench press and deadlift would score 100 IPF GL points together. GL points are the formula the International Powerlifting Federation uses to rank lifters of either sex and any body weight; 100 is about the level of an international championship. Age is counted as in masters competitions.": "Ağırlıklı egzersizlerde Elit+, squat, bench press ve deadlift'inin toplamda 100 IPF GL puanı yapacağı yerde başlar. GL puanları, International Powerlifting Federation'ın her iki cinsiyetten ve her vücut ağırlığından sporcuları karşılaştırdığı formüldür; 100 kabaca uluslararası bir şampiyona seviyesidir. Yaş, masters yarışmalarındaki gibi hesaba katılır.",
+  "For exercises without a weight, Elite+ starts at the 99.5th percentile of people who train: one in 200.": "Ağırlıksız egzersizlerde Elit+, antrenman yapanların 99,5. yüzdelik diliminde başlar: 200 kişide bir.",
+  "An estimate from your logged sets, not an official result.": "Kaydettiğin setlerden bir tahmin, resmi bir sonuç değil.",
+  "What Elite+ means": "Elit+ ne demek",
 }
