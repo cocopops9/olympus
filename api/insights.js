@@ -177,6 +177,18 @@ export const canMail = env => !!(env?.BREVO_API_KEY || env?.RESEND_API_KEY);
 const avg = list => (list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length * 10) / 10 : null);
 
 /**
+ * How a profile signs in, for the administrators: which ways it has (a password, Google), whether
+ * its e-mail is proved, and when and how it last signed in (core.js keeps `lastLogin`). Only
+ * yes/no for the password: its hash, or anything derived from it, never leaves the server.
+ */
+export function signInOf(u) {
+  return {
+    password: !!u?.pw, google: !!u?.google, emailVerified: !!u?.emailVerified,
+    last: u?.lastLogin?.at || null, lastVia: u?.lastLogin?.via || null,
+  }
+}
+
+/**
  * Everything the owner's dashboard shows. `users` the accounts, `tel` { uid: telemetry doc },
  * `feedback` the feedback document, `days` how many days the daily series covers.
  */
@@ -194,6 +206,7 @@ export function dashboard({ users, tel, feedback, now = Date.now(), days = 30 })
       ...(u.disabled ? { banned: true } : {}), ...(u.founder ? { founder: true } : {}), ...(u.staff ? { staff: true } : {}),
       referredBy: u.referredBy ? byId.get(u.referredBy)?.name || u.referredBy : null,
       invited: invitedBy(users, u.id).length,
+      signIn: signInOf(u),
       shares: !!d, lastSeen: d?.lastSeen || null, platform: d?.platform || null, version: d?.version || null,
       sessions: sum(all, x => x.s), seconds: sum(all, x => x.sec), activeDays: all.length,
       seconds7: sum(inLast(d, 7), x => x.sec), sessions7: sum(inLast(d, 7), x => x.s),
@@ -355,8 +368,9 @@ export const toCsv = (rows, cols) => [cols.join(','), ...rows.map(r => cols.map(
 
 /** The CSV exports of the dashboard: 'people', 'daily', 'events', 'feedback'. */
 export function exportCsv(what, board, { tel = {}, users = [] } = {}) {
-  if (what === 'people') return toCsv(board.people.map(p => ({ ...p, lastSeen: p.lastSeen ? new Date(p.lastSeen).toISOString() : '', minutes: Math.round(p.seconds / 60), minutes7: Math.round(p.seconds7 / 60) })),
-    ['id', 'name', 'email', 'created', 'referredBy', 'invited', 'shares', 'lastSeen', 'platform', 'version', 'sessions', 'minutes', 'activeDays', 'sessions7', 'minutes7'])
+  if (what === 'people') return toCsv(board.people.map(p => ({ ...p, lastSeen: p.lastSeen ? new Date(p.lastSeen).toISOString() : '', minutes: Math.round(p.seconds / 60), minutes7: Math.round(p.seconds7 / 60),
+    signInWith: [p.signIn?.password && 'password', p.signIn?.google && 'google'].filter(Boolean).join('+'), lastSignIn: p.signIn?.last || '', lastSignInVia: p.signIn?.lastVia || '' })),
+    ['id', 'name', 'email', 'created', 'referredBy', 'invited', 'shares', 'lastSeen', 'platform', 'version', 'sessions', 'minutes', 'activeDays', 'sessions7', 'minutes7', 'signInWith', 'lastSignIn', 'lastSignInVia'])
   if (what === 'daily') return toCsv(board.series, ['day', 'active', 'sessions', 'minutes', 'signups'])
   if (what === 'events') {
     const byId = new Map(users.map(u => [u.id, u.name]))

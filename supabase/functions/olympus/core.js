@@ -124,6 +124,8 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
   // Every profile's name counts, the ones that sign in with Google only included: a name is one person.
   const nameTaken = (users, name, exceptId) => users.some(u => u.id !== exceptId && nameKey(u.name) === nameKey(name));
   const lockedFor = u => Math.max(0, (u?.lockUntil || 0) - now());
+  // When and how a profile last signed in, for the administrators' dashboard (insights.js signInOf).
+  const stampSignIn = (u, via) => { u.lastLogin = { at: new Date(now()).toISOString(), via }; };
 
   async function login(body) {
     const k = nameKey(text(body.identifier ?? body.name ?? body.email).slice(0, 300));
@@ -147,6 +149,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       }
       if (u.disabled) { out = { status: 403, body: { error: 'this account has been disabled', code: 'disabled' } }; return; }
       delete u.fails; delete u.lockUntil;
+      stampSignIn(u, 'password');
       if (needsRehash(u.pw.h)) { try { u.pw.h = await hashPassword(pw); } catch (e) { if (!(e instanceof BusyError)) throw e; } }
       set('db', db);
       out = { status: 200, body: { user: publicUser(u), token: await makeSession(u) } };
@@ -182,6 +185,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
         ref: newCode(db.users, n => crypto.randomBytes(n)), ...(by ? { referredBy: by.id } : {}),
         ...(db.users.length ? {} : { admin: true, founder: true }),
       };
+      stampSignIn(user, 'signup');
       db.users.push(user);
       set('db', db);
       out = { status: 200, body: { user: publicUser(user), token: await makeSession(user) } };
@@ -226,6 +230,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
         }
       }
       if (u.disabled) { out = { status: 403, body: { error: 'this account has been disabled', code: 'disabled' } }; return; }
+      stampSignIn(u, made ? 'google-signup' : 'google');
       set('db', db);
       out = { status: 200, body: { user: publicUser(u), token: await makeSession(u), created: made } };
     });
@@ -278,6 +283,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       u.sv = sessionVersion(u) + 1;
       u.emailVerified = true;
       delete u.reset; delete u.fails; delete u.lockUntil;
+      stampSignIn(u, 'reset');
       set('db', db);
       out = { status: 200, body: { user: publicUser(u), token: await makeSession(u) } };
     });

@@ -95,6 +95,9 @@
 .ow-sort select{flex:1;min-width:0}
 .ow-name i.bad{color:var(--red)}
 .ow-name i.dim{color:var(--label-3)}
+.ow-tr.ow-si{grid-template-columns:minmax(0,1.9fr) minmax(0,.9fr) minmax(0,1fr)}
+.ow-tr.ow-si span{white-space:normal}
+.ow-name .ow-mail{font-weight:400;font-size:12px;color:var(--label-2);overflow-wrap:anywhere}
 .ow-empty{padding:14px 2px 0}
 
 /* A post, for the owner to look over. */
