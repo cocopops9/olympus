@@ -372,3 +372,26 @@ test('the voice is streamed as it is made: PCM chunks in order, whole samples, t
   await assert.rejects(synthesizeStream({ text: 'x' }, { key: '', geminiKey: '', fetchImpl }), e => e.code === 'tts-off');
   _clearResting();
 });
+
+test('Whisper keeping nothing of a clip with a voice in it does not drop the question: Gemini, slower, is waited for', async () => {
+  _clearHearResting();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // Whisper back at once with only an unsure stretch (dropped by believable); Gemini 300 ms later.
+  const fetchImpl = async url => {
+    if (url.includes('/audio/transcriptions')) return { ok: true, json: async () => ({ text: ' Quanto', segments: [{ text: ' Quanto', avg_logprob: -1.5, no_speech_prob: 0.3, compression_ratio: 1 }] }) };
+    if (url.includes('generativelanguage')) { await wait(300); return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'Quanto riposo tra le serie?' }] } }] }) }; }
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'unused' } }] }) };
+  };
+  assert.equal(await transcribe({ data: clip, type: 'audio/wav', lang: 'it' }, { key: 'k', geminiKey: 'g', hearGraceMs: 50, fetchImpl }), 'Quanto riposo tra le serie?');
+  // An invention of Whisper's over the clip: Gemini's words too.
+  _clearHearResting();
+  const invented = async url => (url.includes('/audio/transcriptions')
+    ? { ok: true, json: async () => ({ text: 'Thank you.' }) }
+    : { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'How long should I rest?' }] } }] }) });
+  assert.equal(await transcribe({ data: clip, type: 'audio/wav', lang: 'en' }, { key: 'k', geminiKey: 'g', fetchImpl: invented }), 'How long should I rest?');
+  // No Gemini: still nothing, at once.
+  _clearHearResting();
+  const t0 = Date.now();
+  assert.equal(await transcribe({ data: clip, type: 'audio/webm', lang: 'en' }, { key: 'k', geminiKey: 'g', fetchImpl: invented }), '');
+  assert.ok(Date.now() - t0 < 1000);
+});

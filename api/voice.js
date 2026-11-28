@@ -128,8 +128,18 @@ export async function transcribeWithLang({ data, type, lang, hint } = {}, { key,
     const said = spokenLang(j?.language);
     const out = t => ({ text: t, lang: t ? said : '' });
     // Whisper's well-known inventions over silence or noise.
-    if (/^(\[.*\]|\(.*\)|thank you\.?|thanks for watching!?|grazie(?: a tutti)?\.?|sottotitoli .*|gracias\.?|merci\.?|you)$/i.test(text)) return out('');
-    if (looping(text)) { console.error('transcribe: a loop of words dropped', text.slice(0, 120)); return out(''); }
+    const invented = /^(\[.*\]|\(.*\)|thank you\.?|thanks for watching!?|grazie(?: a tutti)?\.?|sottotitoli .*|gracias\.?|merci\.?|you)$/i.test(text);
+    if (looping(text)) console.error('transcribe: a loop of words dropped', text.slice(0, 120));
+    if (!text || invented || looping(text)) {
+      // Whisper kept nothing, but the phone sends a clip only once it has heard a voice: Gemini,
+      // hearing the same clip, is waited for (it gives up by itself, geminiHear) rather than the
+      // question being dropped as silence. The only session after the streamed voice (2026-11-27
+      // 19:46) lost its question this way: Whisper back in 0.37 s with nothing kept, Gemini still
+      // hearing, the person left waiting with no answer.
+      const g = await within(heard, HEAR_EMPTY_WAIT_MS);
+      console.error('transcribe: whisper kept nothing (' + (j?.segments?.length ?? '?') + ' segments, "' + String(j?.text || '').trim().slice(0, 60) + '"); gemini ' + (g ? 'heard it' : g === '' ? 'heard nobody' : 'did not answer'));
+      return g ? { text: g, lang: '' } : out('');
+    }
     // Gemini gets a short grace after Whisper, not the whole of its own time: a model that is slow or
     // overloaded used to hold every question for 9 s (measured in the server's logs, 2026-11-03).
     // Its answer is used when it is there in time; Whisper's, corrected, when it is not. A model that
@@ -159,6 +169,9 @@ export async function transcribeWithLang({ data, type, lang, hint } = {}, { key,
 
 // How long Gemini may take after Whisper has answered, before Whisper's words are used.
 const HEAR_GRACE_MS = 1500;
+// How long Gemini is waited for when Whisper kept nothing of a clip with a voice in it: as long as
+// geminiHear's own limit (5 s), since the alternative is a question lost.
+const HEAR_EMPTY_WAIT_MS = 5000;
 // How long an answer on time keeps Gemini trusted with that grace (an assumption: about one
 // conversation with a coach), and when it last was on time.
 const HEAR_TRUST_MS = 10 * 60 * 1000;
