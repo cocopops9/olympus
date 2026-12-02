@@ -17,9 +17,10 @@ export const PAGES = {
   units: { title: 'Units & language', icon: 'ruler', tint: 'var(--teal)' },
   equipment: { title: 'Equipment', icon: 'kettlebell', tint: 'var(--indigo)' },
   look: { title: 'Look & Home', icon: 'palette', tint: 'var(--purple)' },
-  assistants: { title: 'Claude, ChatGPT and Strava', icon: 'sparkles', tint: 'var(--acc)' },
+  assistants: { title: 'Connected apps', icon: 'sparkles', tint: 'var(--acc)' },
   claude: { title: 'Connect to Claude', icon: 'sparkles', tint: 'var(--orange)', parent: 'assistants' },
   chatgpt: { title: 'Connect to ChatGPT', icon: 'chat', tint: 'var(--green)', parent: 'assistants' },
+  gemini: { title: 'Connect to Gemini', icon: 'star', tint: 'var(--blue)', parent: 'assistants' },
   strava: { title: 'Strava', icon: 'share', tint: '#FC5200', parent: 'assistants' },
   coach: { title: 'AI Coach', icon: 'sparkles', tint: 'var(--green)' },
   data: { title: 'Data & backup', icon: 'folder', tint: 'var(--blue)' },
@@ -33,10 +34,11 @@ export const PAGE_IDS = Object.keys(PAGES)
 // The root, top to bottom. Whether a row shows is pageVisible's call.
 // Olympus: the plan-writing AI Coach is not listed; Hercules, Athena and your own coaches live in
 // the AI coach screen (views/CoachAI.jsx).
-// Olympus: the app guide first, where someone new to the app looks for help. Then the AI
-// assistants and Strava, one entry for every connection (Claude, ChatGPT, Strava), drawn as a card of its own so it is not
-// lost among the plain rows (views/Settings.jsx AssistantsCard). Both connectors read the profile
-// on the server, so they need one (components/ClaudeConnector.jsx).
+// Olympus: the app guide first, where someone new to the app looks for help. Then Connected apps,
+// one entry for every connection (Claude, ChatGPT, Gemini, Strava, and Health Connect on the
+// Android app), drawn as a card of its own so it is not lost among the plain rows (views/Settings.jsx
+// AssistantsCard). The assistants and Strava read the profile on the server, so they need one
+// (components/ClaudeConnector.jsx); Health Connect is this phone's own and needs none.
 export const ROOT_GROUPS = [['guide'], ['assistants'], ['workout', 'alerts', 'reminders'], ['plan', 'units', 'equipment'], ['look'], ['data', 'about']]
 
 /**
@@ -44,10 +46,16 @@ export const ROOT_GROUPS = [['guide'], ['assistants'], ['workout', 'alerts', 're
  * the phone's own notifications; the Coach page is the phone's Coach setup (the web app's Coach
  * runs on the server, set up by its admin).
  */
+export const connectorsOn = ctx => !!ctx.user && !ctx.demo
+
 export function pageVisible(page, ctx) {
   if (page === 'reminders') return !!(ctx.user || ctx.mobile)
   if (page === 'coach') return false
-  if (page === 'assistants' || page === 'claude' || page === 'chatgpt' || page === 'strava') return !!ctx.user && !ctx.demo
+  // Connected apps: the server's connections with a profile there, else Health Connect on the
+  // Android app. `android` is learnt after the first render (Settings asks the phone); the route,
+  // which never knows it, lets any phone app through.
+  if (page === 'assistants') return connectorsOn(ctx) || (!!ctx.mobile && ctx.android !== false)
+  if (page === 'claude' || page === 'chatgpt' || page === 'gemini' || page === 'strava') return connectorsOn(ctx)
   return page in PAGES
 }
 
@@ -138,12 +146,16 @@ export const SEARCH = [
   { page: 'data', title: 'Import from Hevy', icon: 'key', tint: 'var(--teal)', kw: 'hevy api import' },
   { page: 'data', title: 'Photos & videos', icon: 'image', tint: 'var(--teal)', kw: 'media storage photos videos upload', when: c => c.hasMedia },
   { page: 'data', title: 'Reset everything', icon: 'trash', tint: 'var(--red)', kw: 'delete wipe reset erase' },
-  // Olympus in Claude and ChatGPT
+  // Connected apps
   { page: 'assistants', title: 'Connect to Claude', icon: 'sparkles', tint: 'var(--orange)', kw: 'claude ai assistant anthropic mcp connector connect llm', when: c => !!c.user && !c.demo },
   { page: 'assistants', title: 'Connect to ChatGPT', icon: 'chat', tint: 'var(--green)', kw: 'chatgpt openai gpt ai assistant mcp connector plugin connect llm', when: c => !!c.user && !c.demo },
+  { page: 'assistants', title: 'Connect to Gemini', icon: 'star', tint: 'var(--blue)', kw: 'gemini google bard ai assistant mcp connector custom app connect llm', when: c => !!c.user && !c.demo },
   { page: 'assistants', title: 'Connect to Strava', icon: 'share', tint: '#FC5200', kw: 'strava feed activities share sync integration connect', when: c => !!c.user && !c.demo },
+  { page: 'assistants', title: 'Health Connect', icon: 'heart', tint: 'var(--red)', kw: 'health connect google fit samsung health android share workouts weigh-ins body weight sync', when: c => c.mobile && c.android },
   // Connect to Claude
   { page: 'claude', title: 'Ask Claude about your training', icon: 'sparkles', tint: 'var(--orange)', kw: 'claude ai assistant anthropic mcp connector connect link llm integration', when: c => !!c.user && !c.demo },
+  // Connect to Gemini
+  { page: 'gemini', title: 'Ask Gemini about your training', icon: 'star', tint: 'var(--blue)', kw: 'gemini google ai assistant mcp connector custom app connect link llm integration', when: c => !!c.user && !c.demo },
   // Connect to ChatGPT
   { page: 'chatgpt', title: 'Ask ChatGPT about your training', icon: 'chat', tint: 'var(--green)', kw: 'chatgpt openai gpt ai assistant mcp connector plugin connect link llm integration', when: c => !!c.user && !c.demo },
   // About & updates

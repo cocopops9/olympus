@@ -6,7 +6,7 @@ import Settings from './Settings.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-// #200: the Health Connect card. Only on the Android app, only where Health Connect is there or
+// #200: the Health Connect card, in Settings → Connected apps. Only on the Android app, only where Health Connect is there or
 // can be installed, off until switched on, and turning it off asks what happens to what was
 // already written. lib/health-sync.js is mocked; its own tests cover the writing.
 const mocks = vi.hoisted(() => {
@@ -78,6 +78,10 @@ afterEach(() => {
 })
 
 const mount = async () => {
+  await act(async () => { root.render(<Settings page="assistants" />) })
+  await act(async () => { await Promise.resolve(); await Promise.resolve() })
+}
+const mountData = async () => {
   await act(async () => { root.render(<Settings page="data" />) })
   await act(async () => { await Promise.resolve(); await Promise.resolve() })
 }
@@ -99,6 +103,14 @@ describe('Settings — Health Connect', () => {
     mocks.status = { status: 'unsupported', granted: false }
     await mount()
     expect(row('Health Connect')).toBeUndefined()
+  })
+
+  it('lives in Connected apps, beside the other connections, and no longer in Data & backup', async () => {
+    await mount()
+    expect(row('Write to Health Connect')).toBeTruthy()
+    await mountData()
+    expect(row('Health Connect')).toBeUndefined()
+    expect(row('Import backup')).toBeTruthy()
   })
 
   it('starts off, and turning it on goes through enableHealth', async () => {

@@ -79,9 +79,9 @@ export const SCREEN_TOURS = {
   profile: {
     kind: 'basic',
     steps: () => [
-      { id: 'tabs', target: '.prof-tab', text: t('Overview is this week at a glance and Stats has your progress charts. Further down: your Plan, the exercise library and Settings.') },
-      { id: 'medals', target: '[data-tour="medals"]', need: true, text: t('Your medals: records, streaks and goals reached.') },
+      { id: 'tabs', target: '.prof-tab', text: t('Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.') },
       { id: 'settings', target: '[data-tour="settings"]', need: true, text: t('Settings: units, rest timer, language, reminders, and importing your history from other apps.') },
+      { id: 'medals', target: '[data-tour="medals"]', need: true, scroll: true, text: t('Your medals: records, streaks and goals reached.') },
     ],
   },
   stats: {

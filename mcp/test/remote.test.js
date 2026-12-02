@@ -254,6 +254,37 @@ describe('the address (core.js /api/connector and connector.js)', () => {
     expect((await w.rpc(claude, 'ping')).status).toBe(404)
   })
 
+  test('Gemini gets its own address too, apart from Claude\'s and ChatGPT\'s', async () => {
+    const GEM = '/api/connector?for=gemini'
+    const GPT = '/api/connector?for=chatgpt'
+    expect((await w.call('GET', GEM, { token: ana.token })).body).toEqual({ for: 'gemini', available: true, on: false, created: null, used: null })
+    const claude = (await w.call('POST', '/api/connector', { token: ana.token, body: {} })).body.url
+    const gpt = (await w.call('POST', GPT, { token: ana.token, body: {} })).body.url
+    const gem = (await w.call('POST', GEM, { token: ana.token, body: {} })).body
+    expect(gem.for).toBe('gemini')
+    expect(new Set([claude, gpt, gem.url]).size).toBe(3)
+    expect((await w.call('GET', GEM, { token: ana.token })).body.url).toBe(gem.url)
+    expect(w.store.docs.get('db').users.find(u => u.connectorGemini).connectorGemini.h).toMatch(/^[0-9a-f]{64}$/)
+
+    // the same tools, every one annotated (Gemini asks before a tool that is not read-only)
+    const init = await w.rpc(gem.url, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'Google', version: '1' } })
+    expect(init.status).toBe(200)
+    const tools = (await w.rpc(gem.url, 'tools/list')).body.result.tools
+    expect(tools.length).toBe(TOOLS.length + WRITE_TOOLS.length)
+    for (const t of tools) expect(typeof t.annotations.readOnlyHint).toBe('boolean')
+    expect((await w.call('GET', GEM, { token: ana.token })).body.used).toBe(w.clock.t)
+    expect((await w.call('GET', GPT, { token: ana.token })).body.used).toBe(null)
+
+    // removing Gemini's leaves the other two working; "Sign out everywhere" ends all three
+    expect((await w.call('POST', '/api/connector/delete?for=gemini', { token: ana.token, body: {} })).status).toBe(200)
+    expect((await w.rpc(gem.url, 'ping')).status).toBe(404)
+    expect((await w.rpc(claude, 'ping')).status).toBe(200)
+    expect((await w.rpc(gpt, 'ping')).status).toBe(200)
+    const gem2 = (await w.call('POST', GEM, { token: ana.token, body: {} })).body.url
+    expect((await w.call('POST', '/api/logout/all', { token: ana.token, body: {} })).status).toBe(200)
+    for (const url of [gem2, claude, gpt]) expect((await w.rpc(url, 'ping')).status).toBe(404)
+  })
+
   test('"last used" is written on use, at most once an hour', async () => {
     const url = (await w.call('POST', '/api/connector', { token: ana.token, body: {} })).body.url
     await w.rpc(url, 'ping')

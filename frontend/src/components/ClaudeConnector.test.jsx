@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ClaudeConnectorPage, ChatGPTConnectorPage, CLAUDE_CONNECTORS, CHATGPT_PLUGINS } from './ClaudeConnector.jsx'
+import { ClaudeConnectorPage, ChatGPTConnectorPage, GeminiConnectorPage, AssistantsPage, CLAUDE_CONNECTORS, CHATGPT_PLUGINS, GEMINI_APP } from './ClaudeConnector.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -185,5 +185,79 @@ describe('Connect to ChatGPT', () => {
     expect(text(host)).toContain('This server does not offer the ChatGPT connector.')
     expect(button(host, 'Disconnect ChatGPT')).toBeUndefined()
     expect(button(host, 'Copy the address')).toBeUndefined()
+  })
+})
+
+/* Settings → Connect to Gemini: the same page on Gemini's own address (?for=gemini), with Gemini's
+   steps (Settings, Connected Apps, Custom apps on gemini.google.com) and who Google offers it to. */
+describe('Connect to Gemini', () => {
+  const GEM = '/api/connector?for=gemini'
+  it('off: one tap makes Gemini’s own address, copies it and opens Gemini', async () => {
+    mocks.answers['GET ' + GEM] = { for: 'gemini', available: true, on: false, created: null, used: null }
+    mocks.answers['POST ' + GEM] = { for: 'gemini', url: URL, created: Date.parse('2026-12-02T12:00:00Z') }
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const host = mount(GeminiConnectorPage)
+    await settle()
+    expect(mocks.calls[0]).toEqual({ path: GEM, method: 'GET' })
+    act(() => button(host, 'Connect Gemini').click())
+    await settle()
+    expect(mocks.calls.some(c => c.path === GEM && c.method === 'POST')).toBe(true)
+    expect(mocks.calls.some(c => c.path === '/api/connector' || c.path === '/api/connector?for=chatgpt')).toBe(false)
+    expect(mocks.copy).toHaveBeenCalledWith(URL)
+    expect(mocks.toast).toHaveBeenCalledWith('Address copied: now finish in Gemini.')
+    expect(opened).toHaveBeenCalledWith(GEMINI_APP, '_blank', 'noopener')
+    expect(text(host)).toContain('Open gemini.google.com in your browser')
+    expect(text(host)).toContain('Connected Apps')
+    expect(text(host)).toContain('only in the US')
+    expect(text(host)).not.toContain('Claude')
+    expect(text(host)).not.toContain('ChatGPT')
+    opened.mockRestore()
+  })
+
+  it('on: disconnecting removes Gemini’s address only', async () => {
+    mocks.answers['GET ' + GEM] = { for: 'gemini', available: true, on: true, created: Date.parse('2026-12-01T12:00:00Z'), used: Date.parse('2026-12-02T12:00:00Z') }
+    const host = mount(GeminiConnectorPage)
+    await settle()
+    expect(text(host)).toContain('Last used by Gemini')
+    act(() => button(host, 'Disconnect Gemini').click())
+    expect(mocks.confirms[0].title).toBe('Disconnect Gemini?')
+    await act(async () => { await mocks.confirms[0].onConfirm() })
+    expect(mocks.calls.filter(c => c.path.startsWith('/api/connector/delete')).map(c => c.path)).toEqual(['/api/connector/delete?for=gemini'])
+  })
+
+  it('a server that predates Gemini’s address answers without `for`: not offered', async () => {
+    mocks.answers['GET ' + GEM] = { available: true, on: true, created: 1, used: 2, url: URL }
+    const host = mount(GeminiConnectorPage)
+    await settle()
+    expect(text(host)).toContain('This server does not offer the Gemini connector.')
+    expect(button(host, 'Disconnect Gemini')).toBeUndefined()
+  })
+})
+
+/* Settings → Connected apps: the three assistants and Strava from the server, then what the device
+   adds (Health Connect on the Android app). */
+describe('Connected apps', () => {
+  const page = props => () => <AssistantsPage onOpen={() => {}} {...props}><div className="extra">Health Connect card</div></AssistantsPage>
+  it('lists Claude, ChatGPT, Gemini and Strava with how each stands, then the device’s own', async () => {
+    mocks.answers['GET /api/connector'] = { for: 'claude', on: true, used: 5 }
+    mocks.answers['GET /api/connector?for=chatgpt'] = { for: 'chatgpt', on: false }
+    mocks.answers['GET /api/connector?for=gemini'] = { for: 'gemini', on: true, used: null }
+    mocks.answers['GET /api/strava'] = { on: true }
+    const host = mount(page({}))
+    await settle()
+    const rows = [...host.querySelectorAll('.lrow')].map(r => r.textContent)
+    expect(rows.findIndex(r => r.includes('Connect to Claude'))).toBeLessThan(rows.findIndex(r => r.includes('Connect to ChatGPT')))
+    expect(rows.find(r => r.includes('Connect to Claude'))).toContain('Connected')
+    expect(rows.find(r => r.includes('Connect to Gemini'))).toContain('Not added yet')
+    expect(rows.find(r => r.includes('Connect to Strava'))).toContain('Connected')
+    expect(text(host).indexOf('Connect to Strava')).toBeLessThan(text(host).indexOf('Health Connect card'))
+  })
+
+  it('without a profile on a server it asks the server nothing and shows only the device’s own', async () => {
+    const host = mount(page({ connectors: false }))
+    await settle()
+    expect(mocks.calls).toEqual([])
+    expect(text(host)).not.toContain('Connect to Claude')
+    expect(text(host)).toContain('Health Connect card')
   })
 })

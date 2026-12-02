@@ -12,7 +12,7 @@ import { MOBILE, shareExport } from '../lib/mobile.js'
 import { syncMedia } from '../lib/media-sync.js'
 import { DEMO } from '../lib/demo.js'
 import { askAddDeviceData, menuSheet } from '../sheets.jsx'
-import { ConnectSheet, CfAccessSheet, openAccountSheet } from '../views/MobileOnboarding.jsx'
+import { ConnectSheet, openAccountSheet } from '../views/MobileOnboarding.jsx'
 import { passwordOn, openPasswordSignIn } from './PasswordAuth.jsx'
 import { Section, Row, Button } from './ui.jsx'
 import Icon from './Icon.jsx'
@@ -285,8 +285,6 @@ export function ServerSyncSection({ children }) {
         <span className="acc-sub">{t('Send and receive changes right now')}</span>
       </button>
     </div>
-    {MOBILE && <Row icon="key" iconTint="var(--orange)" title={t('Cloudflare Access')} subtitle={t('Only if your server asks for a service token')} accessory="chevron"
-      onClick={() => ui().openSheet(close => <CfAccessSheet close={close} server={sync.server || ''} />)} />}
     {sync.status === 'auth' && (MOBILE
       ? <Row icon="qr" iconTint="var(--indigo)" title={t('Pair again')} subtitle={t('Your changes are kept here, and merged into your account once it is paired again.')} accessory="chevron" onClick={pairAgain} />
       : canSignIn() && <Row icon={pwOn() ? 'person' : 'fingerprint'} iconTint="var(--blue)" title={pwOn() ? t('Sign in') : t('Sign in with passkey')} subtitle={t('Your changes are kept here, and merged into your account once you are signed in again.')} accessory="chevron" onClick={signInAgain} />)}

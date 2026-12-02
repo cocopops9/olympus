@@ -511,3 +511,26 @@ export function stampPut(cur, next, { overRead = false, stamped = false, now = D
   if (cur && !reset) notePrior(cur, next);
   return next;
 }
+
+// "Reset everything" empties the profile on the server and on every device that syncs with it,
+// and nothing else keeps a copy (2026-12-02: a founder's 445 workouts went with one confirmed tap,
+// on a host with no database backups). So the write that carries a reset keeps the copy it
+// replaces, beside the profile, and the app offers to put it back (Settings > Data).
+//
+// `cur` is the stored document, `next` the one being written. The copy is made only by a write
+// whose reset stamp is newer than the stored one (the reset itself, not the writes after it that
+// carry the same stamp) and only when the stored copy holds something of the person's own: a
+// second reset of an empty profile must not replace the copy of the first.
+const HELD_LISTS = ['workouts', 'routines', 'bodyweight', 'customEx', 'measurements'];
+export function preResetCopy(cur, next, now = Date.now()) {
+  if (!isMap(cur) || !isMap(next)) return null;
+  if (!((Number(next.resetAt) || 0) > (Number(cur.resetAt) || 0))) return null;
+  if (!HELD_LISTS.some(f => Array.isArray(cur[f]) && cur[f].length > 0)) return null;
+  return { at: Number(now) || Date.now(), resetAt: Number(next.resetAt), state: cur };
+}
+// What the app shows of a kept copy before putting it back: when, and how much it holds.
+export function preResetSummary(copy) {
+  if (!isMap(copy) || !isMap(copy.state)) return null;
+  const n = f => (Array.isArray(copy.state[f]) ? copy.state[f].length : 0);
+  return { at: copy.at, resetAt: copy.resetAt, workouts: n('workouts'), routines: n('routines'), bodyweight: n('bodyweight') };
+}

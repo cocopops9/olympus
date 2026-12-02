@@ -36,6 +36,7 @@ import { Avatar } from '../components/Social.jsx'
 import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
+import { missingFromCopy, preResetOffered } from '../lib/pre-reset.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { checkForUpdate, downloadAndInstall, checksumOf, RELEASES_PAGE, UPDATES_ON } from '../lib/update.js'
@@ -53,14 +54,14 @@ import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../compone
 import AccountHero, { useFace } from '../components/AccountHero.jsx'
 import { SignInSection, openNameSheet } from '../components/AccountEdit.jsx'
 import { GymsManager } from '../components/Gyms.jsx'
-import { ClaudeConnectorPage, ChatGPTConnectorPage, AssistantsPage, AssistantsCard } from '../components/ClaudeConnector.jsx'
+import { ClaudeConnectorPage, ChatGPTConnectorPage, GeminiConnectorPage, AssistantsPage, AssistantsCard } from '../components/ClaudeConnector.jsx'
 import { StravaPage } from '../components/StravaConnect.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '../components/Passkeys.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
 import { setTelemetry, TELEMETRY_WHAT } from '../components/Community.jsx'
-import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
+import { PAGES, ROOT_GROUPS, pageVisible, connectorsOn, searchSettings, pageTrail } from './settings-pages.js'
 import { NewsKindsSection, NotifySoundSection } from '../components/NotificationPrefs.jsx'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
@@ -172,6 +173,15 @@ export default function Settings({ page = null, find = null, via = null }) {
   const [checking, setChecking] = useState(false)
   // Where auto-backup writes on this Android phone, for the Auto-backup row's own subtitle.
   const [backupDir] = useBackupFolder(MOBILE && android && !!S.autoBackup)
+  // The profile the server kept from before the last "Reset everything" (lib/pre-reset.js), asked
+  // for when Data opens: offered back while it holds workouts or routines this profile lacks.
+  const [preReset, setPreReset] = useState(null)
+  useEffect(() => {
+    if (!user || DEMO || page !== 'data') return
+    let live = true
+    api('/api/data/prereset').then(r => { if (live) setPreReset(r?.state ? r : null) }).catch(() => {})
+    return () => { live = false }
+  }, [user?.id, page])
 
   useEffect(() => {
     // The in-app updater installs an .apk, so it only applies to the native Android build.
@@ -397,6 +407,24 @@ export default function Settings({ page = null, find = null, via = null }) {
       clearMediaAfterReset(!!user).catch(() => {})
     },
   })
+
+  // Brought back like a backup, merged with whatever the server holds that the copy lacks (a
+  // workout logged since the reset), so nothing logged after it is lost.
+  const restorePreReset = () => {
+    const copy = preReset
+    if (!copy?.state) return
+    confirmSheet({
+      title: t('Bring back what Reset everything deleted'),
+      message: t('Your profile as it was before the reset comes back. Anything logged since stays.'),
+      confirmText: t('Bring it back'),
+      onConfirm: async () => {
+        const conflict = await importConflict(copy.state)
+        importBackup(copy.state, conflict ? { mergeWith: conflict } : {})
+        setPreReset(null)
+        toast(t('Profile brought back'))
+      },
+    })
+  }
 
   /* ---------------- what the pages and the search need to know about this device ---------------- */
   const canVibrate = vibrateSupported()
@@ -837,7 +865,6 @@ export default function Settings({ page = null, find = null, via = null }) {
         {/* Android only: the system folder picker (#161). iOS shows Documents in Files already. */}
         {MOBILE && android && S.autoBackup && <BackupFolderRow />}
       </Section>
-      {MOBILE && android && <HealthConnectCard S={S} toast={toast} />}
       <Section title={t('Bring data in')}>
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
@@ -848,6 +875,11 @@ export default function Settings({ page = null, find = null, via = null }) {
           accessory="chevron" onClick={importFromHevy} />
       </Section>
       {hasMedia && <Section><MediaRow /></Section>}
+      {preResetOffered(S, preReset) && <Section>
+        <Row icon="download" iconTint="var(--green)" title={t('Bring back what Reset everything deleted')}
+          subtitle={t('{0} workouts kept from before the reset', missingFromCopy(S, preReset).workouts)}
+          accessory="chevron" onClick={restorePreReset} />
+      </Section>}
       <Section>
         <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
       </Section>
@@ -910,11 +942,16 @@ export default function Settings({ page = null, find = null, via = null }) {
       </div>
     </>,
 
-    assistants: () => <AssistantsPage onOpen={id => nav('/settings/' + id)} />,
+    // Connected apps: the server's connections, then Health Connect, this Android phone's own.
+    assistants: () => <AssistantsPage onOpen={id => nav('/settings/' + id)} connectors={connectorsOn(ctx)}>
+      {MOBILE && android && <HealthConnectCard S={S} toast={toast} />}
+    </AssistantsPage>,
 
     claude: () => <ClaudeConnectorPage />,
 
     chatgpt: () => <ChatGPTConnectorPage />,
+
+    gemini: () => <GeminiConnectorPage />,
 
     strava: () => <StravaPage />,
 
@@ -1063,7 +1100,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
         </button>
       </Section>
       {ROOT_GROUPS.map(g => g.filter(id => pageVisible(id, ctx))).filter(g => g.length).map(g => (g[0] === 'assistants'
-        ? <AssistantsCard key="assistants" onClick={() => open('assistants')} />
+        ? <AssistantsCard key="assistants" health={!!(ctx.mobile && ctx.android)} onClick={() => open('assistants')} />
         : <Section key={g[0]}>
           {g.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
             value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" />)}

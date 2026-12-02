@@ -1,5 +1,5 @@
-// Olympus on Supabase: the Claude and ChatGPT connector. A remote MCP server (Streamable HTTP)
-// that lets Claude, ChatGPT or any MCP client read one profile's training: routines, workouts, body weight,
+// Olympus on Supabase: the Claude, ChatGPT and Gemini connector. A remote MCP server (Streamable HTTP)
+// that lets Claude, ChatGPT, Gemini or any MCP client read one profile's training: routines, workouts, body weight,
 // estimated 1RMs, muscle balance; and change it the way the athlete does in the app (log and
 // correct workouts and weigh-ins, routines, the week plan: mcp/src/write-tools.js). The read tools
 // are the stdio server's (mcp/src/tools.js), spoken over HTTP by mcp/src/remote.js.
@@ -13,7 +13,7 @@
 // the app's sign-in or sync down with it.
 //
 // Which profile: the connector address the app hands out (core.js, /api/connector) ends in a
-// random token, and the account keeps only its SHA-256; Claude and ChatGPT get one address each.
+// random token, and the account keeps only its SHA-256; Claude, ChatGPT and Gemini get one address each.
 // Claude's custom connectors and ChatGPT's custom MCP servers ("No authentication") take an
 // address and, without OAuth, nothing else, so the address is the credential, the same way a
 // calendar's private feed address is. Settings shows when it was last used and replaces or
@@ -59,7 +59,7 @@ const json = (status, body, extra = {}) => new Response(body == null ? null : JS
 });
 
 export function createConnector({ store, now = () => Date.now() }) {
-  // The profile and which of its addresses (Claude's or ChatGPT's) the token is.
+  // The profile and which of its addresses (Claude's, ChatGPT's or Gemini's) the token is.
   async function profileOf(token) {
     const h = tokenHash(token);
     const slots = Object.values(CONNECTOR_SLOTS);
@@ -90,7 +90,7 @@ export function createConnector({ store, now = () => Date.now() }) {
     // An unknown address answers 404, not 401: a 401 sends MCP clients looking for an OAuth
     // server, and there is none to find. Replaced and removed addresses land here too.
     const found = token ? await profileOf(token) : null;
-    if (!found) return json(404, { error: 'this Olympus connector address is not active. Make a new one in the app: Settings, Connect to Claude or Connect to ChatGPT.' });
+    if (!found) return json(404, { error: 'this Olympus connector address is not active. Make a new one in the app: Settings, Connected apps.' });
     const { user, slot } = found;
 
     // No server-to-client stream and no session to end (mcp/src/remote.js).

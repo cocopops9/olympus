@@ -134,6 +134,23 @@ test('concurrent writes to one document are serialized', async () => {
   assert.deepEqual(both.map(r => r.status).sort(), [200, 409]);
 });
 
+test('a reset keeps the profile it empties for the app to put back; a second one leaves that copy', async () => {
+  const s = server();
+  const { token, user } = await signup(s, 'Ana');
+  const workouts = [{ id: 'w1', d: '2026-11-01' }, { id: 'w2', d: '2026-11-03' }];
+  assert.equal((await s.call('PUT', '/api/data', { token, body: { state: { _ts: 10, workouts, routines: [] } } })).status, 200);
+  assert.deepEqual((await s.call('GET', '/api/data/prereset', { token })).body, { state: null });
+  assert.equal((await s.call('PUT', '/api/data', { token, body: { state: { _ts: 100, workouts: [], routines: [], resetAt: 5000, resetIds: { workouts: ['w1', 'w2'] } } } })).status, 200);
+  const kept = (await s.call('GET', '/api/data/prereset', { token })).body;
+  assert.equal(kept.workouts, 2);
+  assert.equal(kept.resetAt, 5000);
+  assert.deepEqual(kept.state.workouts.map(w => w.id), ['w1', 'w2']);
+  assert.equal((await s.call('PUT', '/api/data', { token, body: { state: { _ts: 102, workouts: [], routines: [], resetAt: 9000 } } })).status, 200);
+  assert.equal((await s.call('GET', '/api/data/prereset', { token })).body.workouts, 2, 'a reset of the empty profile keeps the first copy');
+  assert.equal((await s.call('DELETE', '/api/data/prereset', { token })).status, 200);
+  assert.equal(s.store.docs.has('prereset:' + user.id), false);
+});
+
 test('a profile deletes itself with its password, and nothing of it stays', async () => {
   const s = server();
   const ana = await signup(s, 'Ana');
@@ -147,6 +164,7 @@ test('a profile deletes itself with its password, and nothing of it stays', asyn
   assert.deepEqual((await s.call('GET', '/api/social/discover', { token: ben.token })).body.posts, []);
   assert.deepEqual((await s.call('GET', '/api/social/search?q=Ana', { token: ben.token })).body.users, []);
   assert.equal(s.store.docs.has('state:' + ana.user.id), false);
+  assert.equal(s.store.docs.has('prereset:' + ana.user.id), false);
   assert.equal((await s.call('GET', '/api/me', { token: ben.token })).body.user.admin, true, 'the admin role passes on');
 });
 

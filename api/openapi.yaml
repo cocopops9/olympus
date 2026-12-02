@@ -2174,6 +2174,41 @@ paths:
                   wid: { type: string, description: 'The write id (`_wid`) of the stored document; absent before its first write.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /api/data/prereset:
+    get:
+      tags: [data]
+      summary: The profile as it was before its last "Reset everything"
+      description: |
+        The write that carries a reset (a `resetAt` newer than the stored one) keeps the document it
+        replaces, when that held workouts, routines, weigh-ins, measurements or custom exercises.
+        The app offers to import it back as a backup (Settings, Data). `state` is null when no copy
+        is kept.
+      responses:
+        '200':
+          description: 'The kept copy and what it holds, or `{ state: null }` when none is kept.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  at: { type: integer, description: 'When the copy was kept (ms since epoch).' }
+                  resetAt: { type: integer, description: 'The reset stamp of the write that replaced it.' }
+                  workouts: { type: integer }
+                  routines: { type: integer }
+                  bodyweight: { type: integer }
+                  state: { type: object, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [data]
+      summary: Drop the copy kept before the last reset
+      responses:
+        '200':
+          description: Dropped (or there was none).
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /api/media/{hash}:
     parameters:
       - name: hash
