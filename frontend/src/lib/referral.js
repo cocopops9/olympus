@@ -38,7 +38,7 @@ export const clearPendingInvite = () => writeStore('')
 
 /** The text a person sends a friend. */
 export function inviteShareText(code) {
-  return t('Train with me on Olympus. Get the app: {0} and use my invite code {1} when you create your account.', APK_URL, code)
+  return t('Train with me on Telos. Get the app: {0} and use my invite code {1} when you create your account.', APK_URL, code)
 }
 
 /** { code, invited } for the signed-in profile. */
@@ -50,14 +50,14 @@ export async function shareInvite(code, { mobile = false } = {}) {
   if (mobile) {
     try {
       const { Share } = await import('@capacitor/share')
-      await Share.share({ title: 'Olympus', text, dialogTitle: t('Invite friends') })
+      await Share.share({ title: 'Telos', text, dialogTitle: t('Invite friends') })
       return 'shared'
     } catch (e) {
       if (/cancel/i.test(String(e?.message || e))) return 'cancelled'
     }
   }
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    try { await navigator.share({ title: 'Olympus', text }); return 'shared' } catch (e) { if (e?.name === 'AbortError') return 'cancelled' }
+    try { await navigator.share({ title: 'Telos', text }); return 'shared' } catch (e) { if (e?.name === 'AbortError') return 'cancelled' }
   }
   try { await navigator.clipboard.writeText(text); return 'copied' } catch { return 'failed' }
 }

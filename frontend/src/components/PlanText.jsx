@@ -260,6 +260,6 @@ export const planTextReady = user => socialReady(user) && !COACH_IDS.every(id =>
 
 export const planTextSheet = () => {
   const user = useStore.getState().user
-  if (!planTextReady(user)) { useUI.getState().toast(t('Sign in to an Olympus account to have your coach read it.')); return }
+  if (!planTextReady(user)) { useUI.getState().toast(t('Sign in to an Telos account to have your coach read it.')); return }
   useUI.getState().openSheet(close => <PlanText close={close} />)
 }

@@ -64,7 +64,7 @@ export const SCREEN_TOURS = {
     // Chiron, a superset or a lowered weight their own word (lib/calliope-moments.js), and the
     // unit switch, the ⋯ menu and Add exercise are in the app guide (lib/app-guide.js, Log your sets).
     steps: () => [
-      { id: 'set', target: '.setrow', scroll: true, text: t('Type the weight and the reps, then tick the set when it is done. The rest timer starts by itself, and next time Olympus suggests what to lift.') },
+      { id: 'set', target: '.setrow', scroll: true, text: t('Type the weight and the reps, then tick the set when it is done. The rest timer starts by itself, and next time Telos suggests what to lift.') },
       { id: 'kind', target: '.setrow .n', text: t('Tap a set’s number to mark it as a warm-up, a drop set or a set taken to failure.') },
       { id: 'finish', target: '.whdr-finish', text: t('When you are done, Finish saves the workout.') },
     ],
@@ -127,7 +127,7 @@ export const introStep = () => ({ id: 'intro', text: t('I won’t show you every
 export const whereStep = () => ({ id: 'where', target: '.hc-fab', text: whereText() })
 
 /** What she says first, before the question of how much help the person wants. */
-export const greeting = () => t('Welcome to Olympus! I am Calliope, your guide. One question first: how much help would you like?')
+export const greeting = () => t('Welcome to Telos! I am Calliope, your guide. One question first: how much help would you like?')
 
 // Screens she can send the person to, and their routes (api/hercules.js GUIDE_SCREENS).
 const ROUTES = {

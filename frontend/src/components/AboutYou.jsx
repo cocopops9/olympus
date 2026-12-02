@@ -45,7 +45,7 @@ function AboutYouSheet({ close }) {
   const skip = () => { update(s => { s.aboutAsked = true }); close() }
   return <>
     <h3 style={{ marginBottom: 4 }}>{t('About you')}</h3>
-    <div className="muted small" style={{ marginBottom: 14 }}>{t('Your sex, age and body weight let Olympus tell how strong you are at the main lifts: Beginner, Intermediate, Advanced or Elite. Only you see them.')}</div>
+    <div className="muted small" style={{ marginBottom: 14 }}>{t('Your sex, age and body weight let Telos tell how strong you are at the main lifts: Beginner, Intermediate, Advanced or Elite. Only you see them.')}</div>
     <div className="about-f">
       <label className="small muted">{t('Sex')}</label>
       <Segmented value={sex} options={SEX_OPTIONS()} onChange={setSex} />

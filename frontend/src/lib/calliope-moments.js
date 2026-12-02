@@ -34,13 +34,13 @@ const hintsOf = S => (S?.hints && typeof S.hints === 'object' ? S.hints : {})
  */
 export const MOMENTS = {
   oddLoad: { where: 'workout', text: () => t('The ! in place of the tick means that weight is far above anything you have lifted on this exercise. An extra zero is easy to type. Tap ! to log it as it is, or correct it.') },
-  deload: { where: 'workout', text: () => t('The weight went down on purpose. You missed your reps a few sessions in a row, so Olympus lowers it a little and lets you build back up. This is normal, and it works.') },
+  deload: { where: 'workout', text: () => t('The weight went down on purpose. You missed your reps a few sessions in a row, so Telos lowers it a little and lets you build back up. This is normal, and it works.') },
   toppedOut: { where: 'workout', text: () => t('You have reached your heaviest dumbbell, so the weight stays. Add heavier dumbbells in Settings, Equipment, and progression moves on.') },
   planChanged: { where: 'workout', text: () => t('This exercise starts from the routine’s own target, not from your last session: the plan changed, or the exercise is new to this routine. Progression picks up from here.') },
-  superset: { where: 'workout', text: () => t('This is a superset: one set of each exercise in a row, then the rest. Olympus moves you from one to the next by itself.') },
+  superset: { where: 'workout', text: () => t('This is a superset: one set of each exercise in a row, then the rest. Telos moves you from one to the next by itself.') },
   backfill: { where: 'workout', text: () => t('You are logging a past workout: there is no rest timer, and Mark all sets done ticks every set at once.') },
   firstRest: { where: 'workout', text: () => t('Rest time: the timer counts down and tells you when to go again. Meanwhile Chiron sleeps at the top: tap him three times to ask him anything.') },
-  firstFinish: { where: null, text: () => t('Your first workout is saved. Find it in Profile, History. Next time Olympus suggests what to lift from what you did today.') },
+  firstFinish: { where: null, text: () => t('Your first workout is saved. Find it in Profile, History. Next time Telos suggests what to lift from what you did today.') },
 }
 
 export const MOMENT_IDS = Object.keys(MOMENTS)

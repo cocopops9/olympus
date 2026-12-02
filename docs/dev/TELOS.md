@@ -1,0 +1,72 @@
+# Telos — the premium rebrand
+
+Branch: `claude/glassmorphism-premium-gym-rebrand-l3u3mu`. Design canvas (private): the
+"Telos · Pearl" page of the *Glass Gym Directions* artifact. This file is the plan the code follows.
+
+## Decisions
+
+| | |
+|---|---|
+| Name | **Telos** (Greek: the end a thing is for). The only Greek left in the brand. |
+| Look | **Pearl**: light liquid glass over soft sky / lilac / peach light, ink type, cobalt accent. **Pearl Night** for the dark theme. |
+| Theme default | Automatic (follows the phone). Existing users keep the theme they stored. |
+| Accent | Cobalt `#2546F0` (night `#3F5EFF`). A copy still on the old default gold moves to cobalt once (`accentCobalt` marks it done), as green → gold did. Every other preset stays pickable. |
+| Type | Plus Jakarta Sans, self-hosted (OFL), falling back to the system stack per glyph — scripts it lacks (Arabic, Cyrillic, Greek, CJK, Indic, Thai) render in the system font. |
+| Android app ID | Unchanged, so installs update in place. |
+| Kept that the first proposal cut | Songs on posts, direct-message Chats. |
+
+## Principles (from the brand board)
+
+1. One primary action per screen.
+2. Glass for chrome (bars, widgets, sheets); solid enough ground under numbers and text that
+   every label keeps 4.5:1.
+3. Prefilled, not typed: a set is one tap.
+4. Calm by default. Only records celebrate.
+
+## Information architecture
+
+Four tabs and a Start bubble that is always there:
+
+| Tab | Route | Was |
+|---|---|---|
+| Today | `/home` | `/today` (buried under Profile); `/home` was the feed |
+| Plan | `/plan`, `/plan/r/:id` | under Profile |
+| Progress | `/stats`, `/history`, `/muscles`, `/structural-balance`, `/medals` | under Profile |
+| Club | `/club`, `/u/:id`, `/post/:id`, `/notifications`, `/chats` | `/home` (feed) |
+| ▶ Start | `/workout` | middle tab |
+
+**You** (`/profile`) opens from the avatar at the top right of every main screen, and holds Body,
+Library, History, Coach, Settings and Invite. `/today` redirects to `/home`.
+
+## Design tokens
+
+Pearl (light): `--bg #EEF1F6`, glass fill `rgba(255,255,255,.58)` with a white hairline and a
+soft cobalt-grey shadow, `--label #0B0D12`, `--label-2 rgba(11,13,18,.62)`, accent cobalt.
+Night: `--bg #0A0C12`, glass `rgba(255,255,255,.07)`, `--label #F2F4F8`, accent `#3F5EFF`.
+Meaning colours: done `#1E9E5A`, effort `#E5600F`, record `#B07A00`.
+Radii grow: cards 24, sheets 32, buttons pill. Ambient light is one fixed layer behind the app,
+painted once (no animated blur), and goes away where backdrop-filter is unsupported or the user
+asks for reduced transparency.
+
+## Phases
+
+1. **Foundation** — tokens, glass material, ambient light, font, cobalt, theme default.
+2. **Name** — user-facing "Olympus" → "Telos" in every language, titles, manifest, logo, icons.
+   *Not* renamed, because data depends on them: the `Documents/Olympus` backup folder, file-format
+   markers (`app: 'Olympus'` in exports, plan-file and backup checks, the FIT product string),
+   storage keys, the `OlympusSheet` history marker, server/API names and the Android app ID.
+3. **Navigation** — the four tabs, Start bubble, avatar → You, routes above.
+4. **Screens** — Today widgets, Start sheet, Workout (list), Finish, Plan, Progress, Exercise,
+   Body, Club, Coach, You, Settings, Welcome — each to its artboard.
+5. **Retire** (code removed; the user's stored data is left untouched, so nothing is lost):
+   - Hercules & Athena portraits, daily speech bubble, Chiron triple-tap → one Coach.
+   - Kronos, Atlas, Greek month banners, Greek-key strips, Mount Olympus gym drawings.
+   - Calliope's guided tour → a three-screen first run.
+   - Medal bursts and fanfare → quiet gold records.
+   - Cards/List/Compact workout layouts and the "Fine-tuning" toggles → one layout, good defaults.
+   - Seven timer sounds, Greek lyre, nudge tones → three sounds, one friendly reminder.
+   - Eleven settings pages → one searchable page.
+6. **Native and site** — Android/iOS app name, icons and splash; `website/`; docs and README.
+
+Every phase keeps `npm test`, `check-locales` and `check-source-strings` green; behaviour that
+decides what you lift is untouched by this work.

@@ -14,13 +14,13 @@
     document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   } catch (e) {}
 </script>
-<title>Olympus</title>
+<title>Telos</title>
 <meta name="description" content="Personal gym & body weight tracker">
-<meta name="theme-color" content="#0c0e12">
+<meta name="theme-color" content="#eef1f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="apple-mobile-web-app-title" content="Telos">
 <!-- use-credentials: browsers fetch the manifest without cookies, even same-origin; behind an auth
      proxy (Authelia, Cloudflare Access, Teleport…) that fetch is a login redirect and the Home Screen
      icon comes out generic. iOS 26 reads the icon from the manifest, so this is where it shows. -->
@@ -30,16 +30,16 @@
 <style>
   /* Launch splash: part of the page itself, so it is on screen from the first paint, before any
      script has loaded. lib/splash.js fades it out once the app has started and the server has
-     answered; the script below removes it anyway if that never happens. Always light: the
-     picture is drawn on paper. */
-  #splash{position:fixed;inset:0;z-index:2147483000;background:#fafafa;display:flex;flex-direction:column;
+     answered; the script below removes it anyway if that never happens. Always light: Pearl
+     is the brand's own ground. */
+  #splash{position:fixed;inset:0;z-index:2147483000;background:#eef1f6;display:flex;flex-direction:column;
     align-items:center;justify-content:center;transition:opacity .5s ease}
   #splash.out{opacity:0;pointer-events:none}
   #splash img{display:block;width:auto;height:auto;max-width:84vw;max-height:60vh;object-fit:contain;
     animation:splash-in .7s cubic-bezier(.2,.7,.2,1) both}
   #splash .bar{position:relative;width:132px;height:3px;border-radius:2px;margin-top:34px;overflow:hidden;
-    background:rgba(168,122,28,.18)}
-  #splash .bar i{position:absolute;top:0;bottom:0;width:42%;border-radius:2px;background:#b8892b;
+    background:rgba(37,70,240,.14)}
+  #splash .bar i{position:absolute;top:0;bottom:0;width:42%;border-radius:2px;background:#2546f0;
     animation:splash-bar 1.15s ease-in-out infinite}
   @keyframes splash-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
   @keyframes splash-bar{from{left:-42%}to{left:100%}}
@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<div id="splash" role="img" aria-label="Olympus"><img src="splash.webp" alt="" decoding="async"><div class="bar"><i></i></div></div>
+<div id="splash" role="img" aria-label="Telos"><img src="splash.webp" alt="" decoding="async"><div class="bar"><i></i></div></div>
 <div id="root"></div>
 <script>
   // Last resort: whatever happens to the app, the splash never stays past this.

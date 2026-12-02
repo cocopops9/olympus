@@ -108,7 +108,7 @@ export async function storyCard(w, { unit = 'kg' } = {}) {
   // Footer
   ctx.fillStyle = GOLD; ctx.fillRect(80, H - 210, 120, 8)
   ctx.fillStyle = '#f4efe3'; ctx.font = '700 40px -apple-system, "Segoe UI", Roboto, sans-serif'
-  ctx.fillText(t('Train with me on Olympus'), 80, H - 130)
+  ctx.fillText(t('Train with me on Telos'), 80, H - 130)
   ctx.fillStyle = '#a59c88'; ctx.font = '500 34px -apple-system, "Segoe UI", Roboto, sans-serif'
   ctx.fillText('cocopops9.github.io/olympus', 80, H - 80)
 
@@ -125,7 +125,7 @@ export async function shareStory(w, { unit = 'kg', mobile = false } = {}) {
   let blob
   try { blob = await storyCard(w, { unit }) } catch { return 'failed' }
   if (!blob) return 'failed'
-  const text = t('Train with me on Olympus') + ': https://cocopops9.github.io/olympus/'
+  const text = t('Train with me on Telos') + ': https://cocopops9.github.io/olympus/'
   if (mobile) {
     try {
       const { Filesystem, Directory } = await import('@capacitor/filesystem')
@@ -133,7 +133,7 @@ export async function shareStory(w, { unit = 'kg', mobile = false } = {}) {
       await Filesystem.writeFile({ path: name, data: await toBase64(blob), directory: Directory.Cache })
       const { uri } = await Filesystem.getUri({ path: name, directory: Directory.Cache })
       const { Share } = await import('@capacitor/share')
-      await Share.share({ title: 'Olympus', text, files: [uri], dialogTitle: t('Share to your story') })
+      await Share.share({ title: 'Telos', text, files: [uri], dialogTitle: t('Share to your story') })
       return 'shared'
     } catch (e) {
       if (/cancel/i.test(String(e?.message || e))) return 'cancelled'

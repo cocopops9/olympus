@@ -162,11 +162,11 @@ export function medalsOf(S, social = {}, now = Date.now(), { notes = [], all = f
     tierOf: (v) => (v >= 25 ? 4 : v >= 10 ? 3 : v >= 5 ? 2 : v >= 3 ? 1 : 0),
     title: v => tn('{0} friend joined', '{0} friends joined', v), desc: () => t('Friends who created their account with your invite code.') }))
   soc.push(...L({ id: 'invites', group: 'social', icon: 'envelope', values: [1, 5, 10, 25, 50], best: invites, ahead: 2, tierOf: byIndex(5),
-    title: v => tn('{0} invitation sent', '{0} invitations sent', v), desc: () => t('Invitations to Olympus sent to friends from the app.') }))
+    title: v => tn('{0} invitation sent', '{0} invitations sent', v), desc: () => t('Invitations to Telos sent to friends from the app.') }))
   soc.push(...L({ id: 'stories', group: 'social', icon: 'camera', values: [1, 5, 10, 25, 50], best: stories, ahead: 2, tierOf: byIndex(5),
-    title: v => tn('{0} story shared', '{0} stories shared', v), desc: () => t('Workouts shared to your Instagram story (or anywhere else) as an Olympus card.') }))
+    title: v => tn('{0} story shared', '{0} stories shared', v), desc: () => t('Workouts shared to your Instagram story (or anywhere else) as an Telos card.') }))
   soc.push(...L({ id: 'posts', group: 'social', icon: 'share', values: [1, 10, 25, 50, 100, 250], best: posts, ahead: 2, tierOf: byIndex(6),
-    title: v => tn('{0} post in the feed', '{0} posts in the feed', v), desc: () => t('Workouts posted to your Olympus feed.') }))
+    title: v => tn('{0} post in the feed', '{0} posts in the feed', v), desc: () => t('Workouts posted to your Telos feed.') }))
   groups.push({ key: 'social', title: t('Spread the word'), medals: soc })
 
   const age = ageOn(S?.birth, new Date(now))
@@ -223,7 +223,7 @@ export function medalsOf(S, social = {}, now = Date.now(), { notes = [], all = f
     title: v => t('{0} in one month', vol(v)), desc: () => t('All the volume of one calendar month.'), fun: funKg, at: firstAt(ptsOf(months, m => m.vol)), unit }))
   volume.push(...L({ id: 'vol-total', group: 'volume', icon: 'crown', values: [10000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000].map(v => v * x),
     best: total, ahead: 2, tierOf: byIndex(8),
-    title: v => t('{0} lifted in total', vol(v)), desc: () => t('Everything you have lifted in Olympus.'), fun: funKg, at: firstAt(totalPts), unit }))
+    title: v => t('{0} lifted in total', vol(v)), desc: () => t('Everything you have lifted in Telos.'), fun: funKg, at: firstAt(totalPts), unit }))
   groups.push({ key: 'volume', title: t('Volume'), medals: volume })
 
   // ---- Strength: personal tiers (lib/athlete-profile.js) for the exercises they train and the

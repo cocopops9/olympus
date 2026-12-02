@@ -90,7 +90,7 @@ function FeedbackSheet({ close }) {
     <h3>{t('Send feedback')}</h3>
     <p className="small muted">{t('A few quick ratings and anything you want to say. It goes straight to the developer. Every question is optional.')}</p>
     {QUESTIONS.map(([k, q, lo, hi]) => <Scale key={k} value={r[k] ?? null} onChange={set(k)} from={1} to={5} label={q()} low={lo()} high={hi()} />)}
-    <Scale value={r.recommend ?? null} onChange={set('recommend')} from={0} to={10} label={t('How likely are you to recommend Olympus to a friend?')} low={t('Not likely')} high={t('Very likely')} />
+    <Scale value={r.recommend ?? null} onChange={set('recommend')} from={0} to={10} label={t('How likely are you to recommend Telos to a friend?')} low={t('Not likely')} high={t('Very likely')} />
     <div className="cm-q">
       <div className="cm-ql">{t('Anything else?')}</div>
       <TextArea rows={4} maxLength={4000} value={text} onChange={e => setText(e.target.value)} placeholder={t('What works, what does not, bugs, ideas')} />
@@ -116,10 +116,10 @@ function ConsentSheet({ close }) {
   const answer = on => { setTelemetry(on); close() }
   return <div className="cm-sheet">
     <div className="cm-ic"><Icon name="chartLine" /></div>
-    <h3>{t('Help improve Olympus')}</h3>
+    <h3>{t('Help improve Telos')}</h3>
     {/* Olympus: said simply and calmly; the full list of what is collected stays in Settings,
         Privacy (TELEMETRY_WHAT), one tap away. */}
-    <p className="small">{t('Olympus can collect some general information about how the app is used, to see what works well and what to improve.')}</p>
+    <p className="small">{t('Telos can collect some general information about how the app is used, to see what works well and what to improve.')}</p>
     <p className="small muted">{t('It is linked to your profile and never includes your workouts, measurements or messages. You can change your mind at any time in Settings.')}</p>
     <Button variant="primary" onClick={() => answer(true)}>{t('Allow')}</Button>
     <div style={{ height: 8 }} />

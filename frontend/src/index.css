@@ -1,55 +1,67 @@
 /* ============================================================================
-   Olympus — design system
+   Telos — design system ("Pearl", docs/dev/TELOS.md)
    ----------------------------------------------------------------------------
-   Rebuilt around four rules, each aimed at a specific "generated" tell in the
-   previous sheet:
+   Liquid glass over soft ambient light. Four rules carried over from the Olympus sheet
+   (one type scale, a neutral ramp, hairlines not borders, motion that acknowledges) and
+   four of Telos's own:
 
-   1. ONE TYPE SCALE, MOSTLY REGULAR WEIGHT. The old sheet set font-weight 700/800
-      on nearly every element, which flattens hierarchy — when everything shouts,
-      position is the only cue left. Here weight carries meaning: 600 for a title,
-      400 for its content, and size does the rest.
-   2. A NEUTRAL SURFACE RAMP. Cards are near-neutral greys a few points apart, not
-      saturated blue-greys. Colour is spent only on the accent and on status.
-   3. HAIRLINES, NOT BORDERS. Separators are sub-pixel and inset past the icon
-      rail, so a list reads as one object instead of a stack of outlined boxes.
-   4. MOTION THAT ACKNOWLEDGES, NOT ANIMATES. Presses scale ~2%, transitions run
-      140–220ms on an ease-out curve. Nothing bounces or slides for decoration.
+   1. ONE PRIMARY ACTION PER SCREEN. Ink or cobalt fills one button; everything else is
+      tinted, soft or plain.
+   2. GLASS FOR CHROME, GROUND FOR NUMBERS. Cards and lists are translucent white (or, at
+      night, translucent light) over a fixed ambient layer; the bars and sheets that content
+      scrolls under add the blur. Every label still clears 4.5:1 on the glass it sits on.
+   3. PREFILLED, NOT TYPED. The workout screen is laid out so a set is one tap.
+   4. CALM BY DEFAULT. Only records get colour of their own (--record).
    ========================================================================== */
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
+  /* surfaces — dark ("Pearl Night") is the stylesheet's default; the app follows the phone */
+  --bg:        #0a0c12;
+  --bg-el:     #141720;   /* elevated backdrop (sheets, bars) */
+  --surface:   #1a1d26;   /* solid fill where glass would let content through */
+  --surface-2: #252935;   /* pressed + nested fill */
+  --surface-3: #323744;   /* controls (segmented track, switch off) */
+
+  /* the glass: cards and grouped lists, and the chrome that content scrolls under */
+  --glass:        rgba(255,255,255,.07);
+  --glass-strong: rgba(24,27,36,.80);
+  --glass-line:   rgba(255,255,255,.12);
+  --glass-hi:     inset 0 1px 0 rgba(255,255,255,.10);
+  --glass-shadow: 0 18px 40px rgba(0,0,0,.38);
+  --glass-blur:   saturate(160%) blur(24px);
+  /* ambient light behind the glass: cobalt, violet and a warm ember */
+  --amb-1: rgba(35,66,217,.38);
+  --amb-2: rgba(84,52,170,.34);
+  --amb-3: rgba(122,62,42,.26);
 
   /* text */
-  --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
-  --label-4:   rgba(235,235,245,.18);
+  --label:     #f2f4f8;
+  --label-2:   rgba(242,244,248,.64);
+  --label-3:   rgba(242,244,248,.36);
+  --label-4:   rgba(242,244,248,.18);
 
   /* lines */
-  --sep:       rgba(84,84,88,.60);
-  --sep-op:    rgba(84,84,88,.34);   /* for edges sitting over blur */
+  --sep:       rgba(255,255,255,.14);
+  --sep-op:    rgba(255,255,255,.09);   /* for edges sitting over blur */
   --hair:      .5px;
 
-  /* system palette (iOS dark values) */
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
+  /* system palette (iOS dark values; blue is the cobalt family) */
+  --blue:#5f7dff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
   --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
   --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
+  /* the one colour that celebrates */
+  --record:#e9b949;
 
-  /* accent (per-account, synced) */
-  --acc:  #f5b50a;
-  --acc-2:#c48f00;
-  --on-acc:#000000;
+  /* accent (per-account, synced) — cobalt by default */
+  --acc:  #5f7dff;
+  --acc-2:#4664f0;
+  --on-acc:#ffffff;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
 
   /* geometry */
-  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
+  --r-sm:10px; --r:14px; --r-lg:18px; --r-xl:32px; --r-card:22px;
   --pad:16px;
   --icon-stroke:1.7;
 
@@ -70,36 +82,53 @@
 }
 
 :root[data-theme="light"] {
-  --bg:        #f2f2f7;
-  --bg-el:     #f7f7fa;
+  /* "Pearl" */
+  --bg:        #eef1f6;
+  --bg-el:     #f6f8fb;
   --surface:   #ffffff;
-  --surface-2: #ececef;
-  --surface-3: #e3e3e8;
+  --surface-2: #e7eaf0;
+  --surface-3: #dde1e9;
 
-  --label:     #000000;
-  --label-2:   rgba(60,60,67,.60);
-  --label-3:   rgba(60,60,67,.30);
-  --label-4:   rgba(60,60,67,.16);
+  --glass:        rgba(255,255,255,.58);
+  --glass-strong: rgba(250,251,253,.82);
+  --glass-line:   rgba(255,255,255,.85);
+  --glass-hi:     inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-shadow: 0 12px 32px rgba(30,40,90,.10);
+  --glass-blur:   saturate(180%) blur(26px);
+  --amb-1: rgba(142,194,255,.62);
+  --amb-2: rgba(214,196,255,.66);
+  --amb-3: rgba(255,210,184,.66);
 
-  --sep:       rgba(60,60,67,.29);
-  --sep-op:    rgba(60,60,67,.20);
+  --label:     #0b0d12;
+  --label-2:   rgba(11,13,18,.62);
+  --label-3:   rgba(11,13,18,.36);
+  --label-4:   rgba(11,13,18,.16);
 
-  --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+  --sep:       rgba(11,13,18,.12);
+  --sep-op:    rgba(11,13,18,.08);
+
+  /* green, orange and blue carry meaning in Telos (done, effort, the brand), so they are the
+     deeper shades that read as text on white: 3.6:1, 3.4:1 and 6.5:1 */
+  --blue:#2546f0; --green:#1e9e5a; --red:#d92d20; --orange:#e5600f;
   --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
   --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc:  #a87700;
-  --acc-2:#7d5800;
+  --record:#b07a00;
+  --acc:  #2546f0;
+  --acc-2:#1a33b8;
   --on-acc:#ffffff;
 }
 
 /* accents — Apple's system colours, so a recolour never looks off-system */
 :root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
-:root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
+:root[data-accent="sky"]   { --acc:#0a84ff;   --acc-2:#0060df; --on-acc:#fff }
 :root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --on-acc:#000 }
 :root[data-accent="violet"]{ --acc:var(--purple); --acc-2:#8944ab; --on-acc:#fff }
 :root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --on-acc:#fff }
 :root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
 :root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
+:root[data-accent="cobalt"]{ --acc:#5f7dff; --acc-2:#4664f0; --on-acc:#fff }
+:root[data-theme="light"][data-accent="cobalt"]{ --acc:#2546f0; --acc-2:#1a33b8; --on-acc:#fff }
+:root[data-theme="light"][data-accent="sky"]{ --acc:#007aff }
 :root[data-accent="gold"]  { --acc:#f5b50a; --acc-2:#c48f00; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
 /* Gold is the Olympus colour. On the light theme's white a bright gold is 1.8:1 and unreadable as text,
    so there it is a deeper gold (3.96:1 on white, white label on a filled button 3.96:1). */
@@ -117,6 +146,21 @@
 :root[data-theme="light"][data-accent="pink"],
 :root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
 
+/* ----------------------------------------------------------------- type -- */
+/* Plus Jakarta Sans (SIL OFL 1.1, assets/fonts/OFL.txt), served from the app itself — no font
+   CDN, nothing leaves the server. One variable file per script range; a script it does not
+   cover (Arabic, Cyrillic, Greek, CJK, Indic, Thai) falls through to the system stack glyph by
+   glyph, so every language still renders in a native face. */
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url('./assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url('./assets/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url('./assets/fonts/plus-jakarta-sans-vietnamese.woff2') format('woff2');
+  unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+
 /* ---------------------------------------------------------------- reset -- */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{
@@ -125,7 +169,7 @@ html{
 }
 body{
   background:var(--bg);color:var(--label);
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif;
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif;
   font-size:17px;line-height:1.29;letter-spacing:-.01em;
   min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;overflow-x:clip;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
@@ -1765,7 +1809,7 @@ body.no-tabbar #timer.working{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   /* 22px, not a pill radius: one line (about 41px high) still reads as a pill, and a toast that
      wraps to four lines is a rounded box instead of a circle over the page. */
-  border-radius:var(--r-xl);padding:11px 20px;font-size:15px;font-weight:500;
+  border-radius:22px;padding:11px 20px;font-size:15px;font-weight:500;
   box-shadow:0 10px 30px -6px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:opacity var(--med),transform var(--med) var(--ease);
   /* As wide as its text up to 88vw. Without a width, left:50% left it half the screen to wrap
@@ -2555,3 +2599,72 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   border:0;background:transparent;color:var(--label-3);cursor:pointer;font-size:21px;-webkit-tap-highlight-color:transparent}
 .pw-eye[aria-pressed="true"]{color:var(--acc)}
 .pw-eye:focus-visible{outline:2px solid var(--acc);outline-offset:-6px;border-radius:12px}
+
+/* =========================== TELOS · PEARL MATERIAL ==========================
+   The glass, laid over the rules above (docs/dev/TELOS.md). Kept in one place so the
+   material can be read, and tuned, as one thing.
+
+   Cost: the ambient light is one fixed layer of radial gradients, painted once — no blur, no
+   animation. Cards and lists are translucent fills over it and need no backdrop-filter: what is
+   behind them is already soft. Only the chrome that content scrolls UNDER (tab bar, sheets, the
+   rest timer, pinned headers) blurs, which is the same set that blurred before.
+   ========================================================================== */
+body{background:transparent}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(70% 42% at 100% -4%, var(--amb-1), transparent 72%),
+    radial-gradient(60% 40% at -10% 52%, var(--amb-2), transparent 72%),
+    radial-gradient(60% 38% at 108% 104%, var(--amb-3), transparent 72%),
+    var(--bg);
+}
+:root{--fill:rgba(255,255,255,.09)}
+:root[data-theme="light"]{--fill:rgba(11,13,18,.06)}
+
+/* glass surfaces: a translucent fill, a hairline of light on the rim, a soft shadow below */
+.card,.sect-b,.tile{
+  background:var(--glass);
+  box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi),var(--glass-shadow);
+}
+.card{border-radius:var(--r-card)}
+.iconbtn{
+  width:40px;height:40px;background:var(--glass);
+  box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi);
+}
+.iconbtn:active{background:var(--fill)}
+
+/* type: the large title tightens, as the brand board sets it */
+.hdr h1{letter-spacing:-.032em}
+.card .big{font-weight:700;letter-spacing:-.03em}
+
+/* buttons are pills; the plain one is a soft fill of ink (or light, at night) */
+.btn{border-radius:999px;background:var(--fill)}
+.btn.sm{border-radius:999px}
+.btn.xs{border-radius:999px}
+.btn.primary{box-shadow:0 8px 22px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
+.btn.ghost,.btn.plain{background:none;box-shadow:none}
+
+/* sheets float: strong glass with the blur, a deeper radius, a softer veil behind */
+.mback{background:rgba(6,8,14,.42)}
+:root[data-theme="light"] .mback{background:rgba(11,13,18,.26)}
+.sheet{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  box-shadow:inset 0 1px 0 var(--glass-line),0 -12px 40px rgba(0,0,0,.18);
+}
+#timer{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-radius:28px;box-shadow:inset 0 0 0 1px var(--glass-line),0 14px 36px -8px rgba(0,0,0,.35);
+}
+
+/* no glass where it cannot be drawn, or where the person asked for less of it: solid ground */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .sheet,#timer{background:var(--bg-el)}
+}
+@media (prefers-reduced-transparency: reduce){
+  body::before{background:var(--bg)}
+  .card,.sect-b,.tile,.iconbtn{background:var(--surface)}
+  .sheet,#timer{background:var(--bg-el);-webkit-backdrop-filter:none;backdrop-filter:none}
+}

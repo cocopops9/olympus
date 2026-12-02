@@ -31,7 +31,7 @@ export default function AppGuide() {
     <div className="card ag-hero">
       <CalliopeFace size={54} />
       <div className="ag-hero-m">
-        <b>{done === total ? t('You know every part of Olympus!') : done ? t('Welcome back!') : t('Learn Olympus in a few minutes')}</b>
+        <b>{done === total ? t('You know every part of Telos!') : done ? t('Welcome back!') : t('Learn Telos in a few minutes')}</b>
         <span className="small muted">{t('Pick a topic: a few short steps, things to try, and the real screen at the end.')}</span>
         <div className="ag-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
           aria-label={t('{0} of {1} topics explored', done, total)}><i style={{ width: (100 * done / total) + '%' }} /></div>

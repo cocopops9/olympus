@@ -10,7 +10,7 @@ const shown = theme => (theme === 'light' || theme === 'dark'
   : (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'))
 
 export default function ThemeToggle() {
-  const theme = useStore(s => s.S.theme || 'dark')
+  const theme = useStore(s => s.S.theme || 'system')
   const update = useStore(s => s.update)
   const light = shown(theme) === 'light'
   const label = light ? t('Switch to dark mode') : t('Switch to light mode')

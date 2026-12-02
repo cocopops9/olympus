@@ -33,7 +33,7 @@ function UpdateSheet({ info, close, onLater }) {
   return <div className="upd">
     <div className="upd-ic"><Icon name="download" /></div>
     <h3>{t('Update available')}</h3>
-    <p className="small muted">{t('A new version of Olympus is ready. It installs over this one, and your training stays.')}</p>
+    <p className="small muted">{t('A new version of Telos is ready. It installs over this one, and your training stays.')}</p>
     {error && <p className="small" style={{ color: 'var(--red)' }}>{error}</p>}
     {error && <Button variant="tinted" icon="download" onClick={() => window.open(info.apkUrl, '_blank', 'noopener')}>{t('Download the APK from the releases page')}</Button>}
     {error && <div style={{ height: 8 }} />}

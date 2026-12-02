@@ -90,7 +90,7 @@ function applyPrefs(theme, accent) {
   de.dataset.theme = resolveTheme(theme)
   applyAccent(de, accent, de.dataset.theme)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
+  if (meta) meta.content = de.dataset.theme === 'light' ? '#eef1f6' : '#0a0c12'
   if (MOBILE) setSystemBarsLight(de.dataset.theme === 'light')
 }
 
@@ -162,7 +162,7 @@ function Shell() {
   useEffect(() => {
     if (!ready || !needsDefaults(S)) return
     update(applyOlympusDefaults)
-  }, [ready, S.accentGold, S.weighInQuiet, update])
+  }, [ready, S.accentGold, S.accentCobalt, S.weighInQuiet, update])
   const touring = useTouring()
   // Sex, birth date and body weight, for the strength levels: asked once per profile, a moment
   // after it is ready (components/AboutYou.jsx), never over a workout or another sheet.

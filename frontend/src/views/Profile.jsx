@@ -273,7 +273,7 @@ export default function Profile() {
       <Row icon={<SpinningGearIcon />} iconTint="var(--grey)" title={t('Settings')} accessory="chevron" onClick={() => nav('/settings')} />
     </Section>
     {/* Olympus: bringing friends, telling the developer what to change, and for the founder the dashboard. */}
-    {ready && <Section title={t('Olympus')}>
+    {ready && <Section title={t('Telos')}>
       <Row icon="person" iconTint="var(--acc)" title={t('Invite friends')} subtitle={t('Share the app with your invite code')} accessory="chevron" onClick={inviteSheet} />
       <Row icon="envelope" iconTint="var(--blue)" title={t('Send feedback')} subtitle={t('Rate the app and tell the developer what to change')} accessory="chevron" onClick={feedbackSheet} />
       {runsServer(user) && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} subtitle={t('Users, usage, invites and feedback')} accessory="chevron" onClick={() => nav('/owner')} />}

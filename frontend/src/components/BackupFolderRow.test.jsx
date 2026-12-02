@@ -60,7 +60,7 @@ describe('BackupFolderRow', () => {
     await mount()
     expect(host.querySelector('.backup-lost')).toBeNull()
     await act(async () => { m.listeners.forEach(fn => fn({ lost: true, lostLabel: 'Sync' })) })
-    expect(host.querySelector('.backup-lost').textContent).toContain('Olympus can no longer write to “Sync”')
+    expect(host.querySelector('.backup-lost').textContent).toContain('Telos can no longer write to “Sync”')
     expect(rowWith('Backup folder').textContent).toContain('Documents/Olympus')
     await tap(rowWith('Use default folder'))
     expect(host.querySelector('.backup-lost')).toBeNull()

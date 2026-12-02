@@ -91,7 +91,7 @@ export function StravaPage() {
     {st?.missing && <Section><Row icon="info" iconTint="var(--grey)" title={t('This server does not offer Strava.')} /></Section>}
     {st?.available === false && <Section><Row icon="info" iconTint="var(--grey)" title={t('Strava is not set up on this server yet.')} /></Section>}
 
-    {ready && !st.on && <Section footer={t('Strava opens to ask whether Olympus may upload your activities. Afterwards, come back to Olympus.')}>
+    {ready && !st.on && <Section footer={t('Strava opens to ask whether Telos may upload your activities. Afterwards, come back to Telos.')}>
       <div className="strava-actions">
         <button className="strava-connect" disabled={busy} onClick={connect}>
           {busy ? t('Connecting…') : <>{t('Connect with')} <b style={{ color: STRAVA_ORANGE }}>STRAVA</b></>}

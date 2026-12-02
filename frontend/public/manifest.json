@@ -1,13 +1,13 @@
 {
-  "name": "Olympus",
-  "short_name": "Olympus",
-  "description": "Personal gym & body weight tracker",
+  "name": "Telos",
+  "short_name": "Telos",
+  "description": "Train on purpose. A private gym and body-weight tracker.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0e12",
-  "theme_color": "#0c0e12",
+  "background_color": "#eef1f6",
+  "theme_color": "#eef1f6",
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

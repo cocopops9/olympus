@@ -54,7 +54,7 @@ export const notifySoundSheet = () => useUI.getState().openSheet(close => <Notif
 export function NotifySoundSection({ S, social }) {
   const nav = useNavigate()
   return <Section footer={social
-    ? t('Plays for workout reminders and, while Olympus is open, for new likes, comments, followers and messages.')
+    ? t('Plays for workout reminders and, while Telos is open, for new likes, comments, followers and messages.')
     : t('Plays for workout reminders.')}>
     <Row icon="bell" iconTint="var(--pink)" title={t('Notification sound')} value={t(NOTIFY_SOUND_LABEL[notifySoundOf(S)])}
       accessory="chevron" onClick={notifySoundSheet} />

@@ -25,12 +25,12 @@ function NoServer() {
     <h3>{t('Train together')}</h3>
     {MOBILE && DEFAULT_SERVER ? <>
       {/* The app's own server: an account, nothing to set up. */}
-      <p>{t('Create a profile to follow friends and share your workouts. Your training is then kept on this phone and on the Olympus server.')}</p>
+      <p>{t('Create a profile to follow friends and share your workouts. Your training is then kept on this phone and on the Telos server.')}</p>
       <Button variant="primary" icon="person" onClick={() => openAccountSheet('signup')}>{t('Create account')}</Button>
       <div style={{ height: 8 }} />
       <Button icon="key" onClick={() => openAccountSheet('login')}>{t('Sign in')}</Button>
     </> : <>
-      <p>{t('The feed, people search and posts live on an Olympus server. Sign in to your server, or connect this phone to one, to follow friends and share your workouts.')}</p>
+      <p>{t('The feed, people search and posts live on an Telos server. Sign in to your server, or connect this phone to one, to follow friends and share your workouts.')}</p>
       <Button variant="primary" icon="cloud" onClick={() => nav('/settings')}>{t('Connect to a server')}</Button>
     </>}
     <div style={{ height: 8 }} />

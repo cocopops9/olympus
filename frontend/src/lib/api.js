@@ -114,7 +114,7 @@ async function exchange(url, init) {
   const body = parsed && data && typeof data === 'object' ? data : null
   // The body rides along on the error: a 409 from /api/data carries the server's document.
   if (!r.ok) { const e = new Error((body && body.error) || ('HTTP ' + r.status)); e.status = r.status; e.data = body || {}; throw e }
-  if (!body) throw failure(t('The server answered with something other than Olympus data.'), 'bad-response', r.status)
+  if (!body) throw failure(t('The server answered with something other than Telos data.'), 'bad-response', r.status)
   return body
 }
 
@@ -224,7 +224,7 @@ export function apiUpload(path, blob, mime, { onProgress, idleMs = 60000, XHR = 
       if (body && typeof body !== 'object') body = null
       if (xhr.status >= 200 && xhr.status < 300) {
         if (body) resolve(body)
-        else reject(failure(t('The server answered with something other than Olympus data.'), 'bad-response', xhr.status))
+        else reject(failure(t('The server answered with something other than Telos data.'), 'bad-response', xhr.status))
         return
       }
       if (xhr.status === 413 && !body) { reject(failure('HTTP 413', 'proxy-too-large', 413)); return }
@@ -294,14 +294,14 @@ async function whyUnreachable(base, ms) {
   // answer at all leaves the CORS explanation.
   const answer = reached ? await healthAnswer(base, ms) : null
   if (answer === 'front') {
-    return failure(t('That address answers, but a login page or proxy rule replied instead of Olympus. Let /api/ through to Olympus unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.'), 'proxy-answered')
+    return failure(t('That address answers, but a login page or proxy rule replied instead of Telos. Let /api/ through to Telos unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.'), 'proxy-answered')
   }
   if (answer === 'other') {
-    return failure(t('That address answers, but it isn’t an Olympus server. Check the URL.'), 'not-opengym')
+    return failure(t('That address answers, but it isn’t an Telos server. Check the URL.'), 'not-opengym')
   }
   if (reached) {
     const origin = globalThis.location?.origin || 'https://localhost'
-    return failure(t('Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to Olympus unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.', origin), 'cors')
+    return failure(t('Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to Telos unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.', origin), 'cors')
   }
   // An address typed without a scheme is tried as https://. A home server on plain http gives
   // that try nothing to talk to, while the phone's browser, which tries http, opens it (#428).
@@ -350,7 +350,7 @@ export async function pairRedeem(serverBase, code, { probeMs = PROBE_MS } = {}) 
   }
   // Anything that is not a pairing would be saved as one — and the phone would then send every
   // change to a server that never gave it a token.
-  if (!data.token || !data.user) throw failure(t('The server answered with something other than Olympus data.'), 'bad-response', 200)
+  if (!data.token || !data.user) throw failure(t('The server answered with something other than Telos data.'), 'bad-response', 200)
   return data
 }
 
@@ -465,7 +465,7 @@ export async function appAccount(serverBase, mode, { name, password, email, code
     if (e && (e.status != null || e.code)) throw e
     throw await whyUnreachable(serverBase, probeMs)
   }
-  if (!data.token || !data.user) throw failure(t('The server answered with something other than Olympus data.'), 'bad-response', 200)
+  if (!data.token || !data.user) throw failure(t('The server answered with something other than Telos data.'), 'bad-response', 200)
   return data
 }
 // Olympus: requests to the app's own server made before signing in (no token, no base set yet).

@@ -45,11 +45,11 @@ const CLIENTS = {
       finish: t('Finish in Claude'),
       keepSecret: t('Anyone with this address can read and change your training: keep it to yourself. Add it in Claude only once: copying it again gives the same address.'),
       notYet: t('Not added in Claude yet'),
-      turnsConnected: t('This turns to connected as soon as Claude reaches Olympus for the first time.'),
+      turnsConnected: t('This turns to connected as soon as Claude reaches Telos for the first time.'),
       steps: [
         [t('1. Open claude.ai in your browser'), t('Customize, Connectors, then + Add and Add custom connector. On a phone use the browser, not the Claude app: connectors are added on the web.')],
-        [t('2. Paste the address'), t('Name: Olympus. URL: paste the address. Tap Continue. Under Authentication leave No sign-in selected (marked Detected): do not pick Sign in now or Sign in when needed. Then Add.')],
-        [t('3. Ask'), t('Turn Olympus on in a chat’s tools, then ask, for example: “How has my bench press gone this month?”')],
+        [t('2. Paste the address'), t('Name: Telos. URL: paste the address. Tap Continue. Under Authentication leave No sign-in selected (marked Detected): do not pick Sign in now or Sign in when needed. Then Add.')],
+        [t('3. Ask'), t('Turn Telos on in a chat’s tools, then ask, for example: “How has my bench press gone this month?”')],
       ],
       open: t('Open Claude'),
       addOnce: t('Add it once at claude.ai or in the Claude desktop app: it then works in the Claude phone app too.'),
@@ -74,11 +74,11 @@ const CLIENTS = {
       finish: t('Finish in ChatGPT'),
       keepSecret: t('Anyone with this address can read and change your training: keep it to yourself. Add it in ChatGPT only once: copying it again gives the same address.'),
       notYet: t('Not added in ChatGPT yet'),
-      turnsConnected: t('This turns to connected as soon as ChatGPT reaches Olympus for the first time.'),
+      turnsConnected: t('This turns to connected as soon as ChatGPT reaches Telos for the first time.'),
       steps: [
         [t('1. Open chatgpt.com in your browser'), t('Plugins, then + and Add custom MCP server. On a phone use the browser, not the ChatGPT app: custom servers are added on the web. It needs a paid ChatGPT plan.')],
-        [t('2. Paste the address'), t('Name: Olympus. Server URL: paste the address. Authentication: No authentication. Tap I understand and want to continue, then Create as a plugin, and install it.')],
-        [t('3. Ask'), t('In a chat type @, pick Olympus, then ask, for example: “How has my bench press gone this month?” ChatGPT asks you before each change: tap Confirm.')],
+        [t('2. Paste the address'), t('Name: Telos. Server URL: paste the address. Authentication: No authentication. Tap I understand and want to continue, then Create as a plugin, and install it.')],
+        [t('3. Ask'), t('In a chat type @, pick Telos, then ask, for example: “How has my bench press gone this month?” ChatGPT asks you before each change: tap Confirm.')],
       ],
       open: t('Open ChatGPT'),
       addOnce: t('Add it once at chatgpt.com: it then shows among your plugins in ChatGPT.'),
@@ -112,7 +112,7 @@ export function AssistantsPage({ onOpen }) {
     <div className="ai-hero ai-hero-page">
       <img src={appIcon} alt="" className="ai-hero-icon" draggable={false} />
       <div className="ai-hero-t">{t('Your training, in your AI assistant')}</div>
-      <div className="ai-hero-s">{t('Connect Olympus to Claude or ChatGPT and ask about your workouts in plain words. It reads the same numbers the app shows and, when you ask, logs workouts and plans your week.')}</div>
+      <div className="ai-hero-s">{t('Connect Telos to Claude or ChatGPT and ask about your workouts in plain words. It reads the same numbers the app shows and, when you ask, logs workouts and plans your week.')}</div>
     </div>
     <Section footer={t('Each assistant gets its own address, so you can connect one, the other or both.')}>
       <Row icon="sparkles" iconTint="var(--orange)" title={t('Connect to Claude')} value={status(st.claude)} accessory="chevron" onClick={() => onOpen('claude')} />

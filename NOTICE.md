@@ -15,6 +15,13 @@ with the AGPL, provided the corresponding source code remains available under th
 the project repository. This permission applies to the distribution channel only and does
 not otherwise limit the license.
 
+## Typeface
+
+The app's typeface, **Plus Jakarta Sans** (`frontend/src/assets/fonts/*.woff2`), is Copyright 2020
+The Plus Jakarta Sans Project Authors and is used under the **SIL Open Font License 1.1**, whose
+full text ships beside the font files (`frontend/src/assets/fonts/OFL.txt`). The files are the
+unmodified Latin, Latin Extended and Vietnamese subsets.
+
 ## Body diagram geometry
 
 The muscle outlines the body maps are drawn from (`frontend/src/lib/body-paths.js`) are derived

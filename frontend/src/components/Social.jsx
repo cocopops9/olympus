@@ -74,8 +74,8 @@ export function Avatar({ user, size }) {
 // The founder's seal: a rosette with a check, the shape people read as "verified", in the colors
 // of a nebula that turn slowly, with two stars that twinkle by it.
 export function FounderBadge() {
-  return <svg className="founder-badge" viewBox="0 0 24 24" role="img" aria-label={t('Founder of Olympus')}>
-    <title>{t('Founder of Olympus')}</title>
+  return <svg className="founder-badge" viewBox="0 0 24 24" role="img" aria-label={t('Founder of Telos')}>
+    <title>{t('Founder of Telos')}</title>
     <defs>
       <linearGradient id="fb-cosmic" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#7af5ff" /><stop offset=".35" stopColor="#9d7bff" /><stop offset=".7" stopColor="#ff5ce1" /><stop offset="1" stopColor="#6ad7ff" />

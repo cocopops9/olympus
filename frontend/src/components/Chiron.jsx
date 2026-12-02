@@ -146,7 +146,7 @@ function ChironSheet({ close }) {
         <button type="submit" className="iconbtn chs-send" disabled={c.busy || !(heard || c.draft).trim()} aria-label={t('Send')}><Icon name="arrowUp" /></button>
       </form>
       {c.left != null && <div className="chs-left small muted">{tn('{0} message left today', '{0} messages left today', c.left)}</div>}
-    </> : <p className="small muted chs-off">{t('Questions to Chiron need an Olympus account and a connection. The advice above works anywhere.')}</p>}
+    </> : <p className="small muted chs-off">{t('Questions to Chiron need an Telos account and a connection. The advice above works anywhere.')}</p>}
   </div>
 }
 
@@ -282,7 +282,7 @@ function ChironVoice({ tips, unit, online }) {
       await new Promise(r => setTimeout(r, 350))   // a moment on his feet before he speaks
       if (!going()) return
       await say(greeting(tips, unit))
-      if (!online && going()) await say(t('To answer questions I need your Olympus account and a connection. The advice above works anywhere.'))
+      if (!online && going()) await say(t('To answer questions I need your Telos account and a connection. The advice above works anywhere.'))
     }
     if (!online) { if (going()) setPose('idle'); return }
     let silent = 0

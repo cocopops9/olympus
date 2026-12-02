@@ -98,7 +98,7 @@ export async function startUpdate({ apkUrl, hash, build = null }) {
   if (job) return
   // Android's download manager answers at once; if it does not (some phones have it disabled or
   // stuck), the caller is told instead of waiting for ever.
-  const { id } = await withTimeout((async () => (await Install()).p.startDownload({ url: apkUrl, fileName: FILE, title: 'Olympus', description: t('Downloading update') }))(), 12000, t('Download failed'))
+  const { id } = await withTimeout((async () => (await Install()).p.startDownload({ url: apkUrl, fileName: FILE, title: 'Telos', description: t('Downloading update') }))(), 12000, t('Download failed'))
   job = { id, hash: hash.toLowerCase(), build }
   save(job)
   useUpdateJob.setState({ phase: 'downloading', pct: null, error: null, build })

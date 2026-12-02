@@ -1,6 +1,6 @@
 // The accent colour: one of the presets (lib/format.js ACCENTS) or a colour of the user's own.
 //
-// Stored as two synced settings: `accent` names the choice ('gold', 'lime', 'sky', … or 'custom') and
+// Stored as two synced settings: `accent` names the choice ('cobalt', 'gold', 'sky', … or 'custom') and
 // `accentCustom` keeps the user's own colour as '#rrggbb', also while a preset is picked, so
 // going back to it brings the same colour back. An app from before this knows no 'custom' and
 // draws its default accent (App.jsx falls back on any key it does not know), and leaves
@@ -16,7 +16,7 @@
 // A grey goes further, so it never looks like a switched-off button (THEMES below, accent.test.js).
 import { ACCENTS, ACCENT_INK } from './format.js'
 
-export const DEFAULT_ACCENT = 'gold'
+export const DEFAULT_ACCENT = 'cobalt'
 export const CUSTOM = 'custom'
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -50,6 +50,17 @@ export function sanitizeAccent(s) {
 export function moveToGold(s) {
   if (s.accent === 'lime') s.accent = 'gold'
   s.accentGold = true
+  return s
+}
+
+/**
+ * Telos: the app's own colour moved from gold to cobalt (docs/dev/TELOS.md). A copy still on gold
+ * becomes cobalt, once; `accentCobalt` marks it done, so a gold picked afterwards stays gold. Runs
+ * after moveToGold, so a copy from the green days lands on cobalt too. In place.
+ */
+export function moveToCobalt(s) {
+  if (s.accent === 'gold' || s.accent === 'lime') s.accent = 'cobalt'
+  s.accentCobalt = true
   return s
 }
 
