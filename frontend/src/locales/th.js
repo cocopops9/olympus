@@ -1,5 +1,8 @@
 // Thai UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'เหรียญของคุณอยู่ในการ์ดเหรียญในโปรไฟล์ ใต้สัปดาห์',
+  'Body': 'ร่างกาย',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'ภาพรวมคือสัปดาห์นี้ในมุมมองเดียว และสถิติคือกราฟความก้าวหน้าของคุณ ปุ่มลัดด้านบนเปิดการฝึกวันนี้ แผน ท่าออกกำลังกาย และร่างกายของคุณ',
   // --- generic ---
   'Confirm': 'ยืนยัน',
   'Cancel': 'ยกเลิก',
@@ -2161,18 +2164,12 @@ export default {
   'All sets at the same weight.': 'ทุกเซ็ตใช้น้ำหนักเท่ากัน',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'การตั้งค่าการเชื่อมต่อ',
-  'Enter both the Client ID and the Client Secret': 'กรอกทั้ง Client ID และ Client Secret',
   'Exercise drawings': 'ภาพท่าออกกำลังกาย',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'ใช้เฉพาะเมื่อเซิร์ฟเวอร์ของคุณอยู่หลัง Cloudflare Access: โทเค็นบริการที่โทรศัพท์เครื่องนี้ส่งไปพร้อมทุกคำขอ เก็บไว้ในที่เก็บข้อมูลที่ปลอดภัยของโทรศัพท์',
   'Removed': 'ลบออกแล้ว',
   'Same muscle: {0}': 'กล้ามเนื้อเดียวกัน: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'เลือกว่าท่าที่วาดไว้ทั้งสองรูปร่างจะแสดงรูปแบบไหน การออกกำลังกายของคุณยังเหมือนเดิมทุกอย่าง',
   'estimated': 'ประมาณ',
   '{0} rated · {1} estimated of {2} sets': 'ให้คะแนนแล้ว {0} · ประมาณ {1} จาก {2} เซ็ต',
-  'Enter the address of the server this token is for': 'กรอกที่อยู่ของเซิร์ฟเวอร์ที่โทเค็นนี้ใช้ด้วย',
-  'Sent only to {0}, never to another server.': 'ส่งไปที่ {0} เท่านั้น ไม่ส่งไปเซิร์ฟเวอร์อื่นเลย',
   // --- search: similar exercises ---
   'Similar exercises': 'ท่าที่คล้ายกัน',
   'No exact match. These come close:': 'ไม่พบที่ตรงทั้งหมด ท่าเหล่านี้ใกล้เคียง:',
@@ -3531,7 +3528,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "ID บัญชีใช้ระบุตัวคุณบนเซิร์ฟเวอร์ แตะเพื่อคัดลอก",
   "Connected to {0}": "เชื่อมต่อกับ {0}",
   "Send and receive changes right now": "ส่งและรับการเปลี่ยนแปลงตอนนี้",
-  "Only if your server asks for a service token": "เฉพาะเมื่อเซิร์ฟเวอร์ของคุณต้องการโทเคนบริการ",
   "Stop syncing with this server": "หยุดซิงก์กับเซิร์ฟเวอร์นี้",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "โทรศัพท์เครื่องนี้จะกลับไปใช้เฉพาะในเครื่อง ก่อนหน้านั้นจะตรวจสอบว่าเซิร์ฟเวอร์มีการเปลี่ยนแปลงครบทุกอย่าง",
   "A gym with this name exists: the two become one.": "มียิมชื่อนี้อยู่แล้ว: ทั้งสองจะรวมเป็นหนึ่ง",

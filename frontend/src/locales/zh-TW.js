@@ -1,4 +1,7 @@
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': '你的獎牌在個人檔案中本週下方的獎牌卡片上。',
+  'Body': '身體',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': '概覽是這一週一眼看清，數據統計裡有你的進步圖表。上方的捷徑可開啟今天的訓練、你的計畫、動作和身體紀錄。',
   'Confirm': '確認',
   'Cancel': '取消',
   'Press back again to exit': '再按一次返回以退出',
@@ -2143,18 +2146,12 @@ export default {
   'All sets at the same weight.': '所有組使用相同重量。',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': '連線設定',
-  'Enter both the Client ID and the Client Secret': '請同時填寫 Client ID 與 Client Secret',
   'Exercise drawings': '動作圖示',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': '僅當你的伺服器位於 Cloudflare Access 之後才需要：這支手機會在每個請求中附帶的服務權杖。儲存在這支手機的安全儲存空間中。',
   'Removed': '已移除',
   'Same muscle: {0}': '同一肌群：{0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': '動作在兩種人體圖上都有繪製時，顯示哪一種。你的訓練紀錄保持原樣。',
   'estimated': '估算',
   '{0} rated · {1} estimated of {2} sets': '{0} 組已評分 · {1} 組為估算，共 {2} 組',
-  'Enter the address of the server this token is for': '輸入這個權杖所屬伺服器的位址',
-  'Sent only to {0}, never to another server.': '只會傳送到 {0}，絕不會傳給其他伺服器。',
   // --- search: similar exercises ---
   'Similar exercises': '相似動作',
   'No exact match. These come close:': '沒有完全符合，這些比較接近：',
@@ -3513,7 +3510,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "帳戶 ID 用於在伺服器上識別你。點按即可複製。",
   "Connected to {0}": "已連線到 {0}",
   "Send and receive changes right now": "立即傳送並接收變更",
-  "Only if your server asks for a service token": "僅當你的伺服器要求服務權杖時",
   "Stop syncing with this server": "停止與此伺服器同步",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "此手機將恢復為僅本機使用。在此之前會先檢查伺服器是否已有所有變更。",
   "A gym with this name exists: the two become one.": "已有同名健身房：兩者將合併為一個。",

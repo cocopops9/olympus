@@ -1338,11 +1338,7 @@ export const PT_BR_OVERRIDES = {
   'The first set goes up when every set reaches its reps, and the rest follow it.': 'A primeira série sobe quando todas as séries atingem suas repetições, e as demais acompanham.',
 
   // v1.4.0 additions
-  'Connection settings': 'Configurações de conexão',
-  'Enter both the Client ID and the Client Secret': 'Informe o Client ID e o Client Secret',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Só se o seu servidor estiver atrás do Cloudflare Access: o token de serviço que este celular envia a cada requisição. Fica guardado no armazenamento seguro do celular.',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Que figura mostra um exercício quando está desenhado nas duas. Seus treinos ficam exatamente como estão.',
-  'Enter the address of the server this token is for': 'Informe o endereço do servidor a que este token pertence',
   'No exact match. These come close:': 'Nada exato. Estes chegam perto:',
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Inclinação (%)',
@@ -2763,7 +2759,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Your account ID names you on the server. Tap it to copy.": "O ID da conta identifica você no servidor. Toque para copiar.",
   "Connected to {0}": "Conectado a {0}",
   "Send and receive changes right now": "Enviar e receber alterações agora",
-  "Only if your server asks for a service token": "Só se o seu servidor pedir um token de serviço",
   "Stop syncing with this server": "Parar de sincronizar com este servidor",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Este celular volta a ser só local. Antes, ele confere se o servidor tem todas as alterações.",
   "Most work first: a set counts 1 where this is the main muscle, {0} where it only helps.": "Mais trabalho primeiro: uma série conta 1 quando este é o músculo principal e {0} quando só ajuda.",

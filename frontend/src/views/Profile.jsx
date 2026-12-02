@@ -3,8 +3,11 @@
 // worked and the week's workouts), Stats (the full Stats screen), Posts. Body weight, measurements
 // and photos are on their own page (views/BodyTracking.jsx, Body & wellbeing under Training). Was: Body (body weight,
 // measurements, progress photos) and, with a server profile, your Posts. The month calendar
-// opens from the calendar button in the header. The screens that used to be tabs (Plan,
-// Exercises) and Settings are reached from the bottom of it.
+// opens from the calendar button in the header. The screens that used to be tabs (Today, Plan,
+// Exercises, Body) are one row of shortcuts under the header card; Settings is the gear.
+// v2 (Dec 2026): the screen was simplified for being overwhelming. Two header buttons instead of
+// four (Medals has its card in Overview, the theme its row in Settings › Look & Home), the
+// shortcuts in one row instead of five rows at the bottom, and the week named once.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -13,7 +16,6 @@ import { socialReady, fetchProfile, socialErrorText, runsServer } from '../lib/s
 import { streakWeeks } from '../lib/history.js'
 import { Button, Segmented, Section, Row } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
 import { Avatar, Name, avatarSheet, PostCard, profileSheet, connectionsSheet, composeSheet, POSTED_EVENT } from '../components/Social.jsx'
 import { useSocial } from '../store/useSocial.js'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
@@ -30,7 +32,7 @@ import { dateLocale } from '../lib/i18n-core.js'
 import '../profile.css'
 import Stats from './Stats.jsx'
 import '../social.css'
-import { CalendarDayIcon, BarbellIcon, FlipCalendarIcon, SpinningGearIcon, PulseIcon } from '../components/LiveIcons.jsx'
+import { CalendarDayIcon, BarbellIcon, FlipCalendarIcon, PulseIcon } from '../components/LiveIcons.jsx'
 import { inviteSheet, feedbackSheet } from '../components/Community.jsx'
 import { openAccountSheet } from './MobileOnboarding.jsx'
 import { MOBILE } from '../lib/mobile.js'
@@ -88,8 +90,8 @@ function OverviewTab({ S }) {
         </button>
         <button type="button" className="ov-arrow" onClick={() => go(1)} disabled={off === 0} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
       </div>
+      {/* The week's name is said once, by the switcher above; the streak sits under it. */}
       <div className="ov-week-h">
-        <h3>{off === 0 ? t('This week') : t('Workouts')}</h3>
         <span className={'ov-streak' + (streakWeeks(S) ? '' : ' cold')}><Icon name="flame" />{t('{0} week streak', streakWeeks(S))}</span>
       </div>
       <div className="ov-days">
@@ -111,7 +113,8 @@ function OverviewTab({ S }) {
       {before.count > 0 && <div className="ov-vs small muted">{off === 0 ? t('Compared with last week') : t('Compared with the week before')}</div>}
     </div>
 
-    <MedalsCard />
+    {/* The medals live here, on their card, not as one more icon in the header. */}
+    <div data-tour="medals"><MedalsCard /></div>
 
     {wk.workouts.length > 0 && <div className="ov-card">
       <h3>{off === 0 ? t('Muscles this week') : t('Muscles')}</h3>
@@ -210,8 +213,6 @@ export default function Profile() {
     <div className="hdr">
       <div><h1>{t('Profile')}</h1></div>
       <div className="hdr-actions">
-        <button className="iconbtn" data-tour="medals" onClick={() => nav('/medals')} aria-label={t('Medals')}><Icon name="medal" /></button>
-        <ThemeToggle />
         <button className="iconbtn" onClick={() => calendarSheet()} aria-label={t('Calendar')}><Icon name="calendar" /></button>
         <button className="iconbtn" data-tour="settings" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}>
           <Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}
@@ -252,6 +253,19 @@ export default function Profile() {
     </div>
 
 
+    {/* The four screens that used to be tabs, one row of shortcuts instead of a list of rows at
+        the bottom of the page: seen without scrolling, and a thumb's width apart (min 72 px). */}
+    <nav className="prof-go" aria-label={t('Training')}>
+      {[[<CalendarDayIcon key="i" />, t('Today'), '/today', 'var(--orange)'],
+        [<FlipCalendarIcon key="i" />, t('Plan'), '/plan', 'var(--acc)'],
+        [<BarbellIcon key="i" />, t('Exercises'), '/library', 'var(--blue)'],
+        [<PulseIcon key="i" />, t('Body'), '/body', 'var(--teal)']].map(([icon, label, to, tint]) =>
+        <button type="button" key={to} className="prof-go-b" onClick={() => nav(to)}>
+          <span className="prof-go-i" style={{ '--tint': tint }} aria-hidden="true">{icon}</span>
+          <span className="prof-go-l">{label}</span>
+        </button>)}
+    </nav>
+
     <Segmented className="prof-tab" value={tab} onChange={setTab} options={options} />
 
     {tab === 'overview' && <OverviewTab S={S} />}
@@ -265,18 +279,11 @@ export default function Profile() {
       <span className="grow"><b>{t('AI coach')}</b><span className="small muted">{t('Hercules and Athena: your conversations, full screen')}</span></span>
       <Icon name="chevronRight" className="chev" />
     </button>}
-    <Section title={t('Training')}>
-      <Row icon={<CalendarDayIcon />} iconTint="var(--orange)" title={t('Today’s training')} subtitle={t('This week, today’s session, check-in')} accessory="chevron" onClick={() => nav('/today')} />
-      <Row icon={<FlipCalendarIcon />} iconTint="var(--acc)" title={t('Plan')} subtitle={t('Your routines and weekly schedule')} accessory="chevron" onClick={() => nav('/plan')} />
-      <Row icon={<BarbellIcon />} iconTint="var(--blue)" title={t('Exercises')} subtitle={t('The library, by muscle and equipment')} accessory="chevron" onClick={() => nav('/library')} />
-      <Row icon={<PulseIcon />} iconTint="var(--teal)" title={t('Body & wellbeing')} subtitle={t('How you feel, measurements and photos')} accessory="chevron" onClick={() => nav('/body')} />
-      <Row icon={<SpinningGearIcon />} iconTint="var(--grey)" title={t('Settings')} accessory="chevron" onClick={() => nav('/settings')} />
-    </Section>
     {/* Olympus: bringing friends, telling the developer what to change, and for the founder the dashboard. */}
     {ready && <Section title={t('Olympus')}>
-      <Row icon="person" iconTint="var(--acc)" title={t('Invite friends')} subtitle={t('Share the app with your invite code')} accessory="chevron" onClick={inviteSheet} />
-      <Row icon="envelope" iconTint="var(--blue)" title={t('Send feedback')} subtitle={t('Rate the app and tell the developer what to change')} accessory="chevron" onClick={feedbackSheet} />
-      {runsServer(user) && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} subtitle={t('Users, usage, invites and feedback')} accessory="chevron" onClick={() => nav('/owner')} />}
+      <Row icon="person" iconTint="var(--acc)" title={t('Invite friends')} accessory="chevron" onClick={inviteSheet} />
+      <Row icon="envelope" iconTint="var(--blue)" title={t('Send feedback')} accessory="chevron" onClick={feedbackSheet} />
+      {runsServer(user) && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} accessory="chevron" onClick={() => nav('/owner')} />}
     </Section>}
   </div>
 }

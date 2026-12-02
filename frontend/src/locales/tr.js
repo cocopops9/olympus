@@ -1,5 +1,8 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'Madalyaların Profilindeki Madalyalar kartında, haftanın altında.',
+  'Body': 'Vücut',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'Genel bakış bu haftaya tek bakış, İstatistik ise ilerleme grafiklerin. Üstteki kısayollar bugünkü antrenmanı, planını, egzersizleri ve vücudunu açar.',
   'Confirm': 'Onayla',
   'Cancel': 'İptal',
   'Press back again to exit': 'Çıkmak için geri tuşuna tekrar basın',
@@ -2150,18 +2153,12 @@ export default {
   'All sets at the same weight.': 'Tüm setler aynı ağırlıkta.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'Bağlantı ayarları',
-  'Enter both the Client ID and the Client Secret': 'Hem Client ID’yi hem Client Secret’ı gir',
   'Exercise drawings': 'Egzersiz çizimleri',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Yalnızca sunucun Cloudflare Access arkasındaysa: bu telefonun her isteğe eklediği servis jetonu. Telefonun güvenli depolamasında tutulur.',
   'Removed': 'Kaldırıldı',
   'Same muscle: {0}': 'Aynı kas: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Bir egzersiz iki figürde de çizilmişse hangisinin gösterileceği. Antrenmanların olduğu gibi kalır.',
   'estimated': 'tahmini',
   '{0} rated · {1} estimated of {2} sets': '{0} puanlandı · {1} tahmini, toplam {2} set',
-  'Enter the address of the server this token is for': 'Bu token’ın ait olduğu sunucunun adresini gir',
-  'Sent only to {0}, never to another server.': 'Yalnızca {0} adresine gider, asla başka bir sunucuya gitmez.',
   // --- search: similar exercises ---
   'Similar exercises': 'Benzer egzersizler',
   'No exact match. These come close:': 'Tam eşleşme yok. Bunlar yakın:',
@@ -3520,7 +3517,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "Hesap kimliği seni sunucuda tanımlar. Kopyalamak için dokun.",
   "Connected to {0}": "{0} sunucusuna bağlı",
   "Send and receive changes right now": "Değişiklikleri şimdi gönder ve al",
-  "Only if your server asks for a service token": "Yalnızca sunucun bir hizmet belirteci istiyorsa",
   "Stop syncing with this server": "Bu sunucuyla eşitlemeyi durdur",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Bu telefon yalnızca yerel moda döner. Önce sunucunun tüm değişiklikleri aldığını kontrol eder.",
   "A gym with this name exists: the two become one.": "Bu adla bir salon zaten var: ikisi birleşir.",

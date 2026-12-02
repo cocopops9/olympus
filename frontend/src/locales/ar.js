@@ -1,5 +1,8 @@
 // Arabic UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'ميدالياتك في بطاقة الميداليات في ملفك الشخصي، تحت الأسبوع.',
+  'Body': 'الجسم',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'نظرة عامة هي هذا الأسبوع في لمحة، وفي الإحصائيات رسوم تقدمك البيانية. والاختصارات فوقها تفتح تدريب اليوم وخطتك والتمارين وجسمك.',
   'Confirm': 'تأكيد',
   'Cancel': 'إلغاء',
   'Press back again to exit': 'اضغط زر الرجوع مرة أخرى للخروج',
@@ -2205,18 +2208,12 @@ export default {
   'All sets at the same weight.': 'كل المجموعات بالوزن نفسه.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'إعدادات الاتصال',
-  'Enter both the Client ID and the Client Secret': 'أدخل معرّف العميل (Client ID) وسرّ العميل (Client Secret) معًا',
   'Exercise drawings': 'رسومات التمارين',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'فقط إذا كان خادمك خلف Cloudflare Access: رمز الخدمة الذي يرسله هذا الهاتف مع كل طلب. يُحفظ في التخزين الآمن للهاتف.',
   'Removed': 'تمت الإزالة',
   'Same muscle: {0}': 'نفس العضلة: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'أي شكل يظهر عندما يكون التمرين مرسومًا على الشكلين. تمريناتك تبقى كما هي تمامًا.',
   'estimated': 'تقديري',
   '{0} rated · {1} estimated of {2} sets': '{0} مُقيَّمة · {1} تقديرية من أصل {2} مجموعة',
-  'Enter the address of the server this token is for': 'أدخل عنوان الخادم الذي يخصّه هذا الرمز',
-  'Sent only to {0}, never to another server.': 'يُرسل إلى {0} فقط، ولا يُرسل إلى أي خادم آخر.',
   // --- search: similar exercises ---
   'Similar exercises': 'تمارين مشابهة',
   'No exact match. These come close:': 'لا تطابق تام. هذه قريبة:',
@@ -3575,7 +3572,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "معرّف الحساب يحدد هويتك على الخادم. اضغط عليه لنسخه.",
   "Connected to {0}": "متصل بـ {0}",
   "Send and receive changes right now": "أرسل التغييرات واستقبلها الآن",
-  "Only if your server asks for a service token": "فقط إذا كان خادمك يطلب رمز خدمة",
   "Stop syncing with this server": "إيقاف المزامنة مع هذا الخادم",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "سيعود هذا الهاتف إلى الوضع المحلي فقط. قبل ذلك يتحقق من أن الخادم لديه كل التغييرات.",
   "A gym with this name exists: the two become one.": "توجد صالة بهذا الاسم: ستصبحان صالة واحدة.",

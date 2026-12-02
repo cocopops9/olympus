@@ -4,7 +4,7 @@
 .prof-hero .avatar.lg{box-shadow:0 0 0 4px var(--surface),0 8px 24px rgba(0,0,0,.28)}
 
 .ov-week{background:var(--surface);border-radius:22px;padding:16px 14px 14px;margin-bottom:12px}
-.ov-week-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ov-week-h{display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .ov-week-h h3{margin:0}
 .ov-streak{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--orange)}
 .ov-streak .icn{width:15px;height:15px}
@@ -85,3 +85,14 @@
 .ov-nav-l:disabled{cursor:default}
 .ov-nav-l b{font-size:15px}
 .ov-nav-l small{font-size:12px;color:var(--label-2)}
+
+/* Shortcuts under the header card (views/Profile.jsx): four equal buttons in one row, each at
+   least 72 px wide and 64 px tall, well above the 44 pt / 48 dp minimum touch target. */
+.prof-go{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.prof-go-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:10px 4px;
+  border:0;border-radius:16px;background:var(--surface);color:var(--label);font:inherit;cursor:pointer}
+.prof-go-b:active{transform:scale(.97)}
+.prof-go-i{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;
+  color:var(--tint);background:color-mix(in srgb,var(--tint) 16%,transparent)}
+.prof-go-i svg{width:20px;height:20px}
+.prof-go-l{font-size:12.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}

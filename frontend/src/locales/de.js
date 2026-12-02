@@ -1,5 +1,8 @@
 // German UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'Deine Medaillen findest du auf der Medaillen-Karte in deinem Profil, unter der Woche.',
+  'Body': 'Körper',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'Übersicht zeigt diese Woche auf einen Blick, und Statistik hat deine Fortschrittsdiagramme. Die Kurzwahl darüber öffnet das heutige Training, deinen Plan, die Übungen und deinen Körper.',
   // --- generic ---
   'Confirm': 'Bestätigen',
   'Cancel': 'Abbrechen',
@@ -2170,18 +2173,12 @@ export default {
   'All sets at the same weight.': 'Alle Sätze mit demselben Gewicht.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'Verbindungseinstellungen',
-  'Enter both the Client ID and the Client Secret': 'Trag sowohl die Client-ID als auch das Client Secret ein',
   'Exercise drawings': 'Übungszeichnungen',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Nur nötig, wenn dein Server hinter Cloudflare Access steht: der Service-Token, den dieses Handy bei jeder Anfrage mitschickt. Er liegt im sicheren Speicher des Handys.',
   'Removed': 'Entfernt',
   'Same muscle: {0}': 'Gleicher Muskel: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Welche Figur eine Übung zeigt, wenn sie für beide gezeichnet ist. Deine Trainings bleiben genau, wie sie sind.',
   'estimated': 'geschätzt',
   '{0} rated · {1} estimated of {2} sets': '{0} bewertet · {1} geschätzt, von {2} Sätzen',
-  'Enter the address of the server this token is for': 'Trag die Adresse des Servers ein, zu dem dieser Token gehört',
-  'Sent only to {0}, never to another server.': 'Geht nur an {0}, nie an einen anderen Server.',
   // --- search: similar exercises ---
   'Similar exercises': 'Ähnliche Übungen',
   'No exact match. These come close:': 'Kein genauer Treffer. Die hier kommen nah ran:',
@@ -3540,7 +3537,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "Die Konto-ID kennzeichnet dich auf dem Server. Tippe darauf, um sie zu kopieren.",
   "Connected to {0}": "Verbunden mit {0}",
   "Send and receive changes right now": "Änderungen jetzt senden und empfangen",
-  "Only if your server asks for a service token": "Nur wenn dein Server ein Service-Token verlangt",
   "Stop syncing with this server": "Synchronisierung mit diesem Server beenden",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Dieses Telefon arbeitet danach nur lokal. Vorher wird geprüft, ob dein Server alle Änderungen hat.",
   "A gym with this name exists: the two become one.": "Ein Studio mit diesem Namen gibt es schon: beide werden eins.",
