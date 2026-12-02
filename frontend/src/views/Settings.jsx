@@ -53,14 +53,14 @@ import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../compone
 import AccountHero, { useFace } from '../components/AccountHero.jsx'
 import { SignInSection, openNameSheet } from '../components/AccountEdit.jsx'
 import { GymsManager } from '../components/Gyms.jsx'
-import { ClaudeConnectorPage, ChatGPTConnectorPage, AssistantsPage, AssistantsCard } from '../components/ClaudeConnector.jsx'
+import { ClaudeConnectorPage, ChatGPTConnectorPage, GeminiConnectorPage, AssistantsPage, AssistantsCard } from '../components/ClaudeConnector.jsx'
 import { StravaPage } from '../components/StravaConnect.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '../components/Passkeys.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
 import { setTelemetry, TELEMETRY_WHAT } from '../components/Community.jsx'
-import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
+import { PAGES, ROOT_GROUPS, pageVisible, connectorsOn, searchSettings, pageTrail } from './settings-pages.js'
 import { NewsKindsSection, NotifySoundSection } from '../components/NotificationPrefs.jsx'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
@@ -837,7 +837,6 @@ export default function Settings({ page = null, find = null, via = null }) {
         {/* Android only: the system folder picker (#161). iOS shows Documents in Files already. */}
         {MOBILE && android && S.autoBackup && <BackupFolderRow />}
       </Section>
-      {MOBILE && android && <HealthConnectCard S={S} toast={toast} />}
       <Section title={t('Bring data in')}>
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
@@ -910,11 +909,16 @@ export default function Settings({ page = null, find = null, via = null }) {
       </div>
     </>,
 
-    assistants: () => <AssistantsPage onOpen={id => nav('/settings/' + id)} />,
+    // Connected apps: the server's connections, then Health Connect, this Android phone's own.
+    assistants: () => <AssistantsPage onOpen={id => nav('/settings/' + id)} connectors={connectorsOn(ctx)}>
+      {MOBILE && android && <HealthConnectCard S={S} toast={toast} />}
+    </AssistantsPage>,
 
     claude: () => <ClaudeConnectorPage />,
 
     chatgpt: () => <ChatGPTConnectorPage />,
+
+    gemini: () => <GeminiConnectorPage />,
 
     strava: () => <StravaPage />,
 
@@ -1063,7 +1067,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
         </button>
       </Section>
       {ROOT_GROUPS.map(g => g.filter(id => pageVisible(id, ctx))).filter(g => g.length).map(g => (g[0] === 'assistants'
-        ? <AssistantsCard key="assistants" onClick={() => open('assistants')} />
+        ? <AssistantsCard key="assistants" health={!!(ctx.mobile && ctx.android)} onClick={() => open('assistants')} />
         : <Section key={g[0]}>
           {g.map(id => <Row key={id} icon={PAGES[id].icon} iconTint={PAGES[id].tint} title={t(PAGES[id].title)}
             value={preview[id]?.() || null} accessory="chevron" onClick={() => open(id)} className="sp-root-row" />)}

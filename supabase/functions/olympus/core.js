@@ -470,8 +470,8 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       return { status: 200, body: { ok: true } };
     },
 
-    // The connectors (connector.js): one address per profile for each assistant, Claude's and
-    // ChatGPT's (?for=chatgpt; connector-token.js CONNECTOR_SLOTS), so each has its own "last used"
+    // The connectors (connector.js): one address per profile for each assistant, Claude's,
+    // ChatGPT's (?for=chatgpt) and Gemini's (?for=gemini; connector-token.js CONNECTOR_SLOTS), so each has its own "last used"
     // and is replaced or removed without touching the other. The account keeps the hash (for
     // lookups), the token sealed with the server's key (so the app can copy the same address
     // again), when it was made and when the assistant last used it. An address made before
