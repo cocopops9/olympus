@@ -4051,4 +4051,5 @@ export default {
   "What Elite+ means": "এলিট+ মানে কী",
   "Show password": "পাসওয়ার্ড দেখাও",
   "Hide password": "পাসওয়ার্ড লুকাও",
+  'Swipe to turn the body': 'শরীর ঘোরাতে সোয়াইপ করুন',
 }

@@ -3983,4 +3983,5 @@ export default {
   "What Elite+ means": "ระดับยอดเยี่ยม+ หมายถึงอะไร",
   "Show password": "แสดงรหัสผ่าน",
   "Hide password": "ซ่อนรหัสผ่าน",
+  'Swipe to turn the body': 'ปัดเพื่อหมุนร่างกาย',
 }

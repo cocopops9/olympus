@@ -3972,4 +3972,5 @@ export default {
   "What Elite+ means": "Elit+ ne demek",
   "Show password": "Şifreyi göster",
   "Hide password": "Şifreyi gizle",
+  'Swipe to turn the body': 'Vücudu çevirmek için kaydırın',
 }

@@ -14,7 +14,7 @@ import { t } from '../lib/i18n.js'
 let CACHE = null                                  // shared across every mounted map
 let PENDING = null
 
-function useBodyPaths() {
+export function useBodyPaths() {
   const [paths, setPaths] = useState(CACHE)
   useEffect(() => {
     if (CACHE) return
@@ -26,7 +26,7 @@ function useBodyPaths() {
   return paths
 }
 
-function View({ view, levels, onMuscle, selected }) {
+export function View({ view, levels, onMuscle, selected }) {
   const activate = (event, slug) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
     if (event.key === ' ') event.preventDefault()

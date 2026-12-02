@@ -3975,4 +3975,5 @@ export default {
   "What Elite+ means": "Mit jelent az Elit+",
   "Show password": "Jelszó megjelenítése",
   "Hide password": "Jelszó elrejtése",
+  'Swipe to turn the body': 'Húzd el a test megfordításához',
 }

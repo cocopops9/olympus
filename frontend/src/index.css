@@ -2555,3 +2555,25 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   border:0;background:transparent;color:var(--label-3);cursor:pointer;font-size:21px;-webkit-tap-highlight-color:transparent}
 .pw-eye[aria-pressed="true"]{color:var(--acc)}
 .pw-eye:focus-visible{outline:2px solid var(--acc);outline-offset:-6px;border-radius:12px}
+
+/* --- muscle picker body: one side at a time (components/BodyPager.jsx) --- */
+/* Sized by the screen's height, which is what limits a single figure on a phone (it is 0.57 as
+   wide as tall): what is left of the screen under the sheet's title, search, hint and Front | Back
+   (about 360 px together, the hint included), so the whole body and the swipe hint fit without
+   scrolling, between a floor that keeps small muscles tappable and a ceiling for tablets. The old
+   pair was ~165 px wide per figure on a phone; measured in the picker, this one is 1.55x that on a 412x839 screen
+   (272 against 175 px) and the same as before only in a short 664 px browser window. */
+.bmp{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bmp-seg{width:min(240px,100%)}
+.bmp-port{display:block;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bmp-track{display:flex;width:200%;will-change:transform}
+.bmp-page{flex:0 0 50%;display:flex;justify-content:center}
+.bmp{--bmp-h:clamp(300px,calc(100vh - 360px),540px);--bmp-h:clamp(300px,calc(100dvh - 360px),540px)}
+.bmp .bm-v{flex:none;width:auto;height:var(--bmp-h);max-height:none;max-width:100%}
+.bmp-ph{height:var(--bmp-h)}
+.bmp-hint{width:max-content;max-width:100%;margin-top:-4px;
+  display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;pointer-events:none;
+  background:color-mix(in srgb,var(--label) 8%,transparent);font-size:12.5px;color:var(--label-2)}
+.bmp-hand{width:22px;height:22px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  animation:bmp-swipe 1.8s ease-in-out infinite}
+@keyframes bmp-swipe{0%,100%{transform:translateX(5px) rotate(8deg)}50%{transform:translateX(-5px) rotate(-8deg)}}

@@ -4027,4 +4027,5 @@ export default {
   "What Elite+ means": "ماذا يعني نخبة+",
   "Show password": "إظهار كلمة المرور",
   "Hide password": "إخفاء كلمة المرور",
+  'Swipe to turn the body': 'اسحب لتدوير الجسم',
 }

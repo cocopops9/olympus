@@ -3972,4 +3972,5 @@ export default {
   "What Elite+ means": "Co oznacza Elita+",
   "Show password": "Pokaż hasło",
   "Hide password": "Ukryj hasło",
+  'Swipe to turn the body': 'Przesuń, aby obrócić sylwetkę',
 }

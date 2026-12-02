@@ -3028,4 +3028,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "What Elite+ means": "O que significa Elite+",
   "Show password": "Mostrar senha",
   "Hide password": "Ocultar senha",
+  'Swipe to turn the body': 'Deslize para girar o corpo',
 }

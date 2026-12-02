@@ -3965,4 +3965,5 @@ export default {
   "What Elite+ means": "菁英+ 是什麼意思",
   "Show password": "顯示密碼",
   "Hide password": "隱藏密碼",
+  'Swipe to turn the body': '滑動以轉動身體',
 }

@@ -3972,4 +3972,5 @@ export default {
   "What Elite+ means": "एलीट+ का मतलब",
   "Show password": "पासवर्ड दिखाएँ",
   "Hide password": "पासवर्ड छिपाएँ",
+  'Swipe to turn the body': 'शरीर घुमाने के लिए स्वाइप करें',
 }

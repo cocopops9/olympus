@@ -3972,4 +3972,5 @@ export default {
   "What Elite+ means": "엘리트+의 의미",
   "Show password": "비밀번호 표시",
   "Hide password": "비밀번호 숨기기",
+  'Swipe to turn the body': '몸을 돌리려면 밀어 넘기세요',
 }

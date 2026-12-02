@@ -1,6 +1,7 @@
 // Olympus: the body-first way to add an exercise, the picker's first screen.
 //
-// Step one asks what you want to train: tap a muscle on the body (front and back side by side),
+// Step one asks what you want to train: tap a muscle on the body (one side at a time, as large as
+// the sheet allows, turned round with Front | Back side or a swipe: components/BodyPager.jsx),
 // or one of the tiles under it for full body, cardio, stretching or other training. Step two
 // lists what fits that choice, yours first, then the well-known movements, with everything else
 // one "Show more" away (lib/exercise-guide.js decides the order). A search bar at the top opens
@@ -19,7 +20,7 @@ import { GROUPS, STAPLES, exercisesFor, arrange, countsFor } from '../lib/exerci
 import { isFav } from '../lib/favourites.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
-import BodyMap from './BodyMap.jsx'
+import BodyPager from './BodyPager.jsx'
 import EquipChips from './EquipChips.jsx'
 import { equipFamilies, liveEquip, matchesEquip } from '../lib/equipment-groups.js'
 import { Thumb } from './Media.jsx'
@@ -156,8 +157,7 @@ export default function ExerciseGuide({ onPick, title, onSearch, onCreate, start
     {equipLine}
     <div className="eg-body">
       <div className="eg-hint"><Icon name="target" />{t('Tap the muscle you want to train')}</div>
-      <BodyMap className="tappable eg-map" body={S.body} selected={pressed} onMuscle={tapMuscle} />
-      <div className="eg-sides" aria-hidden="true"><span>{t('Front')}</span><span>{t('Back side')}</span></div>
+      <BodyPager className="eg-map" body={S.body} selected={pressed} onMuscle={tapMuscle} />
     </div>
     <div className="eg-tiles">
       {GROUPS.map(g => <button key={g.id} className="eg-tile" style={{ '--tint': g.tint }} disabled={!counts[g.id]}

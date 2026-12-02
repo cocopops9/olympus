@@ -3972,4 +3972,5 @@ export default {
   "What Elite+ means": "精英+ 是什么意思",
   "Show password": "显示密码",
   "Hide password": "隐藏密码",
+  'Swipe to turn the body': '滑动以转动身体',
 }
