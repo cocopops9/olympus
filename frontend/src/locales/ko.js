@@ -4000,4 +4000,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "초기화 전의 프로필로 돌아갑니다. 그 후에 기록한 내용은 그대로 남습니다.",
   "Bring it back": "되돌리기",
   "Profile brought back": "프로필을 되돌렸습니다",
+  'Swipe to turn the body': '몸을 돌리려면 밀어 넘기세요',
 }

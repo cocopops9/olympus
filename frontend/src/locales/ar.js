@@ -4055,4 +4055,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "يعود ملفك الشخصي كما كان قبل إعادة التعيين. يبقى كل ما سجّلته بعدها.",
   "Bring it back": "استرجاع",
   "Profile brought back": "تم استرجاع الملف الشخصي",
+  'Swipe to turn the body': 'اسحب لتدوير الجسم',
 }

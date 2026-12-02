@@ -1,0 +1,118 @@
+// @vitest-environment happy-dom
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEF, useStore } from '../store/useStore.js'
+import BodyPager from './BodyPager.jsx'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+let host
+let root
+
+// Same as BodyMap.test.jsx: warm the lazily imported geometry so the waits cover rendering only.
+beforeAll(() => import('../lib/body-paths.js'))
+
+beforeEach(() => {
+  useStore.setState({ S: structuredClone(DEF), user: null })
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+async function render(props = {}) {
+  await act(async () => { root.render(<BodyPager onMuscle={() => {}} {...props} />) })
+  await vi.waitFor(() => expect(host.querySelectorAll('.bm-v')).toHaveLength(2))
+}
+
+const port = () => host.querySelector('.bmp-port')
+const shownSide = () => port().dataset.side
+const pages = () => [...host.querySelectorAll('.bmp-page')]
+const segment = label => [...host.querySelectorAll('.bmp-seg button')].find(b => b.textContent === label)
+
+function pointer(type, x, y = 100, target = port()) {
+  const event = new Event(type, { bubbles: true })
+  Object.assign(event, { pointerId: 1, pointerType: 'touch', clientX: x, clientY: y })
+  act(() => target.dispatchEvent(event))
+}
+
+describe('BodyPager', () => {
+  it('shows one side at a time and keeps the hidden one out of reach', async () => {
+    await render()
+    expect(shownSide()).toBe('front')
+    expect(pages()[0].hasAttribute('inert')).toBe(false)
+    expect(pages()[1].hasAttribute('inert')).toBe(true)
+    expect(pages()[1].getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('turns round from the Front | Back control', async () => {
+    await render()
+    act(() => segment('Back side').click())
+    expect(shownSide()).toBe('back')
+    expect(pages()[0].hasAttribute('inert')).toBe(true)
+    act(() => segment('Front').click())
+    expect(shownSide()).toBe('front')
+  })
+
+  it('turns round by itself for a muscle only the other side shows', async () => {
+    await render({ selected: 'chest' })
+    expect(shownSide()).toBe('front')
+    await render({ selected: 'hamstring' })
+    expect(shownSide()).toBe('back')
+    await render({ selected: 'deltoids' })     // seen from either side: stays put
+    expect(shownSide()).toBe('back')
+    await render({ selected: 'abs' })
+    expect(shownSide()).toBe('front')
+  })
+
+  it('a sideways swipe turns the body, records the hint as seen, and swallows the click it leaves', async () => {
+    const onMuscle = vi.fn()
+    await render({ onMuscle })
+    expect(host.querySelector('.bmp-hint')).not.toBeNull()
+    const chest = host.querySelector('.bm-m[aria-label="Chest"]')
+    pointer('pointerdown', 300, 100, chest)
+    pointer('pointermove', 260, 102, chest)
+    pointer('pointermove', 180, 104, chest)
+    pointer('pointerup', 180, 104, chest)
+    act(() => chest.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    expect(onMuscle).not.toHaveBeenCalled()
+    expect(shownSide()).toBe('back')
+    expect(useStore.getState().S.hints.bodySwipe).toBe(true)
+    expect(host.querySelector('.bmp-hint')).toBeNull()
+    // Swiping the other way brings the front back.
+    pointer('pointerdown', 100)
+    pointer('pointermove', 140, 101)
+    pointer('pointermove', 220, 102)
+    pointer('pointerup', 220, 102)
+    expect(shownSide()).toBe('front')
+  })
+
+  it('a short drag or a vertical one leaves the side alone, and a tap still picks a muscle', async () => {
+    const onMuscle = vi.fn()
+    await render({ onMuscle })
+    pointer('pointerdown', 200)
+    pointer('pointermove', 225, 102)                 // past the slop, short of a commit
+    pointer('pointerup', 225, 102)
+    expect(shownSide()).toBe('front')
+    pointer('pointerdown', 200, 100)
+    pointer('pointermove', 205, 180)                 // the sheet's scroll
+    pointer('pointerup', 205, 180)
+    expect(shownSide()).toBe('front')
+    const chest = host.querySelector('.bm-m[aria-label="Chest"]')
+    pointer('pointerdown', 150, 100, chest)
+    pointer('pointerup', 150, 100, chest)
+    act(() => chest.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    expect(onMuscle).toHaveBeenCalledWith('chest')
+  })
+
+  it('does not show the hint to someone who has already swiped', async () => {
+    useStore.setState({ S: { ...structuredClone(DEF), hints: { bodySwipe: true } } })
+    await render()
+    expect(host.querySelector('.bmp-hint')).toBeNull()
+  })
+})

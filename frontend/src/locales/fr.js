@@ -4000,4 +4000,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "Ton profil revient tel qu’il était avant la réinitialisation. Ce que tu as enregistré depuis reste.",
   "Bring it back": "Récupérer",
   "Profile brought back": "Profil récupéré",
+  'Swipe to turn the body': 'Balayez pour tourner le corps',
 }

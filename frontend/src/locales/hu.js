@@ -4003,4 +4003,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "A profilod visszakerül a visszaállítás előtti állapotba. Amit azóta rögzítettél, megmarad.",
   "Bring it back": "Visszahozás",
   "Profile brought back": "Profil visszahozva",
+  'Swipe to turn the body': 'Húzd el a test megfordításához',
 }

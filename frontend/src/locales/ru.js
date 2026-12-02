@@ -4004,4 +4004,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "Профиль вернётся к состоянию до сброса. Всё, что вы записали после, останется.",
   "Bring it back": "Вернуть",
   "Profile brought back": "Профиль возвращён",
+  'Swipe to turn the body': 'Проведите, чтобы повернуть тело',
 }

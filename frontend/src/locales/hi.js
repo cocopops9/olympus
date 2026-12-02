@@ -4000,4 +4000,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "आपकी प्रोफ़ाइल रीसेट से पहले जैसी थी वैसी लौट आएगी। उसके बाद जो लॉग किया, वह बना रहेगा।",
   "Bring it back": "वापस लाएँ",
   "Profile brought back": "प्रोफ़ाइल वापस लाई गई",
+  'Swipe to turn the body': 'शरीर घुमाने के लिए स्वाइप करें',
 }

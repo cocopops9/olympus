@@ -3997,4 +3997,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "Профіль повернеться до стану до скидання. Усе, що ви записали після, залишиться.",
   "Bring it back": "Повернути",
   "Profile brought back": "Профіль повернуто",
+  'Swipe to turn the body': 'Проведіть, щоб повернути тіло',
 }

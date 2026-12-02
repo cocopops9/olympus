@@ -4000,4 +4000,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "Profilin sıfırlamadan önceki haline döner. Sonrasında kaydettiklerin kalır.",
   "Bring it back": "Geri getir",
   "Profile brought back": "Profil geri getirildi",
+  'Swipe to turn the body': 'Vücudu çevirmek için kaydırın',
 }

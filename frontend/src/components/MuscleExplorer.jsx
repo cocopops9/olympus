@@ -9,7 +9,7 @@ import { bestWeightFor } from '../lib/history.js'
 import { fmtNum, exCount } from '../lib/format.js'
 import { MUSCLES, MUSCLE_NAME, musclesOf } from '../lib/muscles.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
-import BodyMap from './BodyMap.jsx'
+import BodyPager from './BodyPager.jsx'
 import { Thumb } from './Media.jsx'
 import Icon from './Icon.jsx'
 import ExerciseViewToggle from './ExerciseViewToggle.jsx'
@@ -62,7 +62,7 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan }) {
       </button>
     </div>}
     <div className="card">
-      <BodyMap className="tappable" body={S.body} selected={selected} onMuscle={pick} />
+      <BodyPager body={S.body} selected={selected} onMuscle={pick} />
       <div className="chips" style={{ marginTop: 10 }}>
         {MUSCLES.map(m => <button key={m} className={'chip' + (selected === m ? ' on' : '')}
           aria-pressed={selected === m} onClick={() => pick(m)}>

@@ -4079,4 +4079,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "রিসেটের আগে আপনার প্রোফাইল যেমন ছিল তেমন ফিরে আসবে। এর পরে যা লগ করেছেন তা থাকবে।",
   "Bring it back": "ফিরিয়ে আনুন",
   "Profile brought back": "প্রোফাইল ফিরিয়ে আনা হয়েছে",
+  'Swipe to turn the body': 'শরীর ঘোরাতে সোয়াইপ করুন',
 }

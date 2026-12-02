@@ -3055,4 +3055,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Your profile as it was before the reset comes back. Anything logged since stays.": "Seu perfil volta a ser como era antes da redefinição. O que você registrou depois continua.",
   "Bring it back": "Recuperar",
   "Profile brought back": "Perfil recuperado",
+  'Swipe to turn the body': 'Deslize para girar o corpo',
 }

@@ -4000,4 +4000,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "你的个人资料会恢复到重置前的样子。之后记录的内容会保留。",
   "Bring it back": "找回",
   "Profile brought back": "已找回个人资料",
+  'Swipe to turn the body': '滑动以转动身体',
 }

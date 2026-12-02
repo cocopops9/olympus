@@ -11,13 +11,10 @@
   background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--acc) 14%,var(--surface)) 0%,var(--surface) 70%)}
 .eg-hint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--label);margin-bottom:8px}
 .eg-hint .icn{color:var(--acc);width:16px;height:16px}
-.eg-map{gap:14px}
-.eg-map .bm-v{max-height:min(52vh,400px)}
 /* Every muscle reads as something to press: lightly tinted, brighter under the finger. */
 .eg-map .bm-m{fill:color-mix(in srgb,var(--acc) 22%,var(--bm-base))}
 .eg-map .bm-m:hover{fill:color-mix(in srgb,var(--acc) 55%,var(--bm-base))}
 .eg-map .bm-m.sel{fill:var(--acc);stroke:var(--surface);filter:drop-shadow(0 0 8px var(--acc))}
-.eg-sides{display:flex;justify-content:space-around;margin-top:4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label-2)}
 
 .eg-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .eg-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:18px;

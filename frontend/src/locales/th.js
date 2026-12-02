@@ -4011,4 +4011,5 @@ export default {
   "Your profile as it was before the reset comes back. Anything logged since stays.": "โปรไฟล์ของคุณจะกลับเป็นเหมือนก่อนรีเซ็ต สิ่งที่บันทึกหลังจากนั้นจะยังอยู่",
   "Bring it back": "กู้คืน",
   "Profile brought back": "กู้คืนโปรไฟล์แล้ว",
+  'Swipe to turn the body': 'ปัดเพื่อหมุนร่างกาย',
 }
