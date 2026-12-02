@@ -1,5 +1,8 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': '你的奖牌在个人资料中本周下方的奖牌卡片上。',
+  'Body': '身体',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': '概览是这一周一眼看清，统计里有你的进步图表。上方的快捷方式可打开今天的训练、你的计划、动作和身体记录。',
   'Confirm': '确认',
   'Cancel': '取消',
   'Press back again to exit': '再按一次返回退出',
@@ -2150,18 +2153,12 @@ export default {
   'All sets at the same weight.': '所有组使用相同重量。',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': '连接设置',
-  'Enter both the Client ID and the Client Secret': '请同时填写 Client ID 和 Client Secret',
   'Exercise drawings': '动作图示',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': '仅当你的服务器位于 Cloudflare Access 之后才需要：这部手机会在每个请求中附带的服务令牌。保存在这部手机的安全存储中。',
   'Removed': '已移除',
   'Same muscle: {0}': '同一肌群：{0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': '动作在两种人体图上都有绘制时，显示哪一种。你的训练记录保持原样。',
   'estimated': '估算',
   '{0} rated · {1} estimated of {2} sets': '{0} 组已评分 · {1} 组为估算，共 {2} 组',
-  'Enter the address of the server this token is for': '输入这个令牌所属服务器的地址',
-  'Sent only to {0}, never to another server.': '只发送到 {0}，绝不会发给其他服务器。',
   // --- search: similar exercises ---
   'Similar exercises': '相似动作',
   'No exact match. These come close:': '没有完全匹配，这些比较接近：',
@@ -3520,7 +3517,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "账户 ID 用于在服务器上识别你。点按即可复制。",
   "Connected to {0}": "已连接到 {0}",
   "Send and receive changes right now": "立即发送并接收更改",
-  "Only if your server asks for a service token": "仅当你的服务器要求服务令牌时",
   "Stop syncing with this server": "停止与此服务器同步",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "此手机将恢复为仅本地使用。在此之前会先检查服务器是否已有所有更改。",
   "A gym with this name exists: the two become one.": "已有同名健身房：两者将合并为一个。",

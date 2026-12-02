@@ -1,5 +1,8 @@
 // Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'आपके मेडल आपकी प्रोफ़ाइल में, हफ़्ते के नीचे मेडल कार्ड पर हैं।',
+  'Body': 'शरीर',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'ओवरव्यू में इस हफ़्ते की झलक है और आँकड़े में आपके प्रगति चार्ट हैं। ऊपर के शॉर्टकट आज की ट्रेनिंग, आपकी योजना, एक्सरसाइज़ और आपका शरीर खोलते हैं।',
   'Confirm': 'पुष्टि करें',
   'Cancel': 'रद्द करें',
   'Press back again to exit': 'बाहर निकलने के लिए फिर से बैक दबाएँ',
@@ -2150,18 +2153,12 @@ export default {
   'All sets at the same weight.': 'सभी सेट एक ही वज़न पर।',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'कनेक्शन सेटिंग्स',
-  'Enter both the Client ID and the Client Secret': 'Client ID और Client Secret दोनों दर्ज करें',
   'Exercise drawings': 'एक्सरसाइज़ ड्रॉइंग',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'सिर्फ़ तब जब आपका सर्वर Cloudflare Access के पीछे हो: वह सर्विस टोकन जो यह फ़ोन हर रिक्वेस्ट के साथ भेजता है। यह फ़ोन की सुरक्षित स्टोरेज में रखा जाता है।',
   'Removed': 'हटाया गया',
   'Same muscle: {0}': 'वही मांसपेशी: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'जहाँ कोई एक्सरसाइज़ दोनों फ़िगर पर बनी है, वहाँ कौन-सा फ़िगर दिखे। आपके वर्कआउट बिल्कुल जैसे हैं वैसे ही रहेंगे।',
   'estimated': 'अनुमानित',
   '{0} rated · {1} estimated of {2} sets': '{0} रेट किए · {1} अनुमानित, कुल {2} सेट में से',
-  'Enter the address of the server this token is for': 'जिस सर्वर का यह टोकन है, उसका पता डालें',
-  'Sent only to {0}, never to another server.': 'सिर्फ़ {0} को भेजा जाता है, किसी दूसरे सर्वर को कभी नहीं।',
   // --- search: similar exercises ---
   'Similar exercises': 'मिलते-जुलते व्यायाम',
   'No exact match. These come close:': 'सटीक मेल नहीं मिला। ये करीब हैं:',
@@ -3520,7 +3517,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "खाता आईडी सर्वर पर आपकी पहचान है। कॉपी करने के लिए छुएं।",
   "Connected to {0}": "{0} से जुड़ा है",
   "Send and receive changes right now": "अभी बदलाव भेजें और पाएं",
-  "Only if your server asks for a service token": "केवल तब जब आपका सर्वर सर्विस टोकन मांगे",
   "Stop syncing with this server": "इस सर्वर के साथ सिंक करना बंद करें",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "यह फ़ोन फिर से केवल लोकल हो जाएगा। उससे पहले वह जाँचता है कि सर्वर के पास हर बदलाव है।",
   "A gym with this name exists: the two become one.": "इस नाम का जिम पहले से है: दोनों एक हो जाएंगे।",

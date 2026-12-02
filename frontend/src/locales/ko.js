@@ -1,5 +1,8 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': '메달은 프로필에서 이번 주 아래 메달 카드에 있어요.',
+  'Body': '신체',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': '개요는 이번 주를 한눈에 보여 주고, 통계에는 성장 차트가 있어요. 위의 바로가기로 오늘의 운동, 계획, 운동 목록, 신체 기록을 열 수 있어요.',
   'Confirm': '확인',
   'Cancel': '취소',
   'Press back again to exit': '뒤로를 한 번 더 누르면 종료됩니다',
@@ -2150,18 +2153,12 @@ export default {
   'All sets at the same weight.': '모든 세트를 같은 무게로.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': '연결 설정',
-  'Enter both the Client ID and the Client Secret': 'Client ID와 Client Secret을 둘 다 입력하세요',
   'Exercise drawings': '운동 그림',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': '서버가 Cloudflare Access 뒤에 있을 때만 사용합니다: 이 휴대폰이 모든 요청과 함께 보내는 서비스 토큰입니다. 휴대폰의 보안 저장소에 보관됩니다.',
   'Removed': '삭제됨',
   'Same muscle: {0}': '같은 근육: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': '운동이 두 인체 그림 모두에 그려져 있을 때 어느 쪽을 보여 줄지 정합니다. 기록한 운동은 그대로 유지됩니다.',
   'estimated': '추정',
   '{0} rated · {1} estimated of {2} sets': '총 {2}세트 중 {0}개 평가 · {1}개 추정',
-  'Enter the address of the server this token is for': '이 토큰을 쓸 서버 주소를 입력하세요',
-  'Sent only to {0}, never to another server.': '{0}에만 보내고 다른 서버에는 절대 보내지 않아요.',
   // --- search: similar exercises ---
   'Similar exercises': '비슷한 운동',
   'No exact match. These come close:': '정확히 일치하는 항목이 없어요. 이건 비슷해요:',
@@ -3520,7 +3517,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "계정 ID는 서버에서 나를 식별합니다. 눌러서 복사하세요.",
   "Connected to {0}": "{0}에 연결됨",
   "Send and receive changes right now": "지금 변경 사항 보내고 받기",
-  "Only if your server asks for a service token": "서버가 서비스 토큰을 요구할 때만",
   "Stop syncing with this server": "이 서버와 동기화 중지",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "이 휴대폰은 다시 로컬 전용이 됩니다. 그 전에 서버에 모든 변경 사항이 있는지 확인합니다.",
   "A gym with this name exists: the two become one.": "같은 이름의 체육관이 있습니다: 둘이 하나로 합쳐집니다.",

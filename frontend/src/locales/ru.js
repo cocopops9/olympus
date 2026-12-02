@@ -1,5 +1,8 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'Ваши медали — на карточке «Медали» в Профиле, под неделей.',
+  'Body': 'Тело',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'Обзор — эта неделя с первого взгляда, а в Статистике — графики прогресса. Ярлыки над ними открывают сегодняшнюю тренировку, ваш план, упражнения и ваше тело.',
   'Confirm': 'Подтвердить',
   'Cancel': 'Отмена',
   'Press back again to exit': 'Нажмите «Назад» ещё раз, чтобы выйти',
@@ -2154,18 +2157,12 @@ export default {
   'All sets at the same weight.': 'Все подходы с одним весом.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'Настройки подключения',
-  'Enter both the Client ID and the Client Secret': 'Введите и Client ID, и Client Secret',
   'Exercise drawings': 'Рисунки упражнений',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Только если ваш сервер стоит за Cloudflare Access: сервисный токен, который этот телефон отправляет с каждым запросом. Хранится в защищённом хранилище телефона.',
   'Removed': 'Удалено',
   'Same muscle: {0}': 'Та же мышца: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Какая фигура показывается там, где упражнение нарисовано на обеих. Ваши тренировки останутся ровно такими, как есть.',
   'estimated': 'оценочно',
   '{0} rated · {1} estimated of {2} sets': '{0} с оценкой · {1} расчётных из {2} подходов',
-  'Enter the address of the server this token is for': 'Введите адрес сервера, к которому относится этот токен',
-  'Sent only to {0}, never to another server.': 'Отправляется только на {0} и никогда на другой сервер.',
   // --- search: similar exercises ---
   'Similar exercises': 'Похожие упражнения',
   'No exact match. These come close:': 'Точного совпадения нет. Вот что близко:',
@@ -3524,7 +3521,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "ID аккаунта определяет вас на сервере. Нажмите, чтобы скопировать.",
   "Connected to {0}": "Подключено к {0}",
   "Send and receive changes right now": "Отправить и получить изменения сейчас",
-  "Only if your server asks for a service token": "Только если сервер требует сервисный токен",
   "Stop syncing with this server": "Прекратить синхронизацию с этим сервером",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Этот телефон снова станет локальным. Сначала проверяется, что на сервере есть все изменения.",
   "A gym with this name exists: the two become one.": "Зал с таким названием уже есть: они объединятся.",

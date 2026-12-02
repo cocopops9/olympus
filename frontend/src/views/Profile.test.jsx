@@ -84,13 +84,23 @@ describe('Profile on a device kept local', () => {
     expect(host.querySelector('.wrow').textContent).toBe('Push')
   })
 
-  it('reaches Plan, Exercises, Body & wellbeing and Settings from its Training section', async () => {
+  it('reaches Today, Plan, Exercises and Body from one row of shortcuts, and Settings from the gear', async () => {
     await render()
-    for (const [label, to] of [['Plan', '/plan'], ['Exercises', '/library'], ['Today’s training', '/today'], ['Body & wellbeing', '/body']]) {
-      const row = [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === label)
-      act(() => row.click())
+    const shortcuts = [...host.querySelectorAll('.prof-go-b')]
+    expect(shortcuts.map(b => b.querySelector('.prof-go-l').textContent)).toEqual(['Today', 'Plan', 'Exercises', 'Body'])
+    for (const [b, to] of shortcuts.map((b, i) => [b, ['/today', '/plan', '/library', '/body'][i]])) {
+      act(() => b.click())
       expect(mocks.nav).toHaveBeenLastCalledWith(to)
     }
+    act(() => host.querySelector('button[data-tour="settings"]').click())
+    expect(mocks.nav).toHaveBeenLastCalledWith('/settings')
+  })
+
+  it('keeps the header to two buttons; the medals are their card in Overview', async () => {
+    await render()
+    expect(host.querySelectorAll('.hdr-actions > button').length).toBe(2)
+    expect(host.querySelector('[data-tour="medals"]')).toBeTruthy()
+    expect(host.querySelectorAll('.lrow').length).toBe(0)
   })
 
   it('opens the tab the address names; the old Body tab is gone from the profile', async () => {
