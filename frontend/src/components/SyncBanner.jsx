@@ -29,7 +29,7 @@ export const PENDING_GRACE_MS = 5000
 function useConnection() {
   const user = useStore(s => s.user)
   const sync = useStore(s => s.sync)
-  const guest = useStore(s => s.isGuest())
+  const guest = useStore(s => !!s.isGuest?.())
   const onboarding = useStore(s => s.needsMobileOnboarding)
   const online = useOnline()
   const [waited, setWaited] = useState(false)

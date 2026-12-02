@@ -623,7 +623,7 @@ export function PostWorkoutRows({ w, close }) {
   const card = workoutPostSummary(rec)
   const editSets = () => {
     if (useStore.getState().S.active) { toast(t('Finish the current workout first.')); return }
-    try { useStore.getState().update(state => { editCompletedSession(state, rec, { returnTo: '/home' }) }); closeThenNav(close, '/workout') }
+    try { useStore.getState().update(state => { editCompletedSession(state, rec, { returnTo: '/club' }) }); closeThenNav(close, '/workout') }
     catch (e) { toast(t(e.message)) }
   }
   return <Section title={t('Workout')} footer={busy ? t('Finish the current workout first.') : null} className="pe-wk">

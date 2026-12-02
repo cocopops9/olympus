@@ -38,6 +38,7 @@ import Activity from '../components/Activity.jsx'
 import { useSwipeNav } from '../lib/use-swipe-nav.js'
 import { workoutsSheet, monthSheet, streakSheet, recordsSheet } from '../components/StatSheets.jsx'
 import { useScreenTour } from '../components/Calliope.jsx'
+import YouButton from '../components/YouButton.jsx'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
 const SET_COLORS = ['var(--blue)', 'var(--green)', 'var(--orange)', 'var(--purple)', 'var(--pink)']
@@ -985,9 +986,9 @@ export default function Stats({ embedded = false } = {}) {
   const on = chapters.some(c => c.id === chapter) ? chapter : chapters[0]?.id
 
   return <>
-    {!embedded && <div className="hdr"><div><h1>{t('Stats')}</h1><div className="sub">{t('Progress & history')}</div></div>
-      <div className="row" style={{ gap: 8 }}><StatsPickerButton compact />
-        <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button></div></div>}
+    {!embedded && <div className="hdr"><div><h1>{t('Progress')}</h1><div className="sub">{t('Progress & history')}</div></div>
+      <div className="hdr-actions"><StatsPickerButton compact />
+        <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button><YouButton /></div></div>}
     {embedded && <div className="stats-top"><StatsPickerButton /></div>}
 
     {workouts.length > 0 && <div className="stats-mode" data-stats-detail={detail}>

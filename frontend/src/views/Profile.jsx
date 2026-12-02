@@ -266,7 +266,7 @@ export default function Profile() {
       <Icon name="chevronRight" className="chev" />
     </button>}
     <Section title={t('Training')}>
-      <Row icon={<CalendarDayIcon />} iconTint="var(--orange)" title={t('Today’s training')} subtitle={t('This week, today’s session, check-in')} accessory="chevron" onClick={() => nav('/today')} />
+      <Row icon={<CalendarDayIcon />} iconTint="var(--orange)" title={t('Today’s training')} subtitle={t('This week, today’s session, check-in')} accessory="chevron" onClick={() => nav('/home')} />
       <Row icon={<FlipCalendarIcon />} iconTint="var(--acc)" title={t('Plan')} subtitle={t('Your routines and weekly schedule')} accessory="chevron" onClick={() => nav('/plan')} />
       <Row icon={<BarbellIcon />} iconTint="var(--blue)" title={t('Exercises')} subtitle={t('The library, by muscle and equipment')} accessory="chevron" onClick={() => nav('/library')} />
       <Row icon={<PulseIcon />} iconTint="var(--teal)" title={t('Body & wellbeing')} subtitle={t('How you feel, measurements and photos')} accessory="chevron" onClick={() => nav('/body')} />

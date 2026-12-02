@@ -122,7 +122,7 @@ export const TOPICS = [
     ask: () => t('How do I talk to the AI coaches?'),
   },
   {
-    id: 'social', icon: 'personPlus', tint: 'var(--pink)', route: '/home', tour: 'home',
+    id: 'social', icon: 'personPlus', tint: 'var(--pink)', route: '/club', tour: 'home',
     title: () => t('Friends and the feed'),
     summary: () => t('Train together, even from far away.'),
     steps: () => [

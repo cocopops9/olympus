@@ -4052,4 +4052,5 @@ export default {
   "Show password": "পাসওয়ার্ড দেখাও",
   "Hide password": "পাসওয়ার্ড লুকাও",
   "Cobalt": "কোবাল্ট",
+  "Club": "ক্লাব",
 }

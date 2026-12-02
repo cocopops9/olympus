@@ -17,6 +17,7 @@ import { DEFAULT_SERVER } from '../lib/app-info.js'
 import { openAccountSheet } from './MobileOnboarding.jsx'
 import { useScreenTour } from '../components/Calliope.jsx'
 import '../social.css'
+import YouButton from '../components/YouButton.jsx'
 
 function NoServer() {
   const nav = useNavigate()
@@ -34,7 +35,7 @@ function NoServer() {
       <Button variant="primary" icon="cloud" onClick={() => nav('/settings')}>{t('Connect to a server')}</Button>
     </>}
     <div style={{ height: 8 }} />
-    <Button icon="calendar" onClick={() => nav('/today')}>{t('Today’s training')}</Button>
+    <Button icon="calendar" onClick={() => nav('/home')}>{t('Today’s training')}</Button>
   </div>
 }
 
@@ -200,7 +201,7 @@ export default function Feed() {
 
   return <div className="narrow">
     <div className="hdr">
-      <div><h1>Olympus</h1><div className="sub">{ready ? t('Your feed') : t('Train, share, follow')}</div></div>
+      <div><h1>{t('Club')}</h1><div className="sub">{ready ? t('Your feed') : t('Train, share, follow')}</div></div>
       <div className="hdr-actions">
         {ready && <button className="iconbtn" onClick={() => nav('/chats')} aria-label={mail ? t('Messages') + ', ' + t('{0} unread', mail) : t('Messages')}>
           <Icon name="message" />{mail > 0 && <span className="icon-badge" aria-hidden="true">{mail > 9 ? '9+' : mail}</span>}</button>}
@@ -208,6 +209,7 @@ export default function Feed() {
           <Icon name="bell" />{news > 0 && <span className="icon-badge" aria-hidden="true">{news > 9 ? '9+' : news}</span>}</button>}
         {ready && <button className="iconbtn" onClick={() => setSearching(v => !v)} aria-label={t('Search people')}><Icon name="magnifier" /></button>}
         {ready && <button className="iconbtn" onClick={() => composeSheet({ onPosted: posted })} aria-label={t('New post')}><Icon name="plus" /></button>}
+        <YouButton />
       </div>
     </div>
 
@@ -251,7 +253,7 @@ function TodayCard() {
     : done ? t('Done today')
       : routines.length ? routines.map(r => r.name).join(' + ')
         : t('Rest day')
-  return <button className={'today-card' + (S.active ? ' live' : done ? ' done' : '')} onClick={() => nav('/today')}>
+  return <button className={'today-card' + (S.active ? ' live' : done ? ' done' : '')} onClick={() => nav('/home')}>
     <span className="today-card-d" aria-hidden="true">
       <small>{now.toLocaleDateString(dateLocale(), { weekday: 'short' })}</small>
       <b>{now.getDate()}</b>

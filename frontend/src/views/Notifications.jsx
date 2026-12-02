@@ -54,7 +54,7 @@ export default function Notifications() {
     if (n.postId && (n.kind === 'like' || n.kind === 'comment')) nav('/post/' + n.postId)
     else nav('/u/' + n.from.id)
   }
-  const back = () => (window.history.length > 1 ? nav(-1) : nav('/home'))
+  const back = () => (window.history.length > 1 ? nav(-1) : nav('/club'))
 
   return <div className="narrow">
     <div className="hdr">

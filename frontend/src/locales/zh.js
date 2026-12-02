@@ -3973,4 +3973,5 @@ export default {
   "Show password": "显示密码",
   "Hide password": "隐藏密码",
   "Cobalt": "钴蓝",
+  "Club": "俱乐部",
 }

@@ -24,7 +24,7 @@ export default function PostView() {
     return () => { live = false }
   }, [ready, id])
   if (!ready) return <Navigate to="/home" replace />
-  const back = () => (window.history.length > 1 ? nav(-1) : nav('/home'))
+  const back = () => (window.history.length > 1 ? nav(-1) : nav('/club'))
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" onClick={back} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
@@ -32,6 +32,6 @@ export default function PostView() {
     </div>
     {error ? <div className="empty">{error}</div>
       : !post ? <div className="empty">{t('Loading…')}</div>
-        : <PostCard post={post} onChange={setPost} onDelete={() => nav('/home', { replace: true })} commentsOpen />}
+        : <PostCard post={post} onChange={setPost} onDelete={() => nav('/club', { replace: true })} commentsOpen />}
   </div>
 }

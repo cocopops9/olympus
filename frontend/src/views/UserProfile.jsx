@@ -51,7 +51,7 @@ export default function UserProfile() {
   }
   const change = p => setPosts(list => list.map(x => (x.id === p.id ? p : x)))
   const remove = p => setPosts(list => list.filter(x => x.id !== p.id))
-  const back = () => (window.history.length > 1 ? nav(-1) : nav('/home'))
+  const back = () => (window.history.length > 1 ? nav(-1) : nav('/club'))
   // A follow that was accepted at once, or an unblock, can open the posts: read them again.
   const followed = u => { const opens = u.canSeePosts && !user.canSeePosts; setUser(u); if (opens) load() }
   const menu = () => useUI.getState().openSheet(close => <>

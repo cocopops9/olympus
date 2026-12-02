@@ -2613,9 +2613,9 @@ body{background:transparent}
 body::before{
   content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(70% 42% at 100% -4%, var(--amb-1), transparent 72%),
-    radial-gradient(60% 40% at -10% 52%, var(--amb-2), transparent 72%),
-    radial-gradient(60% 38% at 108% 104%, var(--amb-3), transparent 72%),
+    radial-gradient(circle 440px at calc(100% + 40px) -60px, var(--amb-1), transparent 70%),
+    radial-gradient(circle 400px at -90px 52%, var(--amb-2), transparent 70%),
+    radial-gradient(circle 380px at calc(100% + 60px) calc(100% + 40px), var(--amb-3), transparent 70%),
     var(--bg);
 }
 :root{--fill:rgba(255,255,255,.09)}
@@ -2668,3 +2668,56 @@ body::before{
   .card,.sect-b,.tile,.iconbtn{background:var(--surface)}
   .sheet,#timer{background:var(--bg-el);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ---------------------------------------------- Telos: tab bar and You -- */
+/* Four tabs in a floating glass capsule and the Start bubble beside it (components/TabBar.jsx).
+   The capsule blurs — content scrolls under it — and stands clear of the home indicator. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#app{padding-bottom:calc(96px + var(--sab))}
+#tabbar,:root[data-theme="light"] #tabbar{
+  inset-inline-start:0;inset-inline-end:0;bottom:calc(10px + var(--sab));
+  width:calc(100% - 28px);max-width:532px;margin-inline:auto;
+  display:flex;align-items:center;gap:10px;padding:0;
+  background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#tabbar .tb-bar{
+  flex:1;min-width:0;display:flex;align-items:center;justify-content:space-around;
+  height:64px;padding:0 5px;border-radius:32px;
+  background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 1px var(--glass-line),0 12px 32px -6px rgba(10,16,40,.24);
+}
+#tabbar .tb-bar button{
+  flex:1;min-width:0;height:54px;border-radius:27px;justify-content:center;padding:0 2px;gap:2px;
+  font-size:11px;font-weight:600;color:var(--label-2);
+}
+#tabbar .tb-bar button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabbar .tb-bar button .icn{font-size:22px;--icon-stroke:1.8;color:inherit;opacity:1}
+#tabbar .tb-bar button.on{color:var(--acc);background:var(--acc-soft)}
+#tabbar .tb-bar button.on .icn{--icon-stroke:2.1}
+#tabbar button.start{flex:none;margin:0;width:64px;height:64px;padding:0;gap:0}
+#tabbar button.start .cir{width:64px;height:64px;
+  box-shadow:0 10px 26px -6px color-mix(in srgb,var(--acc) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.32)}
+#tabbar button.start .cir .icn{font-size:26px}
+#tabbar button.start .tab-time{color:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabbar .tb-bar{background:var(--bg-el)}
+}
+@media (prefers-reduced-transparency: reduce){
+  #tabbar .tb-bar{background:var(--bg-el);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* the avatar that opens You (components/YouButton.jsx) */
+.you-btn{
+  position:relative;width:40px;height:40px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 55%,#8ec2ff),var(--acc-2));
+  color:#fff;font-size:16px;font-weight:700;
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--acc) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform var(--fast) var(--ease);
+}
+.you-btn::before{content:'';position:absolute;inset:-4px}
+.you-btn:active{transform:scale(.94)}
+.you-btn .icn{font-size:20px}
+.you-btn .tab-dot{top:0;right:0;box-shadow:0 0 0 2px var(--bg)}
+/* the small line above a large title (Today's date) */
+.hdr-eyebrow{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--label-2);margin-bottom:4px}

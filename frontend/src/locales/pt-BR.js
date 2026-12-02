@@ -3029,4 +3029,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Show password": "Mostrar senha",
   "Hide password": "Ocultar senha",
   "Cobalt": "Cobalto",
+  "Club": "Clube",
 }

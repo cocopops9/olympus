@@ -3973,4 +3973,5 @@ export default {
   "Show password": "Afficher le mot de passe",
   "Hide password": "Masquer le mot de passe",
   "Cobalt": "Cobalt",
+  "Club": "Club",
 }

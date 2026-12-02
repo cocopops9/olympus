@@ -3976,4 +3976,5 @@ export default {
   "Show password": "Jelszó megjelenítése",
   "Hide password": "Jelszó elrejtése",
   "Cobalt": "Kobalt",
+  "Club": "Klub",
 }

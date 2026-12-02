@@ -3973,4 +3973,5 @@ export default {
   "Show password": "Şifreyi göster",
   "Hide password": "Şifreyi gizle",
   "Cobalt": "Kobalt",
+  "Club": "Kulüp",
 }

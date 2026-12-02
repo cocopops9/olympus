@@ -4028,4 +4028,5 @@ export default {
   "Show password": "إظهار كلمة المرور",
   "Hide password": "إخفاء كلمة المرور",
   "Cobalt": "كوبالت",
+  "Club": "النادي",
 }

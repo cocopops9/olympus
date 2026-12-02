@@ -221,7 +221,7 @@ describe('CheckIn — the rail reopens where you left it', () => {
   it('the back button goes back to today', async () => {
     mount()
     await tap(byLabel(host, 'Today')[0])
-    expect(mocks.nav).toHaveBeenCalledWith('/today')
+    expect(mocks.nav).toHaveBeenCalledWith('/home')
   })
 })
 

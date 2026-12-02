@@ -294,9 +294,11 @@ function Shell() {
         <ErrorBoundary>
           {!authed ? (MOBILE && DEFAULT_SERVER ? <MobileOnboarding /> : <Login />) : needsMobileOnboarding ? <MobileOnboarding /> : (
             <Routes>
-              {/* Olympus: Home is the social feed; the training dashboard that was Home is /today. */}
-              <Route path="/home" element={<Feed />} />
-              <Route path="/today" element={<Home />} />
+              {/* Telos: Home is Today, the training dashboard; the social feed is the Club tab.
+                  /today was Today's address while Home was the feed, and still leads there. */}
+              <Route path="/home" element={<Home />} />
+              <Route path="/today" element={<Navigate to="/home" replace />} />
+              <Route path="/club" element={<Feed />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/u/:id" element={<UserProfile />} />
               <Route path="/notifications" element={<Notifications />} />

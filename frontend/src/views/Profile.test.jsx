@@ -86,7 +86,7 @@ describe('Profile on a device kept local', () => {
 
   it('reaches Plan, Exercises, Body & wellbeing and Settings from its Training section', async () => {
     await render()
-    for (const [label, to] of [['Plan', '/plan'], ['Exercises', '/library'], ['Today’s training', '/today'], ['Body & wellbeing', '/body']]) {
+    for (const [label, to] of [['Plan', '/plan'], ['Exercises', '/library'], ['Today’s training', '/home'], ['Body & wellbeing', '/body']]) {
       const row = [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === label)
       act(() => row.click())
       expect(mocks.nav).toHaveBeenLastCalledWith(to)

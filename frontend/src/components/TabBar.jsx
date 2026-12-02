@@ -4,7 +4,6 @@ import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import Elapsed from './Elapsed.jsx'
 import { isPaused } from '../lib/workout-clock.js'
-import { useConnectionTrouble } from './SyncBanner.jsx'
 import { useSocial } from '../store/useSocial.js'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every
@@ -28,17 +27,17 @@ export default function TabBar({ onStart }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
-  // With the connection banner switched off, a sync problem shows as a dot on Profile (below).
-  const trouble = useConnectionTrouble()
   const news = useSocial(s => s.unread + s.requests)
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
-  // Three tabs (Olympus): Home is the feed and the profiles it links to; Profile is everything
-  // about your own training — calendar, stats, body, and the screens reached from it.
-  const HOME = new Set(['home', 'u', 'notifications', 'post'])
-  const PROFILE = new Set(['profile', 'today', 'stats', 'history', 'measurements', 'progress-photos', 'muscles',
-    'structural-balance', 'plan', 'library', 'settings', 'checkin', 'coach', 'admin'])
-  const on = k => (k === 'home' ? HOME.has(cur) : k === 'profile' ? PROFILE.has(cur) : cur === k)
+  // Telos (docs/dev/TELOS.md): four tabs and the Start bubble. Each tab owns the screens reached
+  // from it; You (the profile, body, library, settings) opens from the avatar at the top right of
+  // every main screen, so those screens light no tab.
+  const TODAY = new Set(['home', 'today', 'checkin'])
+  const PLAN = new Set(['plan'])
+  const PROGRESS = new Set(['stats', 'history', 'muscles', 'structural-balance', 'medals'])
+  const CLUB = new Set(['club', 'u', 'notifications', 'post', 'chats'])
+  const on = k => ({ today: TODAY, plan: PLAN, progress: PROGRESS, club: CLUB })[k].has(cur)
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const startWorkout = () => {
@@ -49,23 +48,27 @@ export default function TabBar({ onStart }) {
 
   return (
     <nav id="tabbar">
-      <Tab active={on('home')} icon="house" label={t('Home')} badge={news} onClick={() => nav('/home')} />
-      {/* Workout: the start button it always was. On the workout screen itself there is nothing
-          to resume, so it reads as the tab it is and stays lit (#29); anywhere else it brings you
-          back to the exercise you were on — the marker is kept in S.active.cur and never moves on
-          its own (#21). The glyph is always play: start and resume are one concept. A live session
-          you stepped away from shows its running time instead of a word, the button still named
-          Resume; a past workout being edited or logged after the fact has no clock to run. */}
+      <div className="tb-bar">
+        <Tab active={on('today')} icon="house" label={t('Today')} onClick={() => nav('/home')} />
+        <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => nav('/plan')} />
+        <Tab active={on('progress')} icon="chart" label={t('Progress')} onClick={() => nav('/stats')} />
+        <Tab active={on('club')} icon="people" label={t('Club')} badge={news} onClick={() => nav('/club')} />
+      </div>
+      {/* Start: the button it always was, now a bubble of its own beside the bar. On the workout
+          screen itself there is nothing to resume, so it stays lit (#29); anywhere else it brings
+          you back to the exercise you were on — the marker is kept in S.active.cur and never moves
+          on its own (#21). The glyph is always play: start and resume are one concept. A live
+          session you stepped away from shows its running time in the bubble, the button still
+          named Resume; a past workout being edited or logged after the fact has no clock to run. */}
       <button className={'start' + (S.active ? ' rec' : '') + (S.active && cur === 'workout' ? ' on' : '')} onClick={startWorkout}
         aria-label={running ? t('Resume') : undefined}>
         {/* Paused (lib/workout-clock.js), the button says so: the pause glyph instead of play. */}
-        <span className="cir"><Icon name={running && isPaused(S.active) ? 'pause' : 'play'} /></span>
-        {running ? <span className="tab-time"><Elapsed active={S.active} /></span>
-          : <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Workout')}</span>}
+        <span className="cir">{running
+          ? <span className="tab-time"><Elapsed active={S.active} /></span>
+          : <Icon name="play" />}</span>
+        {running ? <span className="sr-only">{isPaused(S.active) ? t('Paused') : t('Resume')}</span>
+          : <span className="sr-only">{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Workout')}</span>}
       </button>
-      {/* With the connection banner switched off, a sync problem shows as a dot on Profile, the
-          tab Settings lives under (#369, #330). */}
-      <Tab active={on('profile')} icon="person" label={t('Profile')} dot={trouble} onClick={() => nav('/profile')} />
     </nav>
   )
 }

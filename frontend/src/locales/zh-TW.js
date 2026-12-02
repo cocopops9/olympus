@@ -3966,4 +3966,5 @@ export default {
   "Show password": "顯示密碼",
   "Hide password": "隱藏密碼",
   "Cobalt": "鈷藍",
+  "Club": "俱樂部",
 }

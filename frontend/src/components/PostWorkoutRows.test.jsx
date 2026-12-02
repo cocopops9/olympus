@@ -47,7 +47,7 @@ describe('editing the workout behind a post', () => {
     expect(mocks.nav).toHaveBeenCalledWith('/workout')
     const A = useStore.getState().S.active
     expect(A.editingWorkoutId).toBe('w1')
-    expect(A.editReturn).toBe('/home')
+    expect(A.editReturn).toBe('/club')
   })
 
   it('does not start a second session over one in progress', () => {
