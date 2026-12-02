@@ -84,3 +84,41 @@ test('PUT /api/data: a profile never reset gets no stamp', async t => {
   assert.equal('resetAt' in doc, false);
   assert.equal('resetIds' in doc, false);
 });
+
+// 2026-12-02: one confirmed "Reset everything" emptied a profile of 445 workouts on a host with no
+// database backups, and nothing kept a copy. The write that carries a reset now keeps the profile
+// it replaces (prereset-<uid>.json), the app can fetch it to import it back, and a later reset of
+// the already empty profile does not overwrite it.
+test('a reset keeps the profile it empties, hands it back, and a second reset leaves that copy', async t => {
+  const h = await startServer(t);
+  const call = async (method, p, body) => {
+    const r = await fetch(`${h.api}${p}`, { method, headers: headers(), body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: r.status, body: await r.json() };
+  };
+  const workouts = [{ id: 'w1', d: '2026-11-01' }, { id: 'w2', d: '2026-11-03' }];
+  assert.equal((await call('PUT', '/api/data', { state: { _ts: 10, workouts, routines: [{ id: 'r1', name: 'Push' }] } })).status, 200);
+  assert.deepEqual((await call('GET', '/api/data/prereset')).body, { state: null }, 'nothing kept before any reset');
+
+  // An ordinary write that drops a workout keeps nothing: only a newer reset stamp does.
+  assert.equal((await call('PUT', '/api/data', { state: { _ts: 11, workouts, routines: [{ id: 'r1', name: 'Push' }] } })).status, 200);
+  assert.equal(fs.existsSync(path.join(h.dataDir, `prereset-${UID}.json`)), false);
+
+  // the reset
+  assert.equal((await call('PUT', '/api/data', { state: { _ts: 100, workouts: [], routines: [], resetAt: 5000, resetIds: { workouts: ['w1', 'w2'] } } })).status, 200);
+  const kept = (await call('GET', '/api/data/prereset')).body;
+  assert.equal(kept.workouts, 2);
+  assert.equal(kept.routines, 1);
+  assert.equal(kept.resetAt, 5000);
+  assert.deepEqual(kept.state.workouts.map(w => w.id), ['w1', 'w2']);
+  assert.equal('_prior' in kept.state || '_unstamped' in kept.state, false, 'handed over as the client reads a profile');
+
+  // Writes after the reset carry the same stamp and keep nothing new; a second reset of the empty
+  // profile does not replace the copy of the first.
+  assert.equal((await call('PUT', '/api/data', { state: { _ts: 101, workouts: [], routines: [], resetAt: 5000 } })).status, 200);
+  assert.equal((await call('PUT', '/api/data', { state: { _ts: 102, workouts: [], routines: [], resetAt: 9000 } })).status, 200);
+  assert.equal((await call('GET', '/api/data/prereset')).body.workouts, 2);
+
+  // Dropped on request.
+  assert.equal((await call('DELETE', '/api/data/prereset')).status, 200);
+  assert.deepEqual((await call('GET', '/api/data/prereset')).body, { state: null });
+});

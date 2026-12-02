@@ -3995,4 +3995,9 @@ export default {
   "Last used by Gemini": "Gemini’nin son kullanımı",
   "Disconnect Gemini": "Gemini bağlantısını kes",
   "Connect to Gemini": "Gemini’ye bağla",
+  "Bring back what Reset everything deleted": "\"Her şeyi sıfırla\"nın sildiklerini geri getir",
+  "{0} workouts kept from before the reset": "Sıfırlamadan önceki {0} antrenman saklandı",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "Profilin sıfırlamadan önceki haline döner. Sonrasında kaydettiklerin kalır.",
+  "Bring it back": "Geri getir",
+  "Profile brought back": "Profil geri getirildi",
 }

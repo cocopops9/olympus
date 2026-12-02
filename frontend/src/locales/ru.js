@@ -3999,4 +3999,9 @@ export default {
   "Last used by Gemini": "Последнее использование Gemini",
   "Disconnect Gemini": "Отключить Gemini",
   "Connect to Gemini": "Подключить к Gemini",
+  "Bring back what Reset everything deleted": "Вернуть то, что удалил «Сбросить всё»",
+  "{0} workouts kept from before the reset": "Сохранено тренировок до сброса: {0}",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "Профиль вернётся к состоянию до сброса. Всё, что вы записали после, останется.",
+  "Bring it back": "Вернуть",
+  "Profile brought back": "Профиль возвращён",
 }

@@ -38,7 +38,7 @@ import { transcribeWithLang, synthesize, synthesizeStream, canSynthesize, speake
 import { handleMedalTargets } from './medal-model.js';
 import { herculesConfig, handleHercules, handleMemory, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
 import { effectiveRoutineId } from './queue.js';
-import { stampPut } from './sync-stamps.js';
+import { stampPut, preResetCopy, preResetSummary } from './sync-stamps.js';
 import { atomicWrite as durableWrite } from './durable.js';
 import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from './nudge.js';
 
@@ -273,6 +273,8 @@ const medalTargets = async (req, res) => {
 // synced more writes ago than this merges on its next pull instead of taking the server's copy.
 const WID_KEEP = 50;
 const stateFile = uid => path.join(DATA, 'state-' + uid.replace(/[^a-zA-Z0-9_-]/g, '') + '.json');
+// The profile as it was before its last "Reset everything" (sync-stamps.js preResetCopy).
+const preResetFile = uid => path.join(DATA, 'prereset-' + uid.replace(/[^a-zA-Z0-9_-]/g, '') + '.json');
 // When a profile last fetched its document (GET /api/data). The document's own `_ts` moves only
 // on a push, so a device that only ever read — a second phone, a profile that trains elsewhere
 // and just looks — showed "last sync never" in the admin dashboard (QA 1.3.9). Kept on the user
@@ -2347,6 +2349,23 @@ const routes = {
     json(res, 200, { rev: doc?._rev || 0, ...(doc?._wid ? { wid: doc._wid } : {}) });
   },
 
+  // The profile as it was before the last "Reset everything", while it is kept: GET says how much
+  // it holds and hands it over for the app to import as a backup; DELETE drops it.
+  'GET /api/data/prereset': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    let copy = null;
+    try { copy = JSON.parse(fs.readFileSync(preResetFile(user.id), 'utf8')); } catch { /* none kept */ }
+    const summary = preResetSummary(copy);
+    json(res, 200, summary ? { ...summary, state: forClient(copy.state) } : { state: null });
+  },
+  'DELETE /api/data/prereset': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    try { fs.unlinkSync(preResetFile(user.id)); } catch { /* none kept */ }
+    json(res, 200, { ok: true });
+  },
+
   'PUT /api/data': async (req, res) => {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });
@@ -2393,6 +2412,13 @@ const routes = {
     if ((body.baseRev != null && body.baseRev !== curRev) ||
         (body.baseRev != null && typeof body.baseWid === 'string' && cur?._wid && body.baseWid !== cur._wid)) {
       return json(res, 409, { error: 'conflict', rev: curRev, state: forClient(cur) });
+    }
+    // A reset keeps the profile it empties, for Settings > Data to put back (preResetCopy). Saved
+    // before the reset itself, so a failure here refuses the reset instead of losing the copy.
+    const pre = preResetCopy(cur, body.state);
+    if (pre) {
+      try { atomicWrite(preResetFile(user.id), JSON.stringify(pre)); }
+      catch (e) { console.error('pre-reset copy not saved for', user.id, e.message); return json(res, 503, { error: 'could not keep a copy before the reset' }); }
     }
     delete body.state.active;              // in-progress workouts stay device-local
     // "Reset everything" stamps the profile (`resetAt`, with `resetIds`: what it wiped). The stamp
@@ -2642,6 +2668,7 @@ const routes = {
     presence.delete(u.id);
     // The training history and any Coach credential of theirs, both outside db.json.
     try { fs.unlinkSync(stateFile(u.id)); } catch { /* already gone */ }
+    try { fs.unlinkSync(preResetFile(u.id)); } catch { /* none kept */ }
     try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
     // Their photos and videos — the one place a profile's folder under uploads/ is removed.
     try { MEDIA.removeUser(u.id); } catch (e) { console.error('media: could not remove uploads of', u.id, e.message); }
