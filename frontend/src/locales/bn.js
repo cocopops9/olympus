@@ -1,5 +1,8 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'আপনার মেডেলগুলো আপনার প্রোফাইলে, সপ্তাহের নিচে মেডেল কার্ডে আছে।',
+  'Body': 'শরীর',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'ওভারভিউ হলো এই সপ্তাহের এক নজর আর পরিসংখ্যানে আছে আপনার অগ্রগতির চার্ট। ওপরের শর্টকাটগুলো খোলে আজকের ট্রেনিং, আপনার প্ল্যান, ব্যায়াম আর আপনার শরীর।',
   'Confirm': 'নিশ্চিত করুন',
   'Cancel': 'বাতিল',
   'Press back again to exit': 'বের হতে আবার ব্যাক চাপুন',
@@ -2219,11 +2222,7 @@ export default {
   'Suggest a fix for this exercise': 'এই ব্যায়ামের জন্য সংশোধনের পরামর্শ দিন',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'সংযোগ সেটিংস',
-  'Enter both the Client ID and the Client Secret': 'Client ID আর Client Secret দুটোই দিন',
   'Exercise drawings': 'ব্যায়ামের ছবি',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'শুধু যদি আপনার সার্ভার Cloudflare Access-এর পেছনে থাকে: এই ফোন প্রতিটি অনুরোধের সাথে যে সার্ভিস টোকেন পাঠায়। ফোনের নিরাপদ স্টোরেজে রাখা হয়।',
   'Removed': 'সরানো হয়েছে',
   'Same muscle: {0}': 'একই পেশি: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'যে ব্যায়াম দুই ফিগারেই আঁকা, সেখানে কোনটি দেখাবে। আপনার ওয়ার্কআউট ঠিক যেমন ছিল তেমনই থাকবে।',
@@ -2239,8 +2238,6 @@ export default {
   'Sets open at {0}. The first set goes up when every set reaches its reps, and the rest follow it.': 'সেট শুরু হয় {0} দিয়ে। প্রতিটি সেট তার রেপ ছুঁলে প্রথম সেটের ওজন বাড়ে, বাকিগুলো তার সাথে চলে।',
   'The first set goes up when every set reaches its reps, and the rest follow it.': 'প্রতিটি সেট তার রেপ ছুঁলে প্রথম সেটের ওজন বাড়ে, বাকিগুলো তার সাথে চলে।',
   'All sets at the same weight.': 'সব সেট একই ওজনে।',
-  'Enter the address of the server this token is for': 'এই টোকেন যে সার্ভারের, তার ঠিকানা দিন',
-  'Sent only to {0}, never to another server.': 'শুধু {0}-এ পাঠানো হয়, অন্য কোনো সার্ভারে কখনো নয়।',
   // --- search: similar exercises ---
   'Similar exercises': 'একই ধরনের ব্যায়াম',
   'No exact match. These come close:': 'হুবহু মিল নেই। এগুলো কাছাকাছি:',
@@ -3599,7 +3596,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "অ্যাকাউন্ট আইডি সার্ভারে আপনাকে চিহ্নিত করে। কপি করতে ট্যাপ করুন।",
   "Connected to {0}": "{0}-এর সাথে সংযুক্ত",
   "Send and receive changes right now": "এখনই পরিবর্তন পাঠান ও গ্রহণ করুন",
-  "Only if your server asks for a service token": "শুধু যদি আপনার সার্ভার সার্ভিস টোকেন চায়",
   "Stop syncing with this server": "এই সার্ভারের সাথে সিঙ্ক বন্ধ করুন",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "এই ফোন আবার শুধু লোকাল হবে। তার আগে সার্ভারে সব পরিবর্তন আছে কিনা যাচাই করা হয়।",
   "A gym with this name exists: the two become one.": "এই নামে একটি জিম আছে: দুটি এক হয়ে যাবে।",

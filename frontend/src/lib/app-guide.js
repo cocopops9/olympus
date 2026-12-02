@@ -94,7 +94,7 @@ export const TOPICS = [
     steps: () => [
       { art: 'medal', text: t('Beat a record and the app tells you during the workout. Medals go from bronze to Olympian.') },
       { art: 'flame', text: t('Training regularly earns streak medals, and reaching a goal earns its own.') },
-      { art: 'trophy', text: t('Your medals are the medal icon at the top right of your Profile.') },
+      { art: 'trophy', text: t('Your medals are on the Medals card in your Profile, under the week.') },
     ],
     ask: () => t('How do medals work?'),
   },

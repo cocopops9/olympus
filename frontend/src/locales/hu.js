@@ -1,5 +1,8 @@
 // Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'Az érmeid a Profilodban, a hét alatt, az Érmek kártyán vannak.',
+  'Body': 'Test',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'Az Áttekintés ez a hét egy pillantásra, a Statisztika pedig a fejlődési diagramjaidat tartalmazza. A fölöttük lévő gyorsgombok a mai edzést, a terved, a gyakorlatokat és a tested nyitják meg.',
   // --- generic ---
   'Confirm': 'Megerősítés',
   'Cancel': 'Mégse',
@@ -2153,18 +2156,12 @@ export default {
   'All sets at the same weight.': 'Minden sorozat ugyanazzal a súllyal.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'Kapcsolati beállítások',
-  'Enter both the Client ID and the Client Secret': 'Add meg a Client ID-t és a Client Secretet is',
   'Exercise drawings': 'Gyakorlatrajzok',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Csak ha a szervered Cloudflare Access mögött van: az a szolgáltatási token, amelyet ez a telefon minden kéréssel elküld. A telefon biztonságos tárhelyén marad.',
   'Removed': 'Eltávolítva',
   'Same muscle: {0}': 'Ugyanaz az izom: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Melyik alakot mutatja egy gyakorlat, ha mindkettőn le van rajzolva. Az edzéseid pontosan úgy maradnak, ahogy vannak.',
   'estimated': 'becsült',
   '{0} rated · {1} estimated of {2} sets': '{0} értékelt · {1} becsült ({2} sorozatból)',
-  'Enter the address of the server this token is for': 'Add meg annak a szervernek a címét, amelyhez ez a token tartozik',
-  'Sent only to {0}, never to another server.': 'Csak ide megy: {0}, más szerverre soha.',
   // --- search: similar exercises ---
   'Similar exercises': 'Hasonló gyakorlatok',
   'No exact match. These come close:': 'Nincs pontos találat. Ezek közel állnak:',
@@ -3523,7 +3520,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "A fiókazonosító azonosít téged a szerveren. Érintsd meg a másoláshoz.",
   "Connected to {0}": "Csatlakozva: {0}",
   "Send and receive changes right now": "Változások küldése és fogadása most",
-  "Only if your server asks for a service token": "Csak ha a szervered szolgáltatási tokent kér",
   "Stop syncing with this server": "Szinkronizálás leállítása ezzel a szerverrel",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Ez a telefon újra csak helyi lesz. Előtte ellenőrzi, hogy a szerver minden változást megkapott-e.",
   "A gym with this name exists: the two become one.": "Már van ilyen nevű terem: a kettő eggyé válik.",

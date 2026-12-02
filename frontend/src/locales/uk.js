@@ -1,5 +1,8 @@
 // Ukrainian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  'Your medals are on the Medals card in your Profile, under the week.': 'Твої медалі — на картці «Медалі» у Профілі, під тижнем.',
+  'Body': 'Тіло',
+  'Overview is this week at a glance and Stats has your progress charts. The shortcuts above them open today’s training, your plan, the exercises and your body.': 'Огляд — цей тиждень з першого погляду, а в Статистиці — графіки прогресу. Ярлики над ними відкривають сьогоднішнє тренування, твій план, вправи і твоє тіло.',
   'Confirm': 'Підтвердити',
   'Cancel': 'Скасувати',
   'Press back again to exit': 'Натисни «Назад» ще раз, щоб вийти',
@@ -2147,18 +2150,12 @@ export default {
   'All sets at the same weight.': 'Усі підходи з однаковою вагою.',
 
   // v1.4.0 additions
-  'Cloudflare Access': 'Cloudflare Access',
-  'Connection settings': 'Налаштування підключення',
-  'Enter both the Client ID and the Client Secret': 'Введи і Client ID, і Client Secret',
   'Exercise drawings': 'Малюнки вправ',
-  'Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.': 'Лише якщо твій сервер за Cloudflare Access: сервісний токен, який цей телефон надсилає з кожним запитом. Зберігається в захищеному сховищі телефона.',
   'Removed': 'Видалено',
   'Same muscle: {0}': 'Той самий м’яз: {0}',
   'Where an exercise is drawn on both figures. Your workouts stay exactly as they are.': 'Яка фігура показується там, де вправу намальовано на обох. Твої тренування залишаються точно такими, як були.',
   'estimated': 'оціночно',
   '{0} rated · {1} estimated of {2} sets': '{0} з оцінкою · {1} орієнтовних із {2} підходів',
-  'Enter the address of the server this token is for': 'Введи адресу сервера, до якого належить цей токен',
-  'Sent only to {0}, never to another server.': 'Надсилається лише на {0}, ніколи на інший сервер.',
   // --- search: similar exercises ---
   'Similar exercises': 'Схожі вправи',
   'No exact match. These come close:': 'Точного збігу немає. Ось що близько:',
@@ -3517,7 +3514,6 @@ export default {
   "Your account ID names you on the server. Tap it to copy.": "ID акаунта визначає вас на сервері. Торкніться, щоб скопіювати.",
   "Connected to {0}": "Підключено до {0}",
   "Send and receive changes right now": "Надіслати й отримати зміни зараз",
-  "Only if your server asks for a service token": "Лише якщо сервер вимагає сервісний токен",
   "Stop syncing with this server": "Припинити синхронізацію з цим сервером",
   "This phone goes back to local-only. Before it does, it checks that your server has every change.": "Цей телефон знову стане локальним. Спершу перевіряється, що на сервері є всі зміни.",
   "A gym with this name exists: the two become one.": "Зал із такою назвою вже є: вони об’єднаються.",
