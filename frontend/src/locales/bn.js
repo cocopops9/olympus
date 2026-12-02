@@ -4074,4 +4074,9 @@ export default {
   "Last used by Gemini": "Gemini শেষ ব্যবহার করেছে",
   "Disconnect Gemini": "Gemini বিচ্ছিন্ন করুন",
   "Connect to Gemini": "Gemini-এর সঙ্গে যুক্ত করুন",
+  "Bring back what Reset everything deleted": "«সব রিসেট করুন» যা মুছেছে তা ফিরিয়ে আনুন",
+  "{0} workouts kept from before the reset": "রিসেটের আগের {0}টি ওয়ার্কআউট রাখা আছে",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "রিসেটের আগে আপনার প্রোফাইল যেমন ছিল তেমন ফিরে আসবে। এর পরে যা লগ করেছেন তা থাকবে।",
+  "Bring it back": "ফিরিয়ে আনুন",
+  "Profile brought back": "প্রোফাইল ফিরিয়ে আনা হয়েছে",
 }

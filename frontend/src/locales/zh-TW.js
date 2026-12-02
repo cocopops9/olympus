@@ -3988,4 +3988,9 @@ export default {
   "Last used by Gemini": "Gemini 上次使用",
   "Disconnect Gemini": "中斷 Gemini 連線",
   "Connect to Gemini": "連接 Gemini",
+  "Bring back what Reset everything deleted": "取回「重設全部內容」刪除的資料",
+  "{0} workouts kept from before the reset": "已保留重設前的 {0} 次訓練",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "你的個人檔案會回到重設前的樣子。之後記錄的內容會保留。",
+  "Bring it back": "取回",
+  "Profile brought back": "已取回個人檔案",
 }

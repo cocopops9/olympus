@@ -4006,4 +4006,9 @@ export default {
   "Last used by Gemini": "Gemini ใช้ล่าสุด",
   "Disconnect Gemini": "ยกเลิกการเชื่อมต่อ Gemini",
   "Connect to Gemini": "เชื่อมต่อกับ Gemini",
+  "Bring back what Reset everything deleted": "กู้คืนสิ่งที่ «รีเซ็ตทุกอย่าง» ลบไป",
+  "{0} workouts kept from before the reset": "เก็บการออกกำลังกาย {0} รายการจากก่อนรีเซ็ตไว้",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "โปรไฟล์ของคุณจะกลับเป็นเหมือนก่อนรีเซ็ต สิ่งที่บันทึกหลังจากนั้นจะยังอยู่",
+  "Bring it back": "กู้คืน",
+  "Profile brought back": "กู้คืนโปรไฟล์แล้ว",
 }

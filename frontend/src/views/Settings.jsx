@@ -36,6 +36,7 @@ import { Avatar } from '../components/Social.jsx'
 import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
+import { missingFromCopy, preResetOffered } from '../lib/pre-reset.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { checkForUpdate, downloadAndInstall, checksumOf, RELEASES_PAGE, UPDATES_ON } from '../lib/update.js'
@@ -172,6 +173,15 @@ export default function Settings({ page = null, find = null, via = null }) {
   const [checking, setChecking] = useState(false)
   // Where auto-backup writes on this Android phone, for the Auto-backup row's own subtitle.
   const [backupDir] = useBackupFolder(MOBILE && android && !!S.autoBackup)
+  // The profile the server kept from before the last "Reset everything" (lib/pre-reset.js), asked
+  // for when Data opens: offered back while it holds workouts or routines this profile lacks.
+  const [preReset, setPreReset] = useState(null)
+  useEffect(() => {
+    if (!user || DEMO || page !== 'data') return
+    let live = true
+    api('/api/data/prereset').then(r => { if (live) setPreReset(r?.state ? r : null) }).catch(() => {})
+    return () => { live = false }
+  }, [user?.id, page])
 
   useEffect(() => {
     // The in-app updater installs an .apk, so it only applies to the native Android build.
@@ -397,6 +407,24 @@ export default function Settings({ page = null, find = null, via = null }) {
       clearMediaAfterReset(!!user).catch(() => {})
     },
   })
+
+  // Brought back like a backup, merged with whatever the server holds that the copy lacks (a
+  // workout logged since the reset), so nothing logged after it is lost.
+  const restorePreReset = () => {
+    const copy = preReset
+    if (!copy?.state) return
+    confirmSheet({
+      title: t('Bring back what Reset everything deleted'),
+      message: t('Your profile as it was before the reset comes back. Anything logged since stays.'),
+      confirmText: t('Bring it back'),
+      onConfirm: async () => {
+        const conflict = await importConflict(copy.state)
+        importBackup(copy.state, conflict ? { mergeWith: conflict } : {})
+        setPreReset(null)
+        toast(t('Profile brought back'))
+      },
+    })
+  }
 
   /* ---------------- what the pages and the search need to know about this device ---------------- */
   const canVibrate = vibrateSupported()
@@ -847,6 +875,11 @@ export default function Settings({ page = null, find = null, via = null }) {
           accessory="chevron" onClick={importFromHevy} />
       </Section>
       {hasMedia && <Section><MediaRow /></Section>}
+      {preResetOffered(S, preReset) && <Section>
+        <Row icon="download" iconTint="var(--green)" title={t('Bring back what Reset everything deleted')}
+          subtitle={t('{0} workouts kept from before the reset', missingFromCopy(S, preReset).workouts)}
+          accessory="chevron" onClick={restorePreReset} />
+      </Section>}
       <Section>
         <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
       </Section>

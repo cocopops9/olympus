@@ -3995,4 +3995,9 @@ export default {
   "Last used by Gemini": "Gemini 마지막 사용",
   "Disconnect Gemini": "Gemini 연결 해제",
   "Connect to Gemini": "Gemini에 연결",
+  "Bring back what Reset everything deleted": "「전부 초기화」로 지워진 항목 되돌리기",
+  "{0} workouts kept from before the reset": "초기화 전 운동 {0}개 보관됨",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "초기화 전의 프로필로 돌아갑니다. 그 후에 기록한 내용은 그대로 남습니다.",
+  "Bring it back": "되돌리기",
+  "Profile brought back": "프로필을 되돌렸습니다",
 }

@@ -3998,4 +3998,9 @@ export default {
   "Last used by Gemini": "Utoljára használta a Gemini",
   "Disconnect Gemini": "Gemini leválasztása",
   "Connect to Gemini": "Csatlakozás a Gemini-hez",
+  "Bring back what Reset everything deleted": "A „Minden visszaállítása” által törölt adatok visszahozása",
+  "{0} workouts kept from before the reset": "{0} edzés megőrizve a visszaállítás előttről",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "A profilod visszakerül a visszaállítás előtti állapotba. Amit azóta rögzítettél, megmarad.",
+  "Bring it back": "Visszahozás",
+  "Profile brought back": "Profil visszahozva",
 }

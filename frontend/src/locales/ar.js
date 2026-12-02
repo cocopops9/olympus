@@ -4050,4 +4050,9 @@ export default {
   "Last used by Gemini": "آخر استخدام من Gemini",
   "Disconnect Gemini": "فصل Gemini",
   "Connect to Gemini": "الاتصال بـ Gemini",
+  "Bring back what Reset everything deleted": "استرجاع ما حذفته «إعادة تعيين كل شيء»",
+  "{0} workouts kept from before the reset": "{0} تمارين محفوظة من قبل إعادة التعيين",
+  "Your profile as it was before the reset comes back. Anything logged since stays.": "يعود ملفك الشخصي كما كان قبل إعادة التعيين. يبقى كل ما سجّلته بعدها.",
+  "Bring it back": "استرجاع",
+  "Profile brought back": "تم استرجاع الملف الشخصي",
 }

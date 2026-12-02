@@ -27,7 +27,7 @@ import { createSocial, SocialError } from './social.js';
 import { countryOf, topSongs, searchSongs, deezerPreview } from './music.js';
 import { createChat, ChatError } from './chat.js';
 import { transcribeWithLang, synthesizeCached, synthesizeStream, keptIndex, canSynthesize, speakers, VoiceError } from './voice.js';
-import { stampPut } from './sync-stamps.js';
+import { stampPut, preResetCopy, preResetSummary } from './sync-stamps.js';
 import { handleMedalTargets } from './medal-model.js';
 import { herculesConfig, handleHercules, handleMemory, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, nameKey, normalizeEmail, BusyError, MIN_LENGTH, MAX_LENGTH } from './password.js';
@@ -748,8 +748,9 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       await withSocial(s => s.removeUser(user.id));
       try { await dropStrava(user.id, { revoke: true }); } catch (e) { console.error('strava: could not remove', e?.message || e); }
       try { await chat.removeUser(user.id); } catch (e) { console.error('chat: could not remove', e?.message || e); }
-      await store.update(['db', 'state:' + user.id, 'tel:' + user.id], ({ get, set }) => {
+      await store.update(['db', 'state:' + user.id, 'tel:' + user.id, 'prereset:' + user.id], ({ get, set }) => {
         set('tel:' + user.id, null);
+        set('prereset:' + user.id, null);
         const db = get('db');
         db.users = usersOf(db).filter(u => u.id !== user.id);
         // The first profile left becomes the admin when the admin leaves.
@@ -886,6 +887,19 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       const doc = await store.read('state:' + user.id);
       return { status: 200, body: { rev: doc?._rev || 0, ...(doc?._wid ? { wid: doc._wid } : {}) } };
     },
+    // The profile as it was before the last "Reset everything" (preResetCopy), while it is kept:
+    // GET says how much it holds and hands it over for the app to import as a backup; DELETE drops it.
+    'GET /api/data/prereset': async req => {
+      const { user } = await signedIn(req);
+      const copy = await store.read('prereset:' + user.id);
+      const summary = preResetSummary(copy);
+      return { status: 200, body: summary ? { ...summary, state: forClient(copy.state) } : { state: null } };
+    },
+    'DELETE /api/data/prereset': async req => {
+      const { user } = await signedIn(req);
+      await store.update(['prereset:' + user.id], ({ set }) => { set('prereset:' + user.id, null); });
+      return { status: 200, body: { ok: true } };
+    },
     'PUT /api/data': async req => {
       const { user } = await signedIn(req);
       const body = await readJson(req);
@@ -894,9 +908,9 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       const list = v => v == null || Array.isArray(v);
       if (Array.isArray(body.state) || !list(body.state.workouts) || !list(body.state.routines)) return { status: 400, body: { error: 'invalid state' } };
       for (const k of ['workouts', 'routines']) if (Array.isArray(body.state[k])) body.state[k] = records(body.state[k]);
-      const docKey = 'state:' + user.id;
+      const docKey = 'state:' + user.id, preKey = 'prereset:' + user.id;
       let out;
-      await store.update([docKey], ({ get, set }) => {
+      await store.update([docKey, preKey], ({ get, set }) => {
         const cur = get(docKey);
         const curRev = cur?._rev || 0;
         if ((body.baseRev != null && body.baseRev !== curRev) ||
@@ -904,6 +918,9 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
           out = { status: 409, body: { error: 'conflict', rev: curRev, state: forClient(cur) } };
           return;
         }
+        // A reset keeps the profile it empties (sync-stamps.js preResetCopy), for Settings > Data.
+        const pre = preResetCopy(cur, body.state, now());
+        if (pre) set(preKey, pre);
         delete body.state.active;
         const storedReset = Number(cur?.resetAt) || 0;
         if (storedReset > (Number(body.state.resetAt) || 0)) {
