@@ -36,7 +36,9 @@ stamps), with a new revision and write id, so an open phone merges it within hal
 keeps its own changes too. Removals take `confirm: true` and are marked destructive. The stdio
 server stays read-only.
 
-- **Address:** the app's *Settings → Connect to Claude* asks `POST /api/connector` for one. It is
+- **Address:** the app's *Settings → Connected apps → Connect to Claude* asks `POST /api/connector`
+  for one; ChatGPT and Gemini get their own with `?for=chatgpt` and `?for=gemini`
+  (`connector-token.js` `CONNECTOR_SLOTS`), each replaced or removed apart from the others. It is
   `https://<ref>.functions.supabase.co/olympus-mcp/<token>` (or `OLYMPUS_CONNECTOR_URL`
   + `/<token>`); the account keeps the token's SHA-256 (for lookups) and a copy sealed with the
   server's key (so the app can show the same address again), when it was made and
