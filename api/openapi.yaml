@@ -2185,7 +2185,7 @@ paths:
         is kept.
       responses:
         '200':
-          description: The kept copy and what it holds, or `{ state: null }`.
+          description: 'The kept copy and what it holds, or `{ state: null }` when none is kept.'
           content:
             application/json:
               schema:
