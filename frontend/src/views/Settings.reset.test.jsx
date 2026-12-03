@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
   state.replaceState = vi.fn()
   state.resetEverything = vi.fn()
   state.confirmSheet = vi.fn()
+  state.resetEverythingSheet = vi.fn()
   state.forgetCoach = vi.fn(() => Promise.resolve({ ok: true }))
   state.api = vi.fn(() => Promise.resolve({ ok: true }))
   state.toast = vi.fn()
@@ -53,7 +54,7 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: false, isAndroid: () => Promise.res
 vi.mock('../lib/coach-api.js', () => ({ forgetCoach: (...a) => mocks.forgetCoach(...a) }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
-  starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
+  starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), resetEverythingSheet: (...a) => mocks.resetEverythingSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: vi.fn(),
 }))
 
@@ -70,6 +71,7 @@ beforeEach(() => {
   mocks.replaceState.mockClear()
   mocks.resetEverything.mockClear()
   mocks.confirmSheet.mockClear()
+  mocks.resetEverythingSheet.mockClear()
   mocks.forgetCoach.mockClear()
   mocks.api.mockClear()
   mocks.toast.mockClear()
@@ -150,6 +152,42 @@ describe('Settings — reset everything', () => {
     expect(serverForgetCalls()).toHaveLength(0)
     expect(mocks.forgetCoach).toHaveBeenCalledTimes(1)
     expect(mocks.resetEverything).toHaveBeenCalledTimes(1)
+  })
+})
+
+// A profile with anything logged gets the dialog that lists what goes and waits for a typed word
+// (components/ResetEverythingDialog.jsx); the one-tap confirmation is left for an empty profile.
+describe('Settings — reset everything with data to lose', () => {
+  const withData = () => {
+    mocks.S.workouts = [{ id: 'w1' }, { id: 'w2' }]
+    mocks.S.routines = [{ id: 'r1' }]
+    mocks.S.bodyweight = [{ d: '2026-11-26', w: 72 }]
+  }
+
+  it('opens the typed confirmation with the counts instead of the one-tap dialog', () => {
+    withData()
+    mount()
+    act(() => { resetRow().click() })
+    expect(mocks.confirmSheet).not.toHaveBeenCalled()
+    expect(mocks.resetEverythingSheet).toHaveBeenCalledTimes(1)
+    const opts = mocks.resetEverythingSheet.mock.calls[0][0]
+    expect(opts.inventory).toEqual({ workouts: 2, routines: 1, bodyweight: 1, customEx: 0, total: 4 })
+    expect(opts.signedIn).toBe(false)
+    expect(typeof opts.onExport).toBe('function')
+    expect(mocks.resetEverything).not.toHaveBeenCalled()   // nothing happens until it is confirmed
+  })
+
+  it('signed in: confirming runs the same reset, Coach included', () => {
+    withData()
+    mocks.user = { uid: 'u1', name: 'Ana' }
+    mount()
+    act(() => { resetRow().click() })
+    const opts = mocks.resetEverythingSheet.mock.calls[0][0]
+    expect(opts.signedIn).toBe(true)
+    act(() => { opts.onConfirm() })
+    expect(serverForgetCalls()).toHaveLength(1)
+    expect(mocks.resetEverything).toHaveBeenCalledTimes(1)
+    expect(mocks.toast).toHaveBeenCalledWith('All data reset')
   })
 })
 

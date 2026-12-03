@@ -4005,4 +4005,10 @@ export default {
   "Bring it back": "Вернуть",
   "Profile brought back": "Профиль возвращён",
   'Swipe to turn the body': 'Проведите, чтобы повернуть тело',
+  "Custom exercises": "Свои упражнения",
+  "DELETE": "УДАЛИТЬ",
+  "Type {0} to confirm": "Введите {0} для подтверждения",
+  "Export a backup first": "Сначала экспортировать копию",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Удаляет это из вашего профиля на сервере и со всех устройств, где выполнен вход, вместе с фото, видео и настройками. Сервер хранит одну копию до сброса, её можно вернуть в разделе Настройки > Данные. Следующий сброс заменяет эту копию.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Удаляет это с этого устройства, вместе с фото, видео и настройками. Копия нигде не сохраняется, поэтому сначала экспортируйте резервную копию, если они могут понадобиться.",
 }

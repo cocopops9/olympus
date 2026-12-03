@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "되돌리기",
   "Profile brought back": "프로필을 되돌렸습니다",
   'Swipe to turn the body': '몸을 돌리려면 밀어 넘기세요',
+  "Custom exercises": "사용자 운동",
+  "DELETE": "삭제",
+  "Type {0} to confirm": "확인하려면 {0}을(를) 입력하세요",
+  "Export a backup first": "먼저 백업 내보내기",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "서버의 프로필과 로그인된 모든 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 서버는 초기화 전 사본 하나를 보관하며, 설정 > 데이터에서 되돌릴 수 있습니다. 다음 초기화는 이 사본을 대체합니다.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "이 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 어디에도 사본이 남지 않으니, 나중에 필요할 수 있다면 먼저 백업을 내보내세요.",
 }

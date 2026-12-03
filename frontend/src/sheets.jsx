@@ -17,6 +17,7 @@ import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
 import CustomMediaField from './components/CustomMediaField.jsx'
+import ResetEverythingDialog from './components/ResetEverythingDialog.jsx'
 import WorkoutMediaSection, { workoutMediaCount } from './components/WorkoutMedia.jsx'
 import WorkoutPicture from './components/WorkoutPicture.jsx'
 import { mediaOf, normalizeMediaRef, cleanUrl, workoutMediaOf } from './lib/media-refs.js'
@@ -249,6 +250,11 @@ export function ActionGroup({ title, items }) {
 // Themed replacement for window.confirm — callback-based (no blocking).
 export function confirmSheet(opts) {
   ui().openSheet(close => <ConfirmDialog {...opts} close={close} />, { kind: 'center', ...(opts.locked ? { locked: true } : {}) })
+}
+// "Reset everything" when there is something to lose: the inventory and a typed word
+// (components/ResetEverythingDialog.jsx).
+export function resetEverythingSheet(opts) {
+  ui().openSheet(close => <ResetEverythingDialog {...opts} close={close} />, { kind: 'center' })
 }
 
 /* ============================ starter plan ============================ */
