@@ -201,7 +201,9 @@ export const editWorkout = {
       w.start = epochAt(w.d, a.start_time || localTime(w.start, tzOf(S)), tzOf(S))
     }
     w.end = w.start + length
-    if (a.name != null && a.name.trim()) w.name = a.name.trim()
+    // A name given here is the athlete's own: it stops following the exercises the way a title
+    // the app worked out does (frontend/src/lib/workout-title.js).
+    if (a.name != null && a.name.trim()) { w.name = a.name.trim(); delete w.autoName }
     if (a.note != null) { const n = a.note.trim(); if (n) w.note = n; else delete w.note }
     if (a.exercises) w.entries = entriesOf(a.exercises, S)
     w._ts = -1          // edited: stampChange stamps it, field by field, as the app's own edit

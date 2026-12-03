@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { editCompletedSession, saveWorkoutEdit, editLeftEmpty, deleteEditedWorkout, editChangesNothing } from './session-edit.js'
 import { mergeStates } from './sync-merge.js'
 import { entryExcluded, lastEntryFor } from './history.js'
+import { autoTitle } from './workout-title.js'
 
 const entry = (w, id = '0025') => ({ id, sets: [{ w, r: 5, done: true }], target: { mode: 'reps' } })
 const fixture = () => ({
@@ -376,5 +377,53 @@ describe('where the editor goes back to', () => {
     expect('editReturn' in a.active).toBe(false)
     const b = state(); editCompletedSession(b, 'w1', { returnTo: 'https://example.com' })
     expect('editReturn' in b.active).toBe(false)
+  })
+
+  // A title the app worked out follows the exercises through an edit too (lib/workout-title.js).
+  describe('auto-named workouts', () => {
+    const BENCH = '0025', SQUAT = '0043'
+    const titled = () => {
+      const state = fixture()
+      state.workouts[0].name = autoTitle({ entries: [entry(40, BENCH)] })
+      state.workouts[0].autoName = true
+      return state
+    }
+
+    it('is named again when the edit changes what it trained', () => {
+      const state = titled()
+      editCompletedSession(state, 'workout')
+      state.active.entries.push(entry(60, SQUAT))
+      const saved = saveWorkoutEdit(state)
+      expect(saved.name).toBe(autoTitle({ entries: [entry(40, BENCH), entry(60, SQUAT)] }))
+      expect(saved.autoName).toBe(true)
+    })
+
+    it('opening and closing changes nothing, even with a title from another language', () => {
+      const state = titled()
+      state.workouts[0].name = 'Petto (other build)'
+      editCompletedSession(state, 'workout')
+      expect(editChangesNothing(state)).toBe(true)
+      state.active.entries[0].sets[0].w = 45
+      expect(saveWorkoutEdit(state).name).toBe('Petto (other build)')
+    })
+
+    it('a rename in the editor makes the name the person\'s own', () => {
+      const state = titled()
+      editCompletedSession(state, 'workout')
+      state.active.name = 'Heavy bench'
+      state.active.customName = true
+      state.active.entries.push(entry(60, SQUAT))
+      const saved = saveWorkoutEdit(state)
+      expect(saved.name).toBe('Heavy bench')
+      expect(saved).not.toHaveProperty('autoName')
+    })
+
+    it('a workout named by hand keeps its name through an exercise change', () => {
+      const state = fixture()
+      state.workouts[0].name = 'Push day'
+      editCompletedSession(state, 'workout')
+      state.active.entries.push(entry(60, SQUAT))
+      expect(saveWorkoutEdit(state).name).toBe('Push day')
+    })
   })
 })

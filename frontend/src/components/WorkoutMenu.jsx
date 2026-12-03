@@ -3,6 +3,7 @@ import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { fmtRest } from '../lib/duration.js'
 import { sessionNoProg } from '../lib/session-noprog.js'
+import { sessionName } from '../lib/workout-title.js'
 import Icon from './Icon.jsx'
 import Meander from './Meander.jsx'
 import { Section, Row, Switch } from './ui.jsx'
@@ -50,7 +51,7 @@ export function WorkoutMenu({ actions, close }) {
 
   return <div className="wset wmenu">
     <button type="button" className="wmenu-hd" aria-label={t('Rename workout')} onClick={run(onRename)}>
-      <span className="wmenu-name">{A.name}</span>
+      <span className="wmenu-name">{sessionName(A)}</span>
       <Icon name="pencil" className="wmenu-pen" />
     </button>
     <div className="wmenu-sub">{t('{0} exercises', A.entries.length)}</div>

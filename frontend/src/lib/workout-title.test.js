@@ -2,7 +2,7 @@
 // of what that training was, never random.
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
-import { autoTitle, titleWorkout, isUntitled, cardioKind, EMOJI } from './workout-title.js'
+import { autoTitle, titleWorkout, isUntitled, cardioKind, EMOJI, sessionName, isAutoNamed, nameFinishedWorkout } from './workout-title.js'
 
 const sets = n => Array.from({ length: n }, () => ({ w: 40, r: 10, done: true }))
 const w = (id, list) => ({ id, name: 'Freestyle', entries: list.map(([ex, n]) => ({ id: ex, sets: sets(n) })) })
@@ -60,5 +60,78 @@ describe('workout titles', () => {
   it('keeps the source plain ASCII: the emoji are escapes', () => {
     const src = fs.readFileSync(new URL('./workout-title.js', import.meta.url), 'utf8')
     expect(/[^\x00-\x7f]/.test(src)).toBe(false)
+  })
+
+  // The name a running session shows (#auto-name): the title its post would get, following the
+  // exercises until somebody names it.
+  describe('session names', () => {
+    const todo = n => Array.from({ length: n }, () => ({ w: 40, r: 10, done: false }))
+    const live = (list, extra = {}) => ({ id: 'a', name: 'Freestyle', routineIds: [], entries: list.map(([ex, n]) => ({ id: ex, sets: todo(n) })), ...extra })
+
+    it('an empty freestyle session is "Freestyle" until it holds an exercise', () => {
+      expect(sessionName(live([]))).toBe('Freestyle')
+    })
+
+    it('names a session after what it holds before a set is done, and follows adds and removals', () => {
+      const a = live([[BENCH, 4]])
+      expect(sessionName(a)).toBe(autoTitle(w('x', [[BENCH, 4]])))
+      a.entries.push({ id: SQUAT, sets: todo(5) })
+      expect(sessionName(a)).toBe(autoTitle(w('x', [[BENCH, 4], [SQUAT, 5]])))
+      a.entries.shift()
+      expect(sessionName(a)).toBe(autoTitle(w('x', [[SQUAT, 5]])))
+      expect(sessionName(a)).toContain(EMOJI.legs)
+    })
+
+    it('does not count warm-up rows, as the finished title does not', () => {
+      const a = live([[RAISE, 2]])
+      a.entries.push({ id: SQUAT, sets: [{ w: 20, r: 5, warmup: true }] })
+      expect(sessionName(a)).toBe('Shoulders ' + EMOJI.lift)
+    })
+
+    it('keeps a routine name and a rename', () => {
+      expect(sessionName(live([[BENCH, 3]], { name: 'Push day', routineIds: ['r'] }))).toBe('Push day')
+      expect(sessionName(live([[BENCH, 3]], { name: 'Mine', customName: true }))).toBe('Mine')
+      // Renamed to the very word the default is: still the person's own.
+      expect(sessionName(live([[BENCH, 3]], { name: 'Freestyle', customName: true }))).toBe('Freestyle')
+      expect(isAutoNamed(live([], { name: 'Old title', autoName: true, customName: true }))).toBe(false)
+    })
+
+    it('a saved title worked out from the exercises keeps following them', () => {
+      const a = live([[SQUAT, 3]], { name: 'Chest ' + EMOJI.lift, autoName: true })
+      expect(sessionName(a)).toContain(EMOJI.legs)
+    })
+  })
+
+  describe('naming the finished workout', () => {
+    it('gives an auto-named session the title of what was done, and marks it', () => {
+      const done = w('f', [[BENCH, 3]])
+      nameFinishedWorkout(done, { name: 'Freestyle' })
+      expect(done.name).toMatch(/^Chest /)
+      expect(done.autoName).toBe(true)
+    })
+
+    it('leaves a named session its name, unmarked', () => {
+      const routine = { ...w('r', [[BENCH, 3]]), name: 'Push day', autoName: true }
+      nameFinishedWorkout(routine, { name: 'Push day' })
+      expect(routine.name).toBe('Push day')
+      expect(routine).not.toHaveProperty('autoName')
+      const renamed = w('n', [[BENCH, 3]])
+      renamed.name = 'Freestyle'
+      nameFinishedWorkout(renamed, { name: 'Freestyle', customName: true })
+      expect(renamed.name).toBe('Freestyle')
+    })
+
+    it('a session whose exercises name nothing stays "Freestyle", and a stale title goes', () => {
+      const unknown = { id: 'u', name: 'Chest ' + EMOJI.lift, entries: [{ id: 'nope', sets: sets(2) }] }
+      nameFinishedWorkout(unknown, { name: unknown.name, autoName: true })
+      expect(unknown.name).toBe('Freestyle')
+      expect(unknown).not.toHaveProperty('autoName')
+    })
+
+    it('the live name and the finished one agree once every set is done', () => {
+      const a = { id: 'a', name: 'Freestyle', entries: [{ id: BENCH, sets: sets(4) }, { id: PUSHDOWN, sets: sets(3) }] }
+      const finished = nameFinishedWorkout(structuredClone(a), a)
+      expect(finished.name).toBe(sessionName(a))
+    })
   })
 })

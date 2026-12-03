@@ -8,6 +8,7 @@ import { EXIDX } from './exercises.js'
 import { exerciseNameFor } from './i18n.js'
 import { elapsedOf, isPaused } from './workout-clock.js'
 import { hasCompletedWork, isWarmupRow } from './workout-model.js'
+import { sessionName } from './workout-title.js'
 
 /** How you train. Labels are English source strings, `ctx` is what the model reads. */
 export const TRAINING_STYLES = [
@@ -80,7 +81,7 @@ export function liveWorkoutLines(S, now = Date.now()) {
   const min = Math.round(elapsedOf(A, now) / 60000)
   const out = [
     'WORKOUT IN PROGRESS RIGHT NOW: they are at the gym, between sets. Coach them live: short, practical answers about the next set, the weight, the rest, a swap or how to adjust today, based on what they have done so far and on their recent sessions.',
-    `"${A.name || 'Workout'}", ${min} min in${isPaused(A) ? ' (clock paused)' : ''}${A.bw ? ', body weight ' + A.bw + ' ' + unit : ''}.`,
+    `"${sessionName(A) || 'Workout'}", ${min} min in${isPaused(A) ? ' (clock paused)' : ''}${A.bw ? ', body weight ' + A.bw + ' ' + unit : ''}.`,
   ]
   ;(A.entries || []).slice(0, 16).forEach((e, i) => {
     const sets = (e.sets || []).filter(s => s && !isWarmupRow(s))
