@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { weeklyWeights } from './bodyweight.js'
+import { weeklyWeights, weighInScale } from './bodyweight.js'
 
 // Discord 'Weight': every weigh-in, week by week, with the week's mean.
 describe('weeklyWeights', () => {
@@ -37,5 +37,34 @@ describe('weeklyWeights', () => {
     expect(weeks[0]).toMatchObject({ n: 2, avg: 80 })
     expect(weeks[0].entries.map(b => b.d)).toEqual(['2026-09-09', '2026-09-07'])
     expect(weeklyWeights(undefined, 1)).toEqual([])
+  })
+})
+
+describe('weighInScale', () => {
+  it('spans the full range before the first weigh-in', () => {
+    expect(weighInScale(null, 'kg')).toEqual({ lo: 1, hi: 300, step: 0.5 })
+    expect(weighInScale(0, 'kg')).toEqual({ lo: 1, hi: 300, step: 0.5 })
+    expect(weighInScale(undefined, 'lb')).toEqual({ lo: 1, hi: 660, step: 0.5 })
+  })
+
+  it('spans 40 kg centred on the previous weigh-in afterwards', () => {
+    expect(weighInScale(80, 'kg')).toEqual({ lo: 60, hi: 100, step: 0.1 })
+    expect(weighInScale('72.4', 'kg')).toEqual({ lo: 52, hi: 92, step: 0.1 })
+  })
+
+  it('keeps the centre within half a unit of the previous weight', () => {
+    for (const w of [55.5, 63.2, 80, 99.9, 142.7]) {
+      const { lo, hi } = weighInScale(w, 'kg')
+      expect(hi - lo).toBe(40)
+      expect(Math.abs((lo + hi) / 2 - w)).toBeLessThanOrEqual(0.5)
+    }
+  })
+
+  it('uses the same 40 kg, as whole pounds, in lb', () => {
+    expect(weighInScale(180, 'lb')).toEqual({ lo: 136, hi: 224, step: 0.1 })
+  })
+
+  it('moves the window up instead of cutting it at the floor', () => {
+    expect(weighInScale(12, 'kg')).toEqual({ lo: 1, hi: 41, step: 0.1 })
   })
 })

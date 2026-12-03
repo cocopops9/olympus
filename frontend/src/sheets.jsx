@@ -92,7 +92,7 @@ import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, 
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing, resumeCompletedSession, resumedKeyOf } from './lib/session-edit.js'
 import { stampWorkout, mergeWorkoutMedia } from './lib/sync-merge.js'
-import { weeklyWeights } from './lib/bodyweight.js'
+import { weeklyWeights, weighInScale, SCALE_FLOOR } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
 import { workoutCardModel, layoutWorkoutCard, drawWorkoutCard, viewAspect, CARD_FONT } from './lib/workout-card.js'
 import { copyText } from './lib/clipboard.js'
@@ -345,17 +345,13 @@ function StarterPlanChooser({ close }) {
 
 export const starterPlanSheet = () => ui().openSheet(close => <StarterPlanChooser close={close} />)
 
-/* ============================ weight picker (shared: body weight + goal) ============================ */
-// Fixed range, not a moving window — a window that resizes itself mid-drag (the previous
-// attempt) makes the thumb's position unpredictable: every time it grows, everything already
-// placed on it shifts toward one side. A static range never has that problem, at the cost of
-// coarser precision per pixel — the +/- buttons, and typing straight into the read-out, cover
-// exact values.
-// The ceiling follows the profile's unit: 300 covers a body weight or a working weight in
-// kg, but as pounds it cut off at 136 kg — below plenty of people's body weight, and well
-// below an everyday squat.
-const W_LO = 1
-const wHi = unit => (unit === 'lb' ? 660 : 300)
+/* ============================ weight picker (body weight) ============================ */
+// The slider's range is fixed while the sheet is open, never a window that follows the thumb: one
+// that resizes itself mid-drag (an earlier attempt) makes the thumb's position unpredictable, as
+// everything already placed on it shifts toward one side. Before the first weigh-in it covers
+// every body weight; after it, 40 kg around the previous weigh-in (weighInScale). Any value
+// outside the slider is still reachable: the +/- buttons and the typed read-out are not bound
+// to it, only to what saving accepts.
 // A typed body weight may sit past the slider (a 320 kg lifter is real), but not past any
 // person: 9999 saved, drew the chart from -0 to 10,000 and set a goal 9,922 kg away.
 const bwMax = unit => (unit === 'lb' ? 1500 : 700)
@@ -364,30 +360,30 @@ const bwTooHeavy = (n, unit) => {
   toast(t('That looks too heavy. Keep it at {0} or less.', fmtNum(bwMax(unit)) + ' ' + unit))
   return true
 }
-function WeightInput({ value, setValue, unit }) {
-  const W_HI = wHi(unit)
-  const clamp = x => Math.max(W_LO, Math.min(W_HI, Math.round((x || 0) * 10) / 10))
-  const sv = Math.max(W_LO, Math.min(W_HI, value))
-  const onSlide = v => setValue(clamp(v))
-  const onType = v => setValue(v)
+function WeightInput({ value, setValue, unit, scale }) {
+  const { lo, hi, step } = scale
+  const toTenth = x => Math.round((x || 0) * 10) / 10
+  const nudge = v => setValue(Math.max(SCALE_FLOOR, Math.min(bwMax(unit), toTenth(v))))
+  const onSlide = v => setValue(toTenth(v))
+  const sv = Math.max(lo, Math.min(hi, value))
 
   return <>
     <div className="bwstep">
-      <button className="bw-pm" onClick={() => onSlide(value - 0.1)} aria-label={t('Decrease by {0}', fmtNum(0.1))}><Icon name="minus" /></button>
+      <button className="bw-pm" onClick={() => nudge(value - 0.1)} aria-label={t('Decrease by {0}', fmtNum(0.1))}><Icon name="minus" /></button>
       <label className="bw-read">
-        <NumberField fit value={value} onChange={onType} aria-label={t('Weight ({0})', unit)} enterKeyHint="done"
+        <NumberField fit value={value} onChange={setValue} aria-label={t('Weight ({0})', unit)} enterKeyHint="done"
           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
         <span className="u"> {unit}</span>
       </label>
-      <button className="bw-pm" onClick={() => onSlide(value + 0.1)} aria-label={t('Increase by {0}', fmtNum(0.1))}><Icon name="plus" /></button>
+      <button className="bw-pm" onClick={() => nudge(value + 0.1)} aria-label={t('Increase by {0}', fmtNum(0.1))}><Icon name="plus" /></button>
     </div>
     <div className="chips" style={{ justifyContent: 'center', margin: '8px 0' }}>
-      <button className="chip" onClick={() => onSlide(value - 1)}>−1</button>
-      <button className="chip" onClick={() => onSlide(value - 0.5)}>−0.5</button>
-      <button className="chip" onClick={() => onSlide(value + 0.5)}>+0.5</button>
-      <button className="chip" onClick={() => onSlide(value + 1)}>+1</button>
+      <button className="chip" onClick={() => nudge(value - 1)}>−1</button>
+      <button className="chip" onClick={() => nudge(value - 0.5)}>−0.5</button>
+      <button className="chip" onClick={() => nudge(value + 0.5)}>+0.5</button>
+      <button className="chip" onClick={() => nudge(value + 1)}>+1</button>
     </div>
-    <Slider value={sv} min={W_LO} max={W_HI} step={0.5} onChange={onSlide} />
+    <Slider value={sv} min={lo} max={hi} step={step} onChange={onSlide} />
   </>
 }
 
@@ -397,6 +393,8 @@ function BwSheet({ required, onDone, close }) {
   const unit = st.unit
   const bw = lastBW(st)
   const [v, setV] = useState(bw ? bw.w : 70)
+  // Taken once, from the weigh-in the sheet opened with: saving today's entry must not move it.
+  const [scale] = useState(() => weighInScale(bw?.w, unit))
   const save = () => {
     const n = Math.round((v || 0) * 10) / 10
     if (!n || n <= 0) { toast(t('Enter a valid weight')); return }
@@ -425,7 +423,7 @@ function BwSheet({ required, onDone, close }) {
         </div>
       : <h3>{t('Log body weight')}</h3>}
     <div className="muted small">{required ? t('Slide or tap to set your weight. We ask before every workout so your curve stays honest.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>
-    <WeightInput value={v} setValue={setV} unit={unit} />
+    <WeightInput value={v} setValue={setV} unit={unit} scale={scale} />
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save}>{required ? t('Save & start workout') : t('Save')}</Button>
     {required && <>
