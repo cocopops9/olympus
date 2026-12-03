@@ -2721,3 +2721,27 @@ body::before{
 .you-btn .tab-dot{top:0;right:0;box-shadow:0 0 0 2px var(--bg)}
 /* the small line above a large title (Today's date) */
 .hdr-eyebrow{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--label-2);margin-bottom:4px}
+
+/* ---------------------------------------------------- Telos: Today -- */
+/* The hero (week, today's session, Start) and the widget grid under it (views/Home.jsx). */
+.today-hero .today-start{margin-top:12px}
+.widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.widgets>.card{margin:0}
+/* three widgets (check-in switched off): the last takes the row */
+.widgets>.widget:last-child:nth-child(odd){grid-column:1 / -1}
+.widget{min-height:124px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;cursor:pointer;min-width:0}
+.widget:active{transform:scale(.985)}
+.w-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--label-2)}
+.w-head>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-head .icn{font-size:17px;flex:none}
+.w-big{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.w-unit{font-size:14px;font-weight:500;color:var(--label-2);letter-spacing:0}
+.w-mid{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.w-clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-spark{width:100%;height:24px;display:block;overflow:visible}
+.w-spark polyline{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.w-ring{width:46px;height:46px;flex:none}
+.w-ring-track{fill:none;stroke:var(--fill);stroke-width:7}
+.w-ring-fill{fill:none;stroke:var(--green);stroke-width:7;stroke-linecap:round}
+.w-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-inline-end:5px;vertical-align:1px}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
@@ -13,6 +13,9 @@ import { scheduleModeOf } from '../lib/rotation.js'
 import { Button } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { glyphOf } from '../lib/glyphs.js'
+import { readinessOf, sparkPoints, weightDelta } from '../lib/today-widgets.js'
+import { fatigueOf, LB_TO_KG } from '../lib/recovery.js'
+import { MUSCLE_NAME } from '../lib/muscles.js'
 import { dayNoteOf } from '../lib/day-notes.js'
 import YouButton from '../components/YouButton.jsx'
 
@@ -93,6 +96,14 @@ export default function Home() {
   // already in progress wins, as on the today row — starting another would overwrite it.
   const onQueueStart = id => { if (S.active) nav('/workout'); else startFlow([id]) }
 
+  // The widgets' numbers (lib/today-widgets.js): last weigh-in and its week, recovery at a glance.
+  const bw = lastBW(S)
+  const bwDelta = weightDelta(S.bodyweight)
+  const spark = sparkPoints(S.bodyweight.slice(-14).map(b => b.w), 120, 28, 3)
+  const readiness = useMemo(() => readinessOf(fatigueOf(S.workouts, Date.now(), {
+    bodyweightKg: bw ? (S.unit === 'lb' ? bw.w * LB_TO_KG : bw.w) : null, unit: S.unit,
+  })), [S.workouts, bw, S.unit])
+
   return <div className="narrow">
     <div className="hdr">
       {/* Telos: the date above, as an eyebrow, and the screen's own name; the theme and Settings
@@ -103,7 +114,7 @@ export default function Home() {
       </div>
     </div>
 
-    <div className="card">
+    <div className="card today-hero">
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
           seven dots (components/QueueRow.jsx). The today row below stays as it is: the queue's
           next session reaches it through effectiveRoutineIds like any planned routine. */}
@@ -139,9 +150,11 @@ export default function Home() {
         </div>
         {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
           : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
-          : routine ? <span className="tag acc">{t('Start')}</span>
+          : routine ? <Icon name="chevronRight" className="chev" />
           : <Icon name="plus" className="chev" />}
       </div>
+      {/* Telos: the screen's one primary action — today's plan, a tap away, as wide as the card. */}
+      {!S.active && routine && !doneToday && <Button variant="primary" icon="play" className="today-start" onClick={onToday}>{t('Start')}</Button>}
       {/* The row above starts today's plan in one tap, and so does the Start button in the tab
           bar — which is the whole problem when you want something else. Both jump straight into
           the planned session whenever there is one, so the Start screen (a freestyle session,
@@ -155,23 +168,6 @@ export default function Home() {
       </div>}
     </div>
 
-    {/* Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
-        arrival at the gym; folds away per user via the "Gym check-in" switch in Settings. */}
-    {S.checkIn !== false && (
-      <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => nav('/checkin'))}>
-        <div className="row between">
-          <div className="row" style={{ gap: 9 }}>
-            <span className="lrow-i" style={{ background: 'var(--blue)' }}><Icon name="qr" /></span>
-            <div>
-              <div className="lbl2">{t('At the gym')}</div>
-              <div className="ttl">{t('Check in')}</div>
-            </div>
-          </div>
-          <Icon name="chevronRight" className="chev" />
-        </div>
-      </div>
-    )}
-
     {!S.routines.length && !S.active && (
       <div className="card">
         <div className="row" style={{ gap: 10, marginBottom: 6 }}>
@@ -184,17 +180,41 @@ export default function Home() {
       </div>
     )}
 
-    <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
-      <div className="row between">
-        <div>
-          <div className="row" style={{ gap: 7, fontSize: 22, fontWeight: 600, letterSpacing: '-.021em' }}>
-            <Icon name="flame" style={{ color: 'var(--orange)' }} />
-            {t('{0} week streak', streakWeeks(S))}
-          </div>
-          <div className="muted small" style={{ marginTop: 2 }}>{doneThisWeek}{plannedPerWeek ? ' / ' + plannedPerWeek : ''} {t('this week')} · {tn('{0} workout total', '{0} workouts total', S.workouts.length)}</div>
-        </div>
-        <Icon name="calendar" className="chev" style={{ fontSize: 20 }} />
+    {/* Telos: the glanceable rest of the day, as widgets. Each opens the screen behind it. */}
+    <div className="widgets">
+      <div className="card widget tappable" {...tappable(() => calendarSheet())}>
+        <div className="w-head"><span>{t('Week streak')}</span><Icon name="flame" style={{ color: 'var(--orange)' }} /></div>
+        <div className="w-big">{streakWeeks(S)}</div>
+        <div className="muted small">{doneThisWeek}{plannedPerWeek ? ' / ' + plannedPerWeek : ''} {t('this week')} · {tn('{0} workout total', '{0} workouts total', S.workouts.length)}</div>
       </div>
+      <div className="card widget tappable" {...tappable(() => (bw ? nav('/body') : bwSheet()))}>
+        <div className="w-head"><span>{t('Body weight')}</span>{!bw && <Icon name="plus" />}</div>
+        {bw ? <>
+          <div className="w-big">{fmtNum(bw.w)}<span className="w-unit"> {S.unit}</span></div>
+          {spark && <svg className="w-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark} /></svg>}
+          {bwDelta != null && <div className="muted small">{(bwDelta > 0 ? '+' : '−') + fmtNum(Math.abs(bwDelta))} {S.unit} · {t('Last 7 days')}</div>}
+        </> : <div className="muted small">{t('Log')}</div>}
+      </div>
+      <div className="card widget tappable" {...tappable(() => nav('/muscles'))}>
+        <div className="w-head"><span>{t('Recovery')}</span></div>
+        <div className="row" style={{ gap: 10 }}>
+          <svg className="w-ring" viewBox="0 0 54 54" role="img" aria-label={readiness.trained ? `${readiness.pct}%` : t('Ready')}>
+            <circle cx="27" cy="27" r="22" className="w-ring-track" />
+            <circle cx="27" cy="27" r="22" className="w-ring-fill" strokeDasharray={`${(readiness.pct / 100) * 138.2} 138.2`} transform="rotate(-90 27 27)" />
+          </svg>
+          <div style={{ minWidth: 0 }}>
+            <div className="w-mid">{readiness.trained ? readiness.pct + '%' : t('Ready')}</div>
+            {/* the most tired of the big muscles, marked in the effort colour; else what the ring is of */}
+            <div className="muted small w-clip">{readiness.sorest
+              ? <span title={t('Fatigued')}><span className="w-dot" aria-hidden="true" />{t(MUSCLE_NAME[readiness.sorest])}</span>
+              : t('Muscles')}</div>
+          </div>
+        </div>
+      </div>
+      {S.checkIn !== false && <div className="card widget tappable" {...tappable(() => nav('/checkin'))}>
+        <div className="w-head"><span>{t('At the gym')}</span><Icon name="qr" /></div>
+        <div className="w-mid">{t('Check in')}</div>
+      </div>}
     </div>
   </div>
 }
