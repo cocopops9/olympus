@@ -1,26 +1,34 @@
-# Olympus
+# Telos
 
-**A gym tracker and a social network for the people you train with.**
+**Train on purpose. A private gym tracker, with the people you train with.**
 
-Olympus is a fork of [openGym](https://github.com/DuarteSantos8/openGym) by Duarte Santos
-(AGPL-3.0). It keeps everything openGym does for your own training (guided workouts, rest timer,
-progression rules, 1RM, muscle maps, body weight and measurements, imports from Hevy, Strong and
-FitNotes) and adds a social layer like Hevy's: profiles, following, a feed of workouts, likes and
-comments.
+Telos (formerly Olympus) is a fork of [openGym](https://github.com/DuarteSantos8/openGym) by
+Duarte Santos (AGPL-3.0). It keeps everything openGym does for your own training (guided
+workouts, rest timer, progression rules, 1RM, muscle maps, body weight and measurements, imports
+from Hevy, Strong and FitNotes) and adds a social layer: profiles, following, a feed of workouts,
+likes, comments and messages. Its look is **Pearl**: light liquid glass over soft ambient light,
+with Pearl Night for the dark theme (design notes: [docs/dev/TELOS.md](docs/dev/TELOS.md)).
 
 > **Modified version notice (AGPL-3.0 §5a).** This is a modified version of openGym v1.4.1,
-> changed in October 2026: renamed to Olympus, navigation reduced to three tabs, and a social
-> layer added (server routes in `api/social.js`, screens in `frontend/src/views/Feed.jsx`,
-> `Profile.jsx`, `UserProfile.jsx`). The original project's history is kept in this repository;
-> its README is in [docs/OPENGYM_README.md](docs/OPENGYM_README.md).
+> changed in October 2026: renamed to Olympus, the navigation reworked, and a social layer added
+> (server routes in `api/social.js`, screens in `frontend/src/views/Feed.jsx`, `Profile.jsx`,
+> `UserProfile.jsx`). Changed again in December 2026: renamed to Telos, restyled (the Pearl
+> design system in `frontend/src/index.css`), the navigation reworked into four tabs, and the
+> mythology ornaments retired (docs/dev/TELOS.md). The original project's history is kept in
+> this repository; its README is in [docs/OPENGYM_README.md](docs/OPENGYM_README.md).
 
-## The app: three tabs
+## The app: four tabs and Start
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | The feed. *Following* shows your posts and those of the people you follow; *Discover* shows every post on your server. The magnifier searches people by name (empty search lists everyone, most followed first) with a Follow button on each. **+** writes a post, optionally with one of your recent workouts attached. A "Today's training" link opens the old training dashboard. |
-| **Workout** | The start button, unchanged from openGym: starts today's planned routine, or opens the picker on a day with none, and turns into *Resume* (with the running time) while a session is open. |
-| **Profile** | You: avatar, bio, followers, following, posts. Then four tabs: **Calendar** (month grid of trained and planned days, latest workouts, full history), **Stats** (the full Stats screen), **Body** (body weight with goal and curve, body measurements, progress photos), **Posts**. Below them: Today's training, Plan, Exercises and Settings. |
+| **Today** | What to do now. One card holds the week, today's session and a full-width **Start**; under it, widgets for your week streak, body weight (with its trend), recovery and gym check-in, each opening the screen behind it. |
+| **Plan** | Your routines and how they fall on the week, or in a rotation. The AI coach is a tap away from here. |
+| **Progress** | Stats and history: highlights, estimated 1RM curves, muscle balance, records. |
+| **Club** | The feed. *Following* shows your posts and those of the people you follow; *Discover* shows every post on your server. Search people, write a post, read your messages and notifications. |
+| **▶ Start** | The bubble beside the tab bar: starts today's planned routine, or opens the picker on a day with none, and shows the running time while a session is open. |
+
+**You** opens from the avatar at the top right of every tab: your profile, body and
+measurements, the exercise library, history, the coach and Settings.
 
 After you finish a workout, the summary screen has a **Share to feed** button, and every saved
 workout's detail sheet has **Post to feed**. A post carries a bounded summary only (name, date,
@@ -35,9 +43,9 @@ Another person's page (`/u/<id>`) shows their bio, counts, posts and a Follow bu
 delete your own posts, any comment under your posts, and your own comments; an admin of the
 server can delete any post.
 
-**Private profiles.** *Profile → Edit profile → Private profile* hides your posts, followers and
+**Private profiles.** *You → Edit profile → Private profile* hides your posts, followers and
 following from everyone who does not follow you. A Follow on a private profile becomes a request,
-which you accept or decline under the bell on Home. Switching back to public accepts every
+which you accept or decline under the bell on Club. Switching back to public accepts every
 request still waiting.
 
 **Blocking.** The ⋯ menu on someone's page blocks them: the follows between you both are removed,
@@ -45,7 +53,7 @@ neither sees the other's posts, comments or profile, and neither can follow the 
 unblock (*Edit profile → Blocked people*, or the same menu).
 
 **Notifications.** Likes, comments, new followers, follow requests and accepted requests appear
-under the bell on Home, with a count on the Home tab; the app asks the server once a minute
+under the bell on Club, with a count on the Club tab; the app asks the server once a minute
 while it is open. Where Web Push works (a browser or an installed web app with notifications
 switched on in *Settings*) they also arrive as system notifications; *Edit profile* has a
 switch to turn those off. The Android app built from this folder runs in a WebView without Web
@@ -54,7 +62,7 @@ Push, so there it is the in-app bell only.
 ## How the social part works, and what it needs
 
 A social network needs a shared server: two phones cannot see each other's posts without one.
-So the feed, search, follows, likes and comments live on an **Olympus server** (the `api/`
+So the feed, search, follows, likes and comments live on a **Telos server** (the `api/`
 container), stored in `DATA_DIR/social.json` beside the existing `db.json`.
 
 - **Signed in to a server** (in a browser, or a phone paired with *Settings → Account → Connect to
@@ -106,7 +114,7 @@ Caddy, Traefik and nginx. Back up the `data/` folder: it holds every account, wo
 ### 2. The Android app
 
 **Import from Hevy.** In Hevy: *Profile → Settings → Export & Import Data → Export Workouts*
-(and *Export Measurements*). In Olympus: *Settings → Data & backup → Import from another app*,
+(and *Export Measurements*). In Telos: *Settings → Data & backup → Import from another app*,
 then pick the file: the CSV, or the same data as an Excel workbook (`.xlsx`). Workouts land in the calendar with their times, names, notes, warm-up, failure
 and drop sets, supersets and RPE; exercise names are matched to the catalogue, and the ones it has
 no entry for become your own exercises. An export made with Hevy set to Spanish is matched by Hevy's English
@@ -174,12 +182,16 @@ cd frontend && npm test                     # frontend tests
 
 ## What was kept for compatibility
 
-The user-visible name is Olympus everywhere (app name, screens, notifications, export file names
-such as `olympus-backup-<date>.json`). A few internal identifiers still say `opengym` on purpose:
+The user-visible name is Telos everywhere: app name, screens, notifications and icons. Some
+internal identifiers keep the Olympus name, because changing them would break installed apps
+and backups: the `Documents/Olympus` backup folder, export file names such as
+`olympus-backup-<date>.json`, the Android app ID and notification channels, the APK file name the
+in-app updater looks for, and the export and FIT markers. A few internal identifiers still say
+`opengym` on purpose:
 storage and cache names, the native-keyboard event, the `opengym_plan` marker in plan files, the
 `opengym-backup.json` entry inside backup ZIPs, Health Connect record ids, and the exercise
 catalogue ids. Changing them would buy nothing visible and would break imports of openGym backups
-and plan files, which Olympus still reads.
+and plan files, which Telos still reads.
 
 ## Licence: what this fork obliges you to do
 
@@ -190,10 +202,10 @@ and plan files, which Olympus still reads.
 - **Exercise media is not under the AGPL.** The stills and animations are © Aliaksandr
   Makatserchyk, [Gym visual](https://gymvisual.com/), licensed for use in openGym only. According
   to openGym's NOTICE, a **non-commercial** fork may keep them unmodified with the notice;
-  anything else (for example publishing Olympus commercially or on an app store) needs your own
+  anything else (for example publishing Telos commercially or on an app store) needs your own
   licence from gymvisual.com. See [NOTICE.md](NOTICE.md).
-- The names "Olympus" and "openGym" are not registered by this repository; check trademarks
-  before publishing under the name Olympus.
+- The names "Telos", "Olympus" and "openGym" are not registered by this repository; check
+  trademarks before publishing under the name Telos.
 
 ## Limits of this version
 
