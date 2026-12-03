@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The paper the launch splash is drawn on: the background of the splash art. -->
-    <color name="splashPaper">#FAFAFA</color>
+    <!-- Telos: the Pearl ground the launch splash is drawn on (values-night: Pearl Night). -->
+    <color name="splashPaper">#EEF1F6</color>
 </resources>

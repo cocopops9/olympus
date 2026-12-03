@@ -245,16 +245,18 @@ into both native projects — re-run it after every web-code change before build
 
 ## App icons & splash screens
 
-The Olympus logo (the gold lifter in the ring) is the app icon; the Olympus art (Hercules and
-Athena) is the launch splash. What is in the repo, all made from those two pictures:
+The Telos mark (an open ring with a point in its gap, white on a cobalt tile) is the app icon;
+the tile over the "telos" wordmark is the launch splash, on Pearl (`#EEF1F6`) and, in the dark
+theme, on Pearl Night (`#0A0C12`). See docs/dev/TELOS.md. What is in the repo, all made from that mark:
 
 - `frontend/resources/icon.png`: the 1024×1024 master of the icon.
 - Android launcher icons: `android/app/src/main/res/mipmap-*` (square, round, and the adaptive
-  foreground and background); the logo on white, the foreground kept inside the circle every
-  launcher mask leaves visible.
-- Android launch screen: `drawable*/splash.png` (the art on paper `#FAFAFA`, every density, portrait
-  and landscape) for Android 11 and older; Android 12 and newer draw
-  `drawable-nodpi/splash_icon.png` (the logo) on the same paper, set in `values/styles.xml`.
+  foreground, background and monochrome layers); the white mark on the cobalt tile, the mark kept
+  inside the circle every launcher mask leaves visible.
+- Android launch screen: `drawable*/splash.png` (every density, portrait and landscape, light and
+  `-night`) for Android 11 and older; Android 12 and newer draw `drawable-nodpi/splash_icon.png`
+  (the tile, on a transparent ground) on `splashPaper` (`values/colors.xml`, and
+  `values-night/colors.xml` for the dark theme), set in `values/styles.xml`.
 - iOS: `AppIcon-512@2x.png` and the `Splash.imageset` pictures.
 - The web build: `public/icon-180.png`, `public/icon-512.png`, and the page's own splash
   (`#splash` in `index.html`, picture `public/splash.webp`).

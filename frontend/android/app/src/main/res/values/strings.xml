@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Olympus</string>
-    <string name="title_activity_main">Olympus</string>
+    <string name="app_name">Telos</string>
+    <string name="title_activity_main">Telos</string>
     <string name="package_name">app.olympus.gym</string>
     <string name="custom_url_scheme">app.olympus.gym</string>
     <string name="rest_countdown_channel_name">Rest countdown</string>
