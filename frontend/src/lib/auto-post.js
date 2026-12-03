@@ -26,6 +26,7 @@ import { stampWorkout } from './sync-merge.js'
 import { setCover, coverOf, isVideoCover, learnCovers } from './workout-cover.js'
 import { captureMissing } from './video-frame.js'
 import { fetchProfile } from './social.js'
+import { reconcilePosts, applyPostLinks } from './post-link.js'
 
 export const POSTED_EVENT = 'olympus:posted'
 const RETRY_MS = 60000
@@ -228,6 +229,30 @@ export function flushPosts() {
   return running
 }
 
+// The most pages of your own posts read back at a start (the server sends 20 a page).
+const LINK_PAGES = 50
+
+/**
+ * Reads back every post of yours, from `first` (the first page, already fetched) on, and ties
+ * each to the workout it publishes: the links the training document is missing are recorded,
+ * and a post written by hand for a workout is linked on the server first. Only adds links.
+ */
+export async function linkOwnPosts(first) {
+  const posts = [...(first?.posts || [])]
+  let next = first?.next
+  for (let i = 1; next && i < LINK_PAGES; i++) {
+    const r = await fetchProfile(undefined, next)
+    posts.push(...(r?.posts || []))
+    next = r?.next
+  }
+  const { wposts, adopt } = reconcilePosts(useStore.getState().S, posts)
+  if (Object.keys(wposts).length) useStore.getState().update(s => { applyPostLinks(s, wposts) })
+  for (const { id, wid } of adopt) {
+    try { await editPost({ id, wid }) } catch (e) { if (!final(e) && e?.status !== 409 && e?.status !== 404) return; continue }
+    useStore.getState().update(s => { applyPostLinks(s, { [wid]: id }) })
+  }
+}
+
 const pending = S => (S?.postDel || []).length > 0 || Object.values(S?.wposts || {}).some(v => v === '') || Object.keys(S?.wpostEdit || {}).length > 0
 
 /** Empties the queue when the app is ready, when the network comes back, and every minute while something waits. */
@@ -247,13 +272,17 @@ export function startAutoPost() {
   const timer = setInterval(kick, RETRY_MS)
   kick()
   // Once per start, as soon as the account can reach its server: the pictures of your own
-  // recent posts, for the workouts they came from (lib/workout-cover.js).
+  // recent posts, for the workouts they came from (lib/workout-cover.js), and every post of
+  // yours tied to the workout it publishes (lib/post-link.js).
   let learned = false
   const learn = () => {
     const st = useStore.getState()
     if (learned || !socialReady(st.user) || !st.ready) return
     learned = true
-    fetchProfile().then(p => { learnCovers(p?.posts); captureMissing(p?.posts) }, () => { learned = false })
+    fetchProfile().then(p => {
+      learnCovers(p?.posts); captureMissing(p?.posts)
+      return linkOwnPosts(p)
+    }, () => { learned = false }).catch(() => {})
   }
   const unlearn = useStore.subscribe(learn)
   learn()

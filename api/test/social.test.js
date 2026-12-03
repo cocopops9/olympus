@@ -783,3 +783,23 @@ test('muting keeps someone out of your feed and Discover, and changes nothing el
   s.removeUser(BEN.id);
   assert.deepEqual(s.mutedList(ANNA), []);
 });
+
+test('a post written by hand is linked to its workout once, and a workout is never published twice', t => {
+  const { s } = store(t, [ANNA, BEN]);
+  const card = { name: 'Leg day', d: '2026-11-12', sets: 3, exercises: [{ n: 'Squat', sets: 3, best: '100 kg × 5' }] };
+  const loose = s.createPost(ANNA, { text: 'legs', workout: card });
+  assert.equal(loose.wid, undefined);
+  const linked = s.editPost(ANNA, { id: loose.id, wid: 'w_legs' });
+  assert.equal(linked.wid, 'w_legs');
+  assert.equal(linked.text, 'legs', 'what is not sent stays as it was');
+  assert.deepEqual(linked.workout, s.post(ANNA, loose.id).workout);
+  assert.equal(s.editPost(ANNA, { id: loose.id, wid: 'w_legs' }).wid, 'w_legs', 'the same link again is a no-op');
+  assert.throws(() => s.editPost(ANNA, { id: loose.id, wid: 'w_other' }), /another workout/);
+  const second = s.createPost(ANNA, { text: 'more legs', workout: card });
+  assert.throws(() => s.editPost(ANNA, { id: second.id, wid: 'w_legs' }), /already published/);
+  assert.throws(() => s.editPost(ANNA, { id: second.id, wid: 'bad id!' }), /bad workout id/);
+  assert.throws(() => s.editPost(BEN, { id: second.id, wid: 'w_ben' }), /only the author/);
+  // Linked, a retry of the auto-post of that workout returns this post rather than a second one.
+  assert.equal(s.createPost(ANNA, { wid: 'w_legs', workout: card }).id, loose.id);
+  assert.equal(s.post(BEN, loose.id).wid, undefined, 'the workout id is shown to its author only');
+});

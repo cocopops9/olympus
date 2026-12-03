@@ -46,7 +46,7 @@ import GreekMonthBanner from './components/GreekMonth.jsx'
 import { useSwipeNav } from './lib/use-swipe-nav.js'
 import { equipFamilies, liveEquip, matchesEquip, equipmentVariants } from './lib/equipment-groups.js'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
-import { composeSheet, PostEditor, postEditorSheet } from './components/Social.jsx'
+import { PostEditor, postEditorSheet } from './components/Social.jsx'
 import { titleWorkout } from './lib/workout-title.js'
 import { queuePost, forgetPost, flushPosts, postState, unpost, repost, autoPostOn, holdPost, releasePost } from './lib/auto-post.js'
 import { socialReady } from './lib/social.js'
@@ -2611,7 +2611,7 @@ function WorkoutDurationEdit({ w, onDone, close }) {
 }
 export const workoutDurationSheet = (w, onDone) => ui().openSheet(close => <WorkoutDurationEdit w={w} onDone={onDone} close={close} />)
 
-function WorkoutDetail({ w, close }) {
+function WorkoutDetail({ w, close, returnTo }) {
   const user = useStore(s => s.user)
   const noteRef = useRef(null)
   const onNoteFocus = useSheetKeyboard(noteRef)
@@ -2738,7 +2738,7 @@ function WorkoutDetail({ w, close }) {
         flush the date row does, and the unmount hook then has nothing left to write over it. */}
     <Button variant="primary" icon="pencil" disabled={!!st.active} onClick={() => {
       flush()
-      try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
+      try { update(state => { editCompletedSession(state, w, { returnTo }) }); closeThenNav(close, '/workout') }
       catch (error) { toast(t(error.message)) }
     }}>{t('Edit workout')}</Button>
     <div className="wd-actions">
@@ -2772,16 +2772,35 @@ function WorkoutDetail({ w, close }) {
           }
         }) },
       ]} />
-      <ActionGroup title={t('Share')} items={[
-        // Olympus: the saved workout as a post in the feed (components/Social.jsx). Needs a server profile.
-        socialReady(user) && { icon: posted ? 'pencil' : 'globe', label: posted ? t('Edit post') : t('Post to feed'), chevron: true, onClick: () => {
+      {/* Olympus: a post is this workout, published to the feed (components/Social.jsx, lib/auto-post.js).
+          Publishing, the post's words and photos, and taking it out of the feed again all live
+          here, beside everything else the workout has. Needs a server profile. */}
+      {socialReady(user) && <ActionGroup title={posted ? t('Published to the feed') : t('Not in the feed')} items={posted ? [
+        { icon: 'pencil', label: t('Edit post'), chevron: true, onClick: () => {
           flush()
           const rec = S().workouts.find(x => sameWorkout(x, w)) || w
           close()
-          // A workout that is a post already: its title, description and photos. Any other: a new post.
-          if (rec.id && ['posted', 'waiting'].includes(postState(S(), rec).state)) postEditorSheet(rec)
-          else composeSheet({ workout: rec })
+          postEditorSheet(rec)
         } },
+        { icon: 'globe', label: t('Remove from feed'), onClick: () => confirmSheet({
+          title: t('Remove from feed?'),
+          message: t('The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.'),
+          confirmText: t('Remove'), danger: true,
+          onConfirm: () => {
+            update(s => { const rec = s.workouts.find(x => sameWorkout(x, w)); if (rec) unpost(s, rec) })
+            flushPosts().catch(() => {})
+            toast(t('Removed from the feed'))
+          },
+        }) },
+      ] : [
+        !!w.id && { icon: 'globe', label: t('Publish to feed'), accent: true, chevron: true, onClick: () => {
+          flush()
+          const rec = S().workouts.find(x => sameWorkout(x, w)) || w
+          close()
+          postEditorSheet(rec)
+        } },
+      ]} />}
+      <ActionGroup title={t('Share')} items={[
         { icon: 'share', label: t('Share as image'), chevron: true, onClick: shareAsImage },
         { icon: 'copy', label: t('Copy as text'), onClick: copyAsText },
         { icon: 'download', label: t('Export as .fit file'), onClick: exportFit },
@@ -2883,7 +2902,8 @@ function mediaGoesToo(rec) {
   const n = workoutMediaOf(rec, Infinity).length
   return n ? ' ' + tn('Its photo or video is deleted with it.', 'Its {0} photos or videos are deleted with it.', n) : ''
 }
-export const workoutDetailSheet = w => ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
+// `returnTo`: where the workout editor goes back to on Save (the feed, when opened from a post).
+export const workoutDetailSheet = (w, { returnTo } = {}) => ui().openSheet(close => <WorkoutDetail w={w} close={close} returnTo={returnTo} />)
 
 /* ============================ calendar ============================ */
 // Exported for Profile → Calendar, which shows the same month grid inline (with a no-op `close`).
@@ -2986,6 +3006,7 @@ export function WorkoutRow({ w, onClick }) {
     <WorkoutPicture w={w} glyph={glyph} />
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(w.vol, st.unit)].join(' · ')}</div></div>
+    {['posted', 'waiting'].includes(postState(st, w).state) && <span className="wrow-media" title={t('Published to the feed')} aria-label={t('Published to the feed')}><Icon name="globe" /></span>}
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />

@@ -196,7 +196,6 @@ export default function Feed() {
     window.addEventListener(POSTED_EVENT, onPosted)
     return () => window.removeEventListener(POSTED_EVENT, onPosted)
   }, [])
-  const posted = () => {}
 
   return <div className="narrow">
     <div className="hdr">
@@ -207,7 +206,7 @@ export default function Feed() {
         {ready && <button className="iconbtn" onClick={() => nav('/notifications')} aria-label={news ? t('Notifications') + ', ' + t('New notifications') : t('Notifications')}>
           <Icon name="bell" />{news > 0 && <span className="icon-badge" aria-hidden="true">{news > 9 ? '9+' : news}</span>}</button>}
         {ready && <button className="iconbtn" onClick={() => setSearching(v => !v)} aria-label={t('Search people')}><Icon name="magnifier" /></button>}
-        {ready && <button className="iconbtn" onClick={() => composeSheet({ onPosted: posted })} aria-label={t('New post')}><Icon name="plus" /></button>}
+        {ready && <button className="iconbtn" onClick={() => composeSheet()} aria-label={t('Publish a workout')}><Icon name="plus" /></button>}
       </div>
     </div>
 
@@ -229,7 +228,7 @@ export default function Feed() {
             <h3>{tab === 'following' ? t('Your feed is empty') : t('No posts yet')}</h3>
             <p>{tab === 'following' ? t('Follow people to see their workouts here, or share your own.') : t('Be the first: share a workout with everyone on this server.')}</p>
             {tab === 'following' && <><Button variant="primary" icon="magnifier" onClick={() => setSearching(true)}>{t('Find people')}</Button><div style={{ height: 8 }} /></>}
-            <Button icon="share" onClick={() => composeSheet({ onPosted: posted })}>{t('Share a workout')}</Button>
+            <Button icon="share" onClick={() => composeSheet()}>{t('Share a workout')}</Button>
           </div>}
       <TodayCard />
     </>}

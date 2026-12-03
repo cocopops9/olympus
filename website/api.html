@@ -2740,6 +2740,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type"><a href="#schema-PostWorkout">PostWorkout</a></span>
     <span class="p-desc"></span>
   </div>
+  <div class="prow">
+    <span class="p-name">wid</span>
+    <span class="p-type">string</span>
+    <span class="p-desc">Links a post that has no workout id yet to the logged workout it publishes. 409 when the post already belongs to another workout, or another post of the author already publishes this one.</span>
+  </div>
 </div>
 <pre><code>{
   &quot;id&quot;: &quot;aB3dE5fG7&quot;,
