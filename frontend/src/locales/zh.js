@@ -4013,4 +4013,10 @@ export default {
   "Not in the feed": "未在动态中",
   "Remove from feed?": "从动态中移除？",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "帖子将连同点赞和评论从所有动态中消失。训练仍保留在你的历史记录中，你可以再次发布。",
+  "Custom exercises": "自定义动作",
+  "DELETE": "删除",
+  "Type {0} to confirm": "输入 {0} 以确认",
+  "Export a backup first": "先导出备份",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "将从服务器上的个人资料和所有已登录的设备中删除这些内容，连同照片、视频和设置。服务器会保留一份重置前的副本，可在 设置 > 数据 中找回。之后再次重置会替换这份副本。",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "将从此设备删除这些内容，连同照片、视频和设置。任何地方都不会保留副本，如果之后可能还需要，请先导出备份。",
 }

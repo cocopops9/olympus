@@ -4006,4 +4006,10 @@ export default {
   "Not in the feed": "未在動態中",
   "Remove from feed?": "從動態中移除？",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "貼文將連同按讚和留言從所有動態中消失。訓練仍保留在你的歷史紀錄中，你可以再次發布。",
+  "Custom exercises": "自訂動作",
+  "DELETE": "刪除",
+  "Type {0} to confirm": "輸入 {0} 以確認",
+  "Export a backup first": "先匯出備份",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "將從伺服器上的個人檔案和所有已登入的裝置中刪除這些內容，連同照片、影片和設定。伺服器會保留一份重設前的副本，可在 設定 > 資料管理 中取回。之後再次重設會取代這份副本。",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "將從此裝置刪除這些內容，連同照片、影片和設定。任何地方都不會保留副本，如果之後可能還需要，請先匯出備份。",
 }

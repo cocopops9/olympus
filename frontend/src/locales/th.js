@@ -4024,4 +4024,10 @@ export default {
   "Not in the feed": "ไม่อยู่ในฟีด",
   "Remove from feed?": "นำออกจากฟีดไหม?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "โพสต์จะหายไปจากทุกฟีดพร้อมยอดถูกใจและความคิดเห็น การออกกำลังกายยังอยู่ในประวัติ และคุณเผยแพร่อีกครั้งได้",
+  "Custom exercises": "ท่าที่กำหนดเอง",
+  "DELETE": "ลบ",
+  "Type {0} to confirm": "พิมพ์ {0} เพื่อยืนยัน",
+  "Export a backup first": "ส่งออกข้อมูลสำรองก่อน",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "ลบรายการเหล่านี้ออกจากโปรไฟล์ของคุณบนเซิร์ฟเวอร์และจากทุกอุปกรณ์ที่ลงชื่อเข้าใช้ พร้อมรูปภาพ วิดีโอ และการตั้งค่า เซิร์ฟเวอร์เก็บสำเนาก่อนรีเซ็ตไว้หนึ่งชุด ซึ่งกู้คืนได้จาก ตั้งค่า > ข้อมูล การรีเซ็ตครั้งถัดไปจะแทนที่สำเนานั้น",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "ลบรายการเหล่านี้ออกจากอุปกรณ์นี้ พร้อมรูปภาพ วิดีโอ และการตั้งค่า ไม่มีสำเนาเก็บไว้ที่ใดเลย หากอาจต้องการคืนภายหลัง ให้ส่งออกข้อมูลสำรองก่อน",
 }

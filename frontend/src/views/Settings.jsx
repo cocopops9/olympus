@@ -37,6 +37,7 @@ import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { missingFromCopy, preResetOffered } from '../lib/pre-reset.js'
+import { needsTypedConfirm, resetInventory } from '../lib/reset-confirm.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { checkForUpdate, downloadAndInstall, checksumOf, RELEASES_PAGE, UPDATES_ON } from '../lib/update.js'
@@ -45,7 +46,7 @@ import { SOURCE_URL, DEFAULT_SERVER } from '../lib/app-info.js'
 import { openAccountSheet } from './MobileOnboarding.jsx'
 import { forgetCoach } from '../lib/coach-api.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '../lib/duration.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, resetEverythingSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { durationSheet } from '../components/DurationWheel.jsx'
 import { showsConnection, showsLocalLine } from '../components/SyncBanner.jsx'
@@ -393,20 +394,30 @@ export default function Settings({ page = null, find = null, via = null }) {
   // profile on the server, and — when it runs with the phone's own key — a file on the device.
   // Each is cleared on its own; forgetCoach() alone would pick one by mode. A failed call must
   // not stop the reset.
-  const resetEverything = () => confirmSheet({
-    title: t('Reset everything?'),
-    message: user
-      ? t('Deletes your plan, workouts, body weight, photos and videos from your profile on this server and on every signed-in device. This cannot be undone.')
-      : t('Deletes your plan, workouts, body weight, photos and videos on this device. This cannot be undone.'),
-    confirmText: t('Delete everything'), danger: true,
-    onConfirm: () => {
-      if (user) api('/api/coach/forget', { method: 'POST', body: '{}' }).catch(() => {})
-      if (coachLocal?.mode === 'byok') forgetCoach().catch(() => {})
-      resetAll()
-      nav('/home'); toast(t('All data reset'))
-      clearMediaAfterReset(!!user).catch(() => {})
-    },
-  })
+  // With anything logged, the dialog lists what goes and waits for a typed word
+  // (lib/reset-confirm.js); an empty profile keeps the plain confirmation.
+  const wipe = () => {
+    if (user) api('/api/coach/forget', { method: 'POST', body: '{}' }).catch(() => {})
+    if (coachLocal?.mode === 'byok') forgetCoach().catch(() => {})
+    resetAll()
+    nav('/home'); toast(t('All data reset'))
+    clearMediaAfterReset(!!user).catch(() => {})
+  }
+  const resetEverything = () => {
+    const inventory = resetInventory(useStore.getState().S)
+    if (needsTypedConfirm(inventory)) {
+      resetEverythingSheet({ inventory, signedIn: !!user, onExport: doExport, onConfirm: wipe })
+      return
+    }
+    confirmSheet({
+      title: t('Reset everything?'),
+      message: user
+        ? t('Deletes your plan, workouts, body weight, photos and videos from your profile on this server and on every signed-in device. This cannot be undone.')
+        : t('Deletes your plan, workouts, body weight, photos and videos on this device. This cannot be undone.'),
+      confirmText: t('Delete everything'), danger: true,
+      onConfirm: wipe,
+    })
+  }
 
   // Brought back like a backup, merged with whatever the server holds that the copy lacks (a
   // workout logged since the reset), so nothing logged after it is lost.

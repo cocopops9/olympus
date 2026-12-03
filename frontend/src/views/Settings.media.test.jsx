@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
   state.conflict = null
   state.pushState = vi.fn(async () => {})
   state.confirmSheet = vi.fn()
+  state.resetEverythingSheet = vi.fn()
   state.api = vi.fn(() => Promise.resolve({ ok: true }))
   state.toast = vi.fn()
   // Stable across renders: KeptChangesRows re-asks whenever the function changes, and sets a new
@@ -60,7 +61,7 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: false, isAndroid: () => Promise.res
 vi.mock('../lib/coach-api.js', () => ({ forgetCoach: vi.fn(() => Promise.resolve()) }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
-  starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
+  starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), resetEverythingSheet: (...a) => mocks.resetEverythingSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: (...a) => mocks.menuSheet(...a), askAddDeviceData: vi.fn(),
 }))
 
@@ -91,7 +92,7 @@ beforeEach(async () => {
   mocks.sync = { status: 'ok' }
   mocks.stashed = new Set()
   mocks.conflict = null
-  for (const f of [mocks.replaceState, mocks.importBackup, mocks.resetEverything, mocks.menuSheet, mocks.pushState, mocks.confirmSheet, mocks.api, mocks.toast]) f.mockClear()
+  for (const f of [mocks.replaceState, mocks.importBackup, mocks.resetEverything, mocks.menuSheet, mocks.pushState, mocks.confirmSheet, mocks.resetEverythingSheet, mocks.api, mocks.toast]) f.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -214,7 +215,7 @@ describe('Settings — photos and videos', () => {
     mocks.stashed = new Set([other])
     await mount()
     act(() => { row('Reset everything').click() })
-    act(() => { mocks.confirmSheet.mock.calls[0][0].onConfirm() })
+    act(() => { mocks.resetEverythingSheet.mock.calls[0][0].onConfirm() })
     await until(async () => !(await media.has(HASH)))
     expect(mocks.pushState).toHaveBeenCalled()
     expect(mocks.api.mock.calls.map(c => c[0])).toContain('/api/media/sweep')
@@ -228,7 +229,7 @@ describe('Settings — photos and videos', () => {
     mocks.sync = { status: 'offline' }
     await mount()
     act(() => { row('Reset everything').click() })
-    act(() => { mocks.confirmSheet.mock.calls[0][0].onConfirm() })
+    act(() => { mocks.resetEverythingSheet.mock.calls[0][0].onConfirm() })
     await until(() => mocks.pushState.mock.calls.length > 0)
     await settle()
     expect(mocks.api.mock.calls.map(c => c[0])).not.toContain('/api/media/sweep')
@@ -236,11 +237,11 @@ describe('Settings — photos and videos', () => {
     root = createRoot(host)
     mocks.user = null
     mocks.sync = { status: 'ok' }
-    mocks.confirmSheet.mockClear(); mocks.api.mockClear()
+    mocks.resetEverythingSheet.mockClear(); mocks.api.mockClear()
     await media.put(HASH, new Blob([PHOTO]), { mime: 'image/jpeg', pending: true })
     await mount()
     act(() => { row('Reset everything').click() })
-    act(() => { mocks.confirmSheet.mock.calls[0][0].onConfirm() })
+    act(() => { mocks.resetEverythingSheet.mock.calls[0][0].onConfirm() })
     await until(async () => !(await media.has(HASH)))
     expect(mocks.api).not.toHaveBeenCalled()
     expect(await media.has(HASH)).toBe(false)

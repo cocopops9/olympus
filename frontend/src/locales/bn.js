@@ -4092,4 +4092,10 @@ export default {
   "Not in the feed": "ফিডে নেই",
   "Remove from feed?": "ফিড থেকে সরাবেন?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "পোস্টটি লাইক ও মন্তব্যসহ সব ফিড থেকে সরে যায়। ওয়ার্কআউটটি আপনার ইতিহাসে থাকে এবং আবার প্রকাশ করতে পারবেন।",
+  "Custom exercises": "নিজের ব্যায়াম",
+  "DELETE": "মুছুন",
+  "Type {0} to confirm": "নিশ্চিত করতে {0} লিখুন",
+  "Export a backup first": "আগে ব্যাকআপ এক্সপোর্ট করুন",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "এগুলো সার্ভারে আপনার প্রোফাইল এবং সাইন-ইন করা প্রতিটি ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। সার্ভার রিসেটের আগের একটি কপি রাখে, যা সেটিংস > ডেটা থেকে ফিরিয়ে আনতে পারেন। পরের রিসেট সেই কপিটি বদলে দেয়।",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "এগুলো এই ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। কোথাও কোনো কপি থাকে না, তাই পরে দরকার হতে পারলে আগে ব্যাকআপ এক্সপোর্ট করুন।",
 }

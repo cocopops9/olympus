@@ -4016,4 +4016,10 @@ export default {
   "Not in the feed": "Nincs a hírfolyamban",
   "Remove from feed?": "Leveszed a hírfolyamból?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "A bejegyzés eltűnik minden hírfolyamból a kedvelésekkel és hozzászólásokkal együtt. Az edzés megmarad az előzményekben, és újra közzéteheted.",
+  "Custom exercises": "Saját gyakorlatok",
+  "DELETE": "TÖRLÉS",
+  "Type {0} to confirm": "Írd be: {0} a megerősítéshez",
+  "Export a backup first": "Előbb exportálj mentést",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Törli ezeket a profilodból a szerveren és minden bejelentkezett eszközön, a fotókkal, videókkal és beállításokkal együtt. A szerver megőriz egy másolatot a visszaállítás előttről, amelyet a Beállítások > Adatok alatt hozhatsz vissza. Egy későbbi visszaállítás lecseréli ezt a másolatot.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Törli ezeket erről az eszközről, a fotókkal, videókkal és beállításokkal együtt. Sehol nem marad másolat, ezért előbb exportálj mentést, ha még szükséged lehet rájuk.",
 }

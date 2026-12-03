@@ -4013,4 +4013,10 @@ export default {
   "Not in the feed": "피드에 없음",
   "Remove from feed?": "피드에서 내릴까요?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "게시물이 좋아요와 댓글과 함께 모든 피드에서 사라집니다. 운동은 기록에 남고 다시 게시할 수 있습니다.",
+  "Custom exercises": "사용자 운동",
+  "DELETE": "삭제",
+  "Type {0} to confirm": "확인하려면 {0}을(를) 입력하세요",
+  "Export a backup first": "먼저 백업 내보내기",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "서버의 프로필과 로그인된 모든 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 서버는 초기화 전 사본 하나를 보관하며, 설정 > 데이터에서 되돌릴 수 있습니다. 다음 초기화는 이 사본을 대체합니다.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "이 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 어디에도 사본이 남지 않으니, 나중에 필요할 수 있다면 먼저 백업을 내보내세요.",
 }

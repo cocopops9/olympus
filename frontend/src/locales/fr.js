@@ -4013,4 +4013,10 @@ export default {
   "Not in the feed": "Pas dans le fil",
   "Remove from feed?": "Retirer du fil ?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "La publication disparaît de tous les fils, avec ses j'aime et ses commentaires. La séance reste dans ton historique et tu peux la publier à nouveau.",
+  "Custom exercises": "Exercices personnalisés",
+  "DELETE": "SUPPRIMER",
+  "Type {0} to confirm": "Saisissez {0} pour confirmer",
+  "Export a backup first": "Exporter d’abord une sauvegarde",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Les supprime de votre profil sur le serveur et de chaque appareil connecté, avec les photos, les vidéos et les réglages. Le serveur garde une copie d’avant la réinitialisation, que vous pouvez récupérer dans Réglages > Données. Une réinitialisation ultérieure remplace cette copie.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Les supprime de cet appareil, avec les photos, les vidéos et les réglages. Aucune copie n’est gardée, alors exportez d’abord une sauvegarde si vous pourriez les vouloir à nouveau.",
 }

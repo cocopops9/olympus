@@ -4010,4 +4010,10 @@ export default {
   "Not in the feed": "Не у стрічці",
   "Remove from feed?": "Прибрати зі стрічки?",
   "The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.": "Допис зникне з усіх стрічок разом із вподобаннями й коментарями. Тренування залишиться в історії, і його можна опублікувати знову.",
+  "Custom exercises": "Власні вправи",
+  "DELETE": "ВИДАЛИТИ",
+  "Type {0} to confirm": "Введіть {0}, щоб підтвердити",
+  "Export a backup first": "Спершу експортувати копію",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Видаляє це з вашого профілю на сервері та з усіх пристроїв, де виконано вхід, разом із фото, відео й налаштуваннями. Сервер зберігає одну копію до скидання, її можна повернути в Налаштування > Дані. Наступне скидання замінює цю копію.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Видаляє це з цього пристрою, разом із фото, відео й налаштуваннями. Копія ніде не зберігається, тож спершу експортуйте резервну копію, якщо вони можуть знадобитися.",
 }
