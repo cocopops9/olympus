@@ -4025,4 +4025,11 @@ export default {
   "Export a backup first": "पहले बैकअप निर्यात करें",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "इन्हें सर्वर पर आपकी प्रोफ़ाइल और हर साइन-इन डिवाइस से, फ़ोटो, वीडियो और सेटिंग्स के साथ हटा देता है। सर्वर रीसेट से पहले की एक कॉपी रखता है, जिसे आप सेटिंग्स > डेटा से वापस ला सकते हैं। अगला रीसेट उस कॉपी को बदल देता है।",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "इन्हें इस डिवाइस से, फ़ोटो, वीडियो और सेटिंग्स के साथ हटा देता है। कहीं कोई कॉपी नहीं रहती, इसलिए अगर बाद में ज़रूरत पड़ सकती है तो पहले बैकअप निर्यात करें।",
+  "Does this time look right?": "क्या यह समय सही है?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "घड़ी {0} दिखा रही है, लेकिन दर्ज किए गए सेट आम तौर पर लगभग {1} मिनट लेते हैं। क्या यह चलती रह गई?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "घड़ी {0} दिखा रही है, लेकिन दर्ज किए गए सेट आम तौर पर लगभग {1} मिनट लेते हैं। क्या आपने वर्कआउट करने के बाद दर्ज किया?",
+  "Real duration": "असली अवधि",
+  "Saving this time stops the clock.": "यह समय सहेजने से घड़ी रुक जाती है।",
+  "Save this time": "यह समय सहेजें",
+  "The clock is right": "समय सही है",
 }

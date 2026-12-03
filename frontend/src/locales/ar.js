@@ -4080,4 +4080,11 @@ export default {
   "Export a backup first": "صدّر نسخة احتياطية أولًا",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "يحذف هذه من ملفك الشخصي على الخادم ومن كل جهاز مسجَّل الدخول، مع الصور والفيديوهات والإعدادات. يحتفظ الخادم بنسخة واحدة من قبل إعادة الضبط يمكنك استرجاعها من الإعدادات > البيانات. إعادة ضبط لاحقة تستبدل هذه النسخة.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "يحذف هذه من هذا الجهاز، مع الصور والفيديوهات والإعدادات. لا تُحفظ أي نسخة في أي مكان، لذا صدّر نسخة احتياطية أولًا إن كنت قد ترغب في استعادتها.",
+  "Does this time look right?": "هل هذا الوقت صحيح؟",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "تُظهر الساعة {0}، لكن المجموعات المسجّلة تستغرق عادةً نحو {1} دقيقة. هل بقيت تعمل؟",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "تُظهر الساعة {0}، لكن المجموعات المسجّلة تستغرق عادةً نحو {1} دقيقة. هل سجّلت التمرين بعد أدائه؟",
+  "Real duration": "المدة الفعلية",
+  "Saving this time stops the clock.": "حفظ هذا الوقت يوقف الساعة.",
+  "Save this time": "احفظ هذا الوقت",
+  "The clock is right": "الوقت صحيح",
 }

@@ -4025,4 +4025,11 @@ export default {
   "Export a backup first": "먼저 백업 내보내기",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "서버의 프로필과 로그인된 모든 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 서버는 초기화 전 사본 하나를 보관하며, 설정 > 데이터에서 되돌릴 수 있습니다. 다음 초기화는 이 사본을 대체합니다.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "이 기기에서 사진, 동영상, 설정과 함께 이 항목들을 삭제합니다. 어디에도 사본이 남지 않으니, 나중에 필요할 수 있다면 먼저 백업을 내보내세요.",
+  "Does this time look right?": "이 시간이 맞나요?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "타이머가 {0}을 표시하지만, 기록된 세트는 보통 약 {1}분 걸립니다. 계속 켜져 있었나요?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "타이머가 {0}을 표시하지만, 기록된 세트는 보통 약 {1}분 걸립니다. 운동을 마친 후에 기록했나요?",
+  "Real duration": "실제 시간",
+  "Saving this time stops the clock.": "이 시간을 저장하면 타이머가 멈춥니다.",
+  "Save this time": "이 시간 저장",
+  "The clock is right": "시간이 맞아요",
 }

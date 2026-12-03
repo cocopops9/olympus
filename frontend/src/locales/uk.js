@@ -4022,4 +4022,11 @@ export default {
   "Export a backup first": "Спершу експортувати копію",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Видаляє це з вашого профілю на сервері та з усіх пристроїв, де виконано вхід, разом із фото, відео й налаштуваннями. Сервер зберігає одну копію до скидання, її можна повернути в Налаштування > Дані. Наступне скидання замінює цю копію.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Видаляє це з цього пристрою, разом із фото, відео й налаштуваннями. Копія ніде не зберігається, тож спершу експортуйте резервну копію, якщо вони можуть знадобитися.",
+  "Does this time look right?": "Чи правильний цей час?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "Секундомір показує {0}, але записані підходи зазвичай тривають близько {1} хв. Він залишився увімкненим?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "Секундомір показує {0}, але записані підходи зазвичай тривають близько {1} хв. Ви записали тренування вже після нього?",
+  "Real duration": "Фактична тривалість",
+  "Saving this time stops the clock.": "Після збереження цього часу секундомір зупиниться.",
+  "Save this time": "Зберегти цей час",
+  "The clock is right": "Час правильний",
 }

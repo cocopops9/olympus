@@ -4025,4 +4025,11 @@ export default {
   "Export a backup first": "Esporta prima un backup",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Li elimina dal tuo profilo sul server e da ogni dispositivo connesso, insieme a foto, video e impostazioni. Il server conserva una copia di prima dell’azzeramento, che puoi recuperare da Impostazioni > Dati. Un azzeramento successivo sostituisce quella copia.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Li elimina da questo dispositivo, insieme a foto, video e impostazioni. Non resta nessuna copia, quindi esporta prima un backup se potresti volerli indietro.",
+  "Does this time look right?": "Il tempo è giusto?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "Il cronometro segna {0}, ma le serie registrate richiedono di solito circa {1} min. È rimasto acceso?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "Il cronometro segna {0}, ma le serie registrate richiedono di solito circa {1} min. Hai registrato l’allenamento dopo averlo fatto?",
+  "Real duration": "Durata effettiva",
+  "Saving this time stops the clock.": "Salvando questo tempo il cronometro si ferma.",
+  "Save this time": "Salva questo tempo",
+  "The clock is right": "Il tempo è giusto",
 }

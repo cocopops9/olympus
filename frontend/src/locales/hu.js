@@ -4028,4 +4028,11 @@ export default {
   "Export a backup first": "Előbb exportálj mentést",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Törli ezeket a profilodból a szerveren és minden bejelentkezett eszközön, a fotókkal, videókkal és beállításokkal együtt. A szerver megőriz egy másolatot a visszaállítás előttről, amelyet a Beállítások > Adatok alatt hozhatsz vissza. Egy későbbi visszaállítás lecseréli ezt a másolatot.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Törli ezeket erről az eszközről, a fotókkal, videókkal és beállításokkal együtt. Sehol nem marad másolat, ezért előbb exportálj mentést, ha még szükséged lehet rájuk.",
+  "Does this time look right?": "Jó ez az idő?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "Az óra {0} időt mutat, de a rögzített sorozatok általában kb. {1} percig tartanak. Bekapcsolva maradt?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "Az óra {0} időt mutat, de a rögzített sorozatok általában kb. {1} percig tartanak. Az edzés után rögzítetted?",
+  "Real duration": "Valós időtartam",
+  "Saving this time stops the clock.": "Az idő mentése megállítja az órát.",
+  "Save this time": "Idő mentése",
+  "The clock is right": "Az idő jó",
 }

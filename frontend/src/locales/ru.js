@@ -4029,4 +4029,11 @@ export default {
   "Export a backup first": "Сначала экспортировать копию",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Удаляет это из вашего профиля на сервере и со всех устройств, где выполнен вход, вместе с фото, видео и настройками. Сервер хранит одну копию до сброса, её можно вернуть в разделе Настройки > Данные. Следующий сброс заменяет эту копию.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Удаляет это с этого устройства, вместе с фото, видео и настройками. Копия нигде не сохраняется, поэтому сначала экспортируйте резервную копию, если они могут понадобиться.",
+  "Does this time look right?": "Время указано верно?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "Секундомер показывает {0}, но записанные подходы обычно занимают около {1} мин. Он остался включённым?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "Секундомер показывает {0}, но записанные подходы обычно занимают около {1} мин. Вы записали тренировку уже после неё?",
+  "Real duration": "Фактическая длительность",
+  "Saving this time stops the clock.": "После сохранения этого времени секундомер остановится.",
+  "Save this time": "Сохранить это время",
+  "The clock is right": "Время верное",
 }
