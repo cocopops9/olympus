@@ -16,7 +16,7 @@ export const STATS_CARDS = [
   { id: 'effort', icon: 'gauge', tone: 'yellow', name: () => t('Effort'), desc: () => t('How close to failure you train') },
   { id: 'structural', icon: 'layout', tone: 'teal', name: () => t('Structural balance'), desc: () => t('Which lift is holding back the rest') },
   { id: 'photos', icon: 'image', tone: 'indigo', name: () => t('Progress photos'), desc: () => t('Your workout photos by date, with a before and after') },
-  { id: 'recent', icon: 'history', tone: 'mint', name: () => t('Recent workouts'), desc: () => t('Your last six sessions') },
+  { id: 'recent', icon: 'history', tone: 'mint', name: () => t('Recent workouts'), desc: () => t('Your latest sessions') },
 ]
 export const STATS_IDS = STATS_CARDS.map(c => c.id)
 

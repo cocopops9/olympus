@@ -86,11 +86,10 @@ export const SCREEN_TOURS = {
   },
   stats: {
     kind: 'analysis',
-    ready: '.stats-mode',
+    ready: '.stats-chap',
     steps: () => [
-      { id: 'mode', target: '.stats-mode', scroll: true, text: t('Simple shows the essentials in plain words. Switch to Detailed for every chart and number. Tap ⓘ next to a title to learn what a card shows.') },
-      { id: 'chapters', target: '.stats-chap-tabs', need: true, text: t('The chapters group your statistics: tap one to see its cards.') },
-      { id: 'pick', target: '[data-tour="stats-pick"]', need: true, text: t('Here you choose which statistics to keep on the page.') },
+      { id: 'chapters', target: '.stats-chap', scroll: true, text: t('The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.') },
+      { id: 'pick', target: '[data-tour="stats-pick"]', need: true, text: t('Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.') },
     ],
   },
   library: {
