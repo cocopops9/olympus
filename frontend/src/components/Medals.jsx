@@ -19,7 +19,6 @@ import { medalModel, onMedalModel, refreshMedalTargets } from '../lib/medal-targ
 import { socialReady } from '../lib/social.js'
 import { fetchReferral } from '../lib/referral.js'
 import { shareStory } from '../lib/story-card.js'
-import { medalSound } from '../lib/sound.js'
 import { MOBILE } from '../lib/mobile.js'
 import { inviteSheet } from './Community.jsx'
 import { coachGoalsSheet } from './CoachGoals.jsx'
@@ -111,36 +110,20 @@ let showCelebration = null
 export const celebrate = list => showCelebration?.(list)
 
 /*
- * How a medal is celebrated grows with its tier, and none of it has to be answered: it plays and
- * leaves by itself, a tap sends it away sooner, and a tap on the medal opens what it is.
- *   bronze, silver   the medal pops up in the middle of the screen with a burst of sparks, then
- *                    flies up into a banner at the top (silver with a glint and a little confetti)
- *   gold             the same, with more confetti
- *   diamond          the medal takes the middle of the screen, with rays and confetti
- *   olympian         the same, larger: a flash, a shockwave, two wheels of rays, a golden rain
- * The pop of the three lower tiers lets nothing stop: it cannot be touched and is gone in 1.5 s.
- * Until 2026-11-21 bronze and silver were only the banner, silent and without the pop, and were
- * easy to miss after a workout. `stay` is how long it stays, in milliseconds; `confetti` how many
- * pieces fall; `sparks` how many fly out of the pop. Every tier has a sound of its own in the
- * Greek manner, each grander than the one below (lib/medal-sounds.js).
+ * Telos (docs/dev/TELOS.md, "Calm by default. Only records celebrate"): every medal is the same
+ * quiet glass banner at the top, whatever its tier. No pop in the middle of the screen, no sparks,
+ * no confetti, no stage, no fanfare. It leaves by itself, a tap sends it away sooner, and a tap
+ * on the medal opens what it is. The tier still shows, in the medal's own metal and in its name.
+ * Until Telos the celebration grew with the tier, up to a full-screen golden rain with a sound of
+ * its own (git log -- src/components/Medals.jsx).
  */
-export const CELEBRATION = {
-  bronze: { kind: 'banner', stay: 4200, confetti: 0, sparks: 10 },
-  silver: { kind: 'banner', stay: 4800, confetti: 12, sparks: 12 },
-  gold: { kind: 'banner', stay: 5400, confetti: 22, sparks: 14 },
-  diamond: { kind: 'stage', stay: 6000, confetti: 44, sparks: 0 },
-  olympian: { kind: 'stage', stay: 7000, confetti: 84, sparks: 0 },
-}
+const CALM = { kind: 'banner', stay: 4200, confetti: 0, sparks: 0 }
+export const CELEBRATION = { bronze: CALM, silver: CALM, gold: CALM, diamond: CALM, olympian: CALM }
 export const celebrationOf = m => CELEBRATION[m?.tier] || CELEBRATION.bronze
 
-const CONFETTI = ['#f2b51c', '#ffe08a', '#ffffff', '#ff9f0a', '#c98c0a']
-// Silver's confetti is of its own metal.
-const CONFETTI_OF = { silver: ['#d7dce4', '#ffffff', '#aeb6c2', '#eef1f5'] }
-
-/** The celebration of the medals just earned, one after the other (see CELEBRATION). */
+/** The banner for the medals just earned, one after the other. */
 export function MedalCelebration() {
   const [queue, setQueue] = useState([])
-  const sound = useStore(s => s.S.sound)
   useEffect(() => {
     showCelebration = list => setQueue(q => [...q, ...list])
     // The browser demo shows the celebration on demand (for screenshots and tests).
@@ -152,27 +135,15 @@ export function MedalCelebration() {
   const next = () => setQueue(q => q.slice(1))
   useEffect(() => {
     if (!m) return
-    medalSound(sound, m.tier)
     const tm = setTimeout(next, how.stay)
     return () => clearTimeout(tm)
   }, [m?.id])   // eslint-disable-line react-hooks/exhaustive-deps
-  const confetti = useMemo(() => Array.from({ length: how.confetti }, (_, i) => ({
-    left: Math.random() * 100, delay: Math.random() * (how.kind === 'stage' ? 1.2 : 0.5), dur: 1.8 + Math.random() * 1.8, rot: Math.random() * 360,
-    color: (CONFETTI_OF[m?.tier] || CONFETTI)[i % (CONFETTI_OF[m?.tier] || CONFETTI).length],
-  })), [m?.id])   // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null
   const open = e => { e.stopPropagation(); setQueue([]); medalSheet(m) }
-  const fall = how.confetti > 0 && <div className="mdl-confetti" aria-hidden="true">{confetti.map((c, i) => <i key={i} style={{ left: c.left + '%', animationDelay: c.delay + 's', animationDuration: c.dur + 's', background: c.color, transform: `rotate(${c.rot}deg)` }} />)}</div>
   const more = queue.length - 1
-
-  if (how.kind === 'banner') return <div className={'mdl-cele mdl-cele-banner tier-' + m.tier} key={m.id} role="status" aria-live="polite" style={{ '--stay': how.stay + 'ms' }}>
-    <div className="mdl-pop" aria-hidden="true">
-      <span className="mdl-sparks">{Array.from({ length: how.sparks }, (_, i) => <i key={i} style={{ '--a': Math.round(i * 360 / how.sparks) + 'deg' }} />)}</span>
-      <MedalBadge m={m} size={112} glow />
-    </div>
-    {fall}
+  return <div className={'mdl-cele mdl-cele-banner tier-' + m.tier} key={m.id} role="status" aria-live="polite" style={{ '--stay': how.stay + 'ms' }}>
     <button type="button" className="mdl-banner" onClick={open}>
-      <MedalBadge m={m} size={52} glow />
+      <MedalBadge m={m} size={44} />
       <span className="mdl-banner-t">
         <span className="mdl-burst-k">{t('New medal!')}{more > 0 ? ' +' + more : ''}</span>
         <b>{m.title}</b>
@@ -180,24 +151,6 @@ export function MedalCelebration() {
       </span>
       <span className="mdl-banner-x" role="button" aria-label={t('Close')} onClick={e => { e.stopPropagation(); next() }}><Icon name="xmark" /></span>
     </button>
-  </div>
-
-  return <div className={'mdl-cele mdl-cele-stage tier-' + m.tier} key={m.id} role="status" aria-live="polite" style={{ '--stay': how.stay + 'ms' }} onClick={next}>
-    <div className="mdl-stage-glow" aria-hidden="true" />
-    {m.tier === 'olympian' && <div className="mdl-stage-flash" aria-hidden="true" />}
-    {fall}
-    <div className="mdl-stage">
-      <div className="mdl-stage-medal" onClick={open}>
-        <span className="mdl-rays" aria-hidden="true" />
-        {m.tier === 'olympian' && <span className="mdl-rays two" aria-hidden="true" />}
-        {m.tier === 'olympian' && <span className="mdl-shock" aria-hidden="true" />}
-        <MedalBadge m={m} size={m.tier === 'olympian' ? 172 : 148} glow />
-      </div>
-      <div className="mdl-burst-k">{t('New medal!')}{more > 0 ? ' +' + more : ''}</div>
-      <div className="mdl-tier">{tierName(m.tier)}</div>
-      <h2>{m.title}</h2>
-      {m.fun ? <p className="mdl-fun big">{m.fun}</p> : <p className="mdl-stage-d">{m.desc}</p>}
-    </div>
   </div>
 }
 

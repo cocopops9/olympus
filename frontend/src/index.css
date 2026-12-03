@@ -2745,3 +2745,8 @@ body::before{
 .w-ring-track{fill:none;stroke:var(--fill);stroke-width:7}
 .w-ring-fill{fill:none;stroke:var(--green);stroke-width:7;stroke-linecap:round}
 .w-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-inline-end:5px;vertical-align:1px}
+/* the workout's time and volume tiles are glass like every card */
+.wstat{background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi)}
+/* the finish summary's records (sheets.jsx): the record gold, the one colour that celebrates */
+.fin-pr{color:var(--record);font-weight:600}
+.tile.fin-rec .v{color:var(--record)}

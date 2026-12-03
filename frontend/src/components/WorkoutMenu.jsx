@@ -4,7 +4,7 @@ import { t } from '../lib/i18n.js'
 import { fmtRest } from '../lib/duration.js'
 import { sessionNoProg } from '../lib/session-noprog.js'
 import Icon from './Icon.jsx'
-import Meander from './Meander.jsx'
+import { chironSheet } from './Chiron.jsx'
 import { Section, Row, Switch } from './ui.jsx'
 
 // The workout header's ⋯, as one page in the gold on black of Settings → Workout (.wset) rather
@@ -54,7 +54,6 @@ export function WorkoutMenu({ actions, close }) {
       <Icon name="pencil" className="wmenu-pen" />
     </button>
     <div className="wmenu-sub">{t('{0} exercises', A.entries.length)}</div>
-    <Meander id="wmenu-key" className="wmenu-key" />
 
     {onMarkAllDone && <button type="button" className="btn primary wmenu-done" onClick={run(onMarkAllDone)}>
       <Icon name="checkCircle" />{t('Mark all sets done')}
@@ -93,6 +92,9 @@ export function WorkoutMenu({ actions, close }) {
         <Switch aria-label={t('Don’t count for progression')} checked={sessionNoProg(A)} onChange={() => onToggleNoProg()} />
       </Row>}
       <Row icon="gear" title={t('Workout settings')} subtitle={settingsSummary(S)} accessory="chevron" onClick={run(onSettings)} />
+      {/* Telos: the workout coach (rest before the next set, voice mode), from here rather than
+          asleep in the page. Not while a saved workout is being edited or logged after the fact. */}
+      {!A.backfill && !A.editingWorkoutId && <Row icon="sparkles" title={t('Coach')} accessory="chevron" onClick={run(chironSheet)} />}
     </Section>
 
     {onDiscard && <button type="button" className="wmenu-discard" onClick={run(onDiscard)}>

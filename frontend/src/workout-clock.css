@@ -55,3 +55,8 @@
   100%{transform:translateY(0) rotate(180deg)}
 }
 @media (prefers-reduced-motion:reduce){.kronos-glass{animation:none}}
+/* Telos: the glyph tile that took the medallions' place */
+.wstat-i{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:var(--acc-soft);color:var(--acc);font-size:20px}
+.wstat.time.paused .wstat-i{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
+@media (max-width:359px){.wstat-i{width:34px;height:34px;font-size:18px}}

@@ -48,7 +48,7 @@ describe('the workout ⋯ sheet', () => {
     expect(all('.sect-t').map(h => h.textContent)).toEqual(['Add', 'Layout', 'This workout'])
     expect(all('.wmenu-tile').map(b => b.textContent)).toEqual(['Add exercise', 'Add routine'])
     expect(all('[role="radio"]').map(b => b.textContent)).toEqual(['Cards', 'List', 'Compact', 'Focus'])
-    expect(all('.wmenu .lrow-t').map(t => t.textContent)).toEqual(['Add session note', 'Don’t count for progression', 'Workout settings'])
+    expect(all('.wmenu .lrow-t').map(t => t.textContent)).toEqual(['Add session note', 'Don’t count for progression', 'Workout settings', 'Coach'])
     expect(row('Workout settings').querySelector('.lrow-s').textContent).toBe('1:30 rest · Silent')
     expect(q('.wmenu-discard').textContent).toBe('Discard workout')
     expect(q('.wmenu-done')).toBeNull()

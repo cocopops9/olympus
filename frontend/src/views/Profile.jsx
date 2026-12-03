@@ -13,7 +13,6 @@ import { socialReady, fetchProfile, socialErrorText, runsServer } from '../lib/s
 import { streakWeeks } from '../lib/history.js'
 import { Button, Segmented, Section, Row } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
 import { Avatar, Name, avatarSheet, PostCard, profileSheet, connectionsSheet, composeSheet, POSTED_EVENT } from '../components/Social.jsx'
 import { useSocial } from '../store/useSocial.js'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
@@ -208,10 +207,11 @@ export default function Profile() {
 
   return <div className="narrow">
     <div className="hdr">
-      <div><h1>{t('Profile')}</h1></div>
+      {/* Telos: You, reached from the avatar on every tab screen. Two actions only: the calendar
+          and Settings, which carries the connection-problem dot here too. The medals are one
+          card down (MedalsCard), and the theme lives in Settings → Look. */}
+      <div><h1>{t('You')}</h1></div>
       <div className="hdr-actions">
-        <button className="iconbtn" data-tour="medals" onClick={() => nav('/medals')} aria-label={t('Medals')}><Icon name="medal" /></button>
-        <ThemeToggle />
         <button className="iconbtn" onClick={() => calendarSheet()} aria-label={t('Calendar')}><Icon name="calendar" /></button>
         <button className="iconbtn" data-tour="settings" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}>
           <Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}
