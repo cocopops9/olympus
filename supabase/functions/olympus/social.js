@@ -72,6 +72,8 @@ const num = (v, min, max) => {
 const int = (v, min, max) => Math.round(num(v, min, max));
 const rid = n => crypto.randomBytes(n).toString('base64url');
 const ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
+// A logged workout's id, as a post records the workout it publishes; null for anything else.
+const widOf = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : null);
 
 export class SocialError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code; }
@@ -642,7 +644,7 @@ export function createSocial({ dataDir = '.', write, users, now = () => Date.now
       // `wid`: the logged workout the post is made from (the app posts every finished workout,
       // and retries while offline). A second post of the same workout returns the first one, so a
       // retry whose answer was lost, or a second device posting the same queue, never doubles it.
-      const wid = typeof body?.wid === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(body.wid) ? body.wid : null;
+      const wid = widOf(body?.wid);
       if (wid) {
         const had = doc.posts.find(x => x.uid === viewer.id && x.wid === wid);
         if (had) return view(had, viewer);
@@ -676,9 +678,17 @@ export function createSocial({ dataDir = '.', write, users, now = () => Date.now
 
     // The author changes a post: its text, its photos (kept, removed or added; a removed photo is
     // deleted), and the workout summary (a renamed workout). What is not sent stays as it was.
+    // `wid` links a post made before every post was a published workout (one written by hand,
+    // with a copy of a workout's card) to that logged workout, once: a post already linked keeps
+    // its workout, and a workout already published elsewhere is refused, so a workout is never
+    // the source of two posts.
     editPost(viewer, body) {
       const p = findPost(viewer, str(body?.id, 40));
       if (p.uid !== viewer.id) throw new SocialError(403, 'only the author can change a post', 'forbidden');
+      const link = body?.wid !== undefined ? widOf(body.wid) : null;
+      if (body?.wid !== undefined && !link) throw new SocialError(400, 'bad workout id', 'bad-wid');
+      if (link && p.wid && p.wid !== link) throw new SocialError(409, 'this post already belongs to another workout', 'linked');
+      if (link && doc.posts.some(x => x !== p && x.uid === viewer.id && x.wid === link)) throw new SocialError(409, 'this workout is already published', 'published');
       const text = body?.text !== undefined ? str(body.text, LIMITS.postText) : (p.text || '');
       const workout = body?.workout !== undefined ? cleanWorkout(body.workout) : (p.workout || null);
       let photos = p.photos || [];
@@ -702,6 +712,7 @@ export function createSocial({ dataDir = '.', write, users, now = () => Date.now
       if (video) { doc.photos[video.id].postId = p.id; p.video = video; } else delete p.video;
       if (song) p.song = song; else delete p.song;
       p.text = text;
+      if (link) p.wid = link;
       if (workout) p.workout = workout; else delete p.workout;
       if (photos.length) p.photos = photos; else delete p.photos;
       dropPhotos(gone);

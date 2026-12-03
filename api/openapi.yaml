@@ -3161,6 +3161,13 @@ paths:
                 text: { type: string, maxLength: 1000 }
                 photos: { type: array, maxItems: 4, items: { type: string } }
                 workout: { $ref: '#/components/schemas/PostWorkout' }
+                wid:
+                  type: string
+                  pattern: '^[A-Za-z0-9_-]{1,40}$'
+                  description: |
+                    Links a post that has no workout id yet to the logged workout it publishes.
+                    409 when the post already belongs to another workout, or another post of
+                    the author already publishes this one.
             example: { id: "aB3dE5fG7", text: "New bench PR!", photos: ["k2j3h4g5f6d7"] }
       responses:
         '200':

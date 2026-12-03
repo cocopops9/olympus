@@ -128,7 +128,8 @@ export const fetchDiscover = before => api('/api/social/discover' + q({ before }
 // out it stays as it is.
 export const createPost = ({ text, workout, photos, wid, song, video }) => post('/api/social/posts', { text, workout, photos: photos && photos.length ? photos : undefined, wid, song: song || undefined, video: video || undefined }).then(r => r.post)
 // `video`: { id, secs } to set it, null to take it off, left out to keep it.
-export const editPost = ({ id, text, photos, workout, song, video }) => post('/api/social/posts/edit', { id, text, photos, workout, song, video }).then(r => r.post)
+// `wid`: links a post that has no workout id yet to the logged workout it publishes (lib/post-link.js).
+export const editPost = ({ id, text, photos, workout, song, video, wid }) => post('/api/social/posts/edit', { id, text, photos, workout, song, video, wid }).then(r => r.post)
 export const deletePost = id => post('/api/social/posts/delete', { id })
 export const setLike = (id, like, kind = 'heart') => post('/api/social/posts/like', { id, like, kind }).then(r => { if (like) track('post.like'); return r.post })
 export const addComment = (id, text) => post('/api/social/posts/comment', { id, text }).then(r => { track('post.comment'); return r.post })

@@ -2,7 +2,6 @@
 // avatars, a post with its photos, likes and comments, a person row with a follow button, and
 // the sheets for writing a post, editing your profile (bio, private, notifications, blocked
 // people), viewing a photo and listing followers.
-import { track } from '../lib/telemetry.js'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -12,12 +11,12 @@ import { fmtAgo, fmtDate, fmtDur, fmtNum } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
 import { speedUnitOf } from '../lib/speed.js'
 import {
-  initialsOf, hueOf, workoutPostSummary, createPost, deletePost, setLike, addComment,
+  initialsOf, hueOf, workoutPostSummary, fetchPost, deletePost, setLike, addComment,
   deleteComment, setFollow, saveProfile, fetchConnections, socialErrorText, followLabel,
   uploadPhoto, photoBlob, fetchBlocked, setBlock, fetchMuted, setMute, removeFollower, avatarUrl, runsServer,
 } from '../lib/social.js'
 import { preparePhoto, prepareAvatar } from '../lib/social-photo.js'
-import { Button, MediaTile, TextArea, TextField, SelectRow, Section, Row, Switch } from './ui.jsx'
+import { Button, MediaTile, TextArea, TextField, Section, Row, Switch } from './ui.jsx'
 import Icon from './Icon.jsx'
 import SetValue from './SetValue.jsx'
 import { AccountSection } from './AccountEdit.jsx'
@@ -26,10 +25,8 @@ import { VideoField, PostVideo } from './Video.jsx'
 import '../social.css'
 
 /** Fired on window with the new post as `detail` whenever this device publishes one. */
-import { POSTED_EVENT, autoPostOn, forgetPost, flushPosts, postDetails, setPostDetails } from '../lib/auto-post.js'
-import { editCompletedSession } from '../lib/session-edit.js'
-import { closeThenNav } from '../lib/nav.js'
-import { workoutDurationSheet } from '../sheets.jsx'
+import { POSTED_EVENT, autoPostOn, forgetPost, flushPosts, postDetails, setPostDetails, postState } from '../lib/auto-post.js'
+import { workoutDetailSheet, WorkoutRow } from '../sheets.jsx'
 import { GOD_AVATARS, godFor, avatarUrl as godAvatarUrl } from '../lib/god-avatars.js'
 export { POSTED_EVENT }
 const MAX_PHOTOS = 4
@@ -292,12 +289,12 @@ export function PostCard({ post, onChange, onDelete, commentsOpen = false }) {
   const removeComment = async c => {
     try { replace(await deleteComment(post.id, c.id)) } catch (e) { fail(e) }
   }
-  const dropPost = async () => {
+  const dropPost = async ({ unpublished = false } = {}) => {
     try {
       await deletePost(post.id)
-      // An auto-posted workout is not posted again once its post is deleted.
+      // A workout taken out of the feed stays unpublished: it is not posted again on its own.
       if (post.wid) useStore.getState().update(s => { if (s.wposts && post.wid in s.wposts) s.wposts = { ...s.wposts, [post.wid]: '-' } })
-      onDelete?.(post); toast(t('Post deleted'))
+      onDelete?.(post); toast(unpublished ? t('Removed from the feed') : t('Post deleted'))
     } catch (e) { fail(e) }
   }
   const remove = () => {
@@ -306,11 +303,12 @@ export function PostCard({ post, onChange, onDelete, commentsOpen = false }) {
       title: t('Delete post?'), message: t('It disappears from every feed. Your workout itself stays in your history.'),
       confirmText: t('Delete'), onConfirm: dropPost,
     })
-    // Your own workout's post: the post alone, or the workout with it.
+    // A post is your workout, published: take it out of the feed (the workout stays, unpublished),
+    // or delete the workout, which takes its post with it.
     useUI.getState().openSheet(close => <>
       <h3>{t('Delete')}</h3>
-      <p className="muted">{t('Delete only the post, or the workout as well? A deleted workout is gone from your history for good.')}</p>
-      <Button variant="danger" onClick={() => { close(); dropPost() }}>{t('Delete post only')}</Button>
+      <p className="muted">{t('Remove the workout from the feed and keep it in your history, or delete the workout for good?')}</p>
+      <Button variant="danger" onClick={() => { close(); dropPost({ unpublished: true }) }}>{t('Remove from feed')}</Button>
       <div style={{ height: 8 }} />
       <Button variant="danger" onClick={() => {
         close()
@@ -322,7 +320,7 @@ export function PostCard({ post, onChange, onDelete, commentsOpen = false }) {
         flushPosts().catch(() => {})
         onDelete?.(post)
         toast(t('Workout deleted'))
-      }}>{t('Delete post and workout')}</Button>
+      }}>{t('Delete workout')}</Button>
       <div style={{ height: 8 }} />
       <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
     </>, { kind: 'center' })
@@ -336,8 +334,10 @@ export function PostCard({ post, onChange, onDelete, commentsOpen = false }) {
         <div className="post-name"><Name user={post.author} /></div>
         <div className="post-ago">{fmtAgo(post.ts)}</div>
       </button>
+      {/* Your post is your workout: its pencil opens the very sheet the workout has in your
+          history, with everything that can be changed there, the post's words and photos included. */}
       {post.mine && post.wid && useStore.getState().S.workouts.some(w => w.id === post.wid) && <button className="iconbtn"
-        onClick={() => postEditorSheet(useStore.getState().S.workouts.find(w => w.id === post.wid), { text: post.text, photos: post.photos, song: post.song || null, video: post.video || null }, { withWorkout: true })}
+        onClick={() => workoutDetailSheet(useStore.getState().S.workouts.find(w => w.id === post.wid), { returnTo: '/home' })}
         aria-label={t('Edit post')}><Icon name="pencil" /></button>}
       {post.mine && <button className="iconbtn" onClick={remove} aria-label={t('Delete post')}><Icon name="trash" /></button>}
     </div>
@@ -414,88 +414,21 @@ function PhotoInputs({ fileRef, camRef, onFiles }) {
   </>
 }
 
-function Composer({ close, workout, onPosted }) {
+/**
+ * "New post": a post is one of your workouts, published to the feed, so writing one starts from
+ * the workout. The ones not in the feed yet are listed, newest first; picking one opens its
+ * post (title, description, photos, video, song), which publishes it.
+ */
+function PublishPicker({ close }) {
   const S = useStore(s => s.S)
-  const recent = S.workouts.slice(-12).reverse()
-  const [text, setText] = useState('')
-  const [pick, setPick] = useState(() => (workout ? workout.id || '__given' : ''))
-  // { key, preview (data URL), id (once uploaded) | null, failed }
-  const [photos, setPhotos] = useState([])
-  const [song, setSong] = useState(null)
-  // { id, secs, url }: a post has photos or a video, never both.
-  const [video, setVideo] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const ref = useRef(null)
-  const fileRef = useRef(null)
-  const camRef = useRef(null)
-  useEffect(() => { ref.current?.focus() }, [])
-  const chosen = workout && (pick === (workout.id || '__given')) ? workout : recent.find(w => w.id === pick) || null
-  const summary = chosen ? summaryOf(chosen, S) : null
-  const options = [
-    { value: '', label: t('No workout') },
-    ...(workout && !recent.some(w => w.id === workout.id) ? [{ value: workout.id || '__given', label: workout.name || t('Workout') }] : []),
-    ...recent.map(w => ({ value: w.id, label: `${w.name || t('Workout')} · ${fmtDate(w.d, true)}` })),
-  ]
-  const uploading = photos.some(p => !p.id && !p.failed)
-  const ready = photos.filter(p => p.id).map(p => p.id)
-  const empty = !text.trim() && !summary && !ready.length && !video
-
-  // Each picked photo is scaled, re-encoded and uploaded at once, so Post only sends ids.
-  const addPhotos = async files => {
-    const room = MAX_PHOTOS - photos.length
-    const list = [...files].slice(0, Math.max(0, room))
-    if (files.length > room) toast(tn('Up to {0} photo per post.', 'Up to {0} photos per post.', MAX_PHOTOS))
-    for (const file of list) {
-      const key = Math.random().toString(36).slice(2)
-      let data
-      try { data = await preparePhoto(file) } catch (e) { fail(e); continue }
-      setPhotos(ps => [...ps, { key, preview: data, id: null, failed: false }])
-      uploadPhoto(data).then(
-        id => setPhotos(ps => ps.map(p => (p.key === key ? { ...p, id } : p))),
-        e => { fail(e); setPhotos(ps => ps.filter(p => p.key !== key)) })
-    }
-  }
-  const submit = async () => {
-    if (busy || uploading || empty) return
-    setBusy(true)
-    try {
-      const post = await createPost({ text: text.trim(), workout: summary, photos: ready, song, video: video ? { id: video.id, secs: video.secs } : undefined })
-      track('post.create')
-      close()
-      toast(t('Posted to your feed'))
-      onPosted?.(post)
-      // The feed listens for this, so a post written from a workout sheet shows up on Home too.
-      window.dispatchEvent(new CustomEvent(POSTED_EVENT, { detail: post }))
-    } catch (e) { fail(e); setBusy(false) }
-  }
+  const unpublished = S.workouts.filter(w => w?.id && (w.entries || []).length && !['posted', 'waiting'].includes(postState(S, w).state))
+  const list = unpublished.slice(-30).reverse()
   return <>
-    <h3>{t('New post')}</h3>
-    <textarea ref={ref} className="field area" rows={4} maxLength={1000} value={text} placeholder={t('How did training go?')} onChange={e => setText(e.target.value)} />
-    {photos.length > 0 && <div className="cmp-phs">
-      {photos.map(p => <div key={p.key} className={'cmp-ph' + (p.id ? '' : ' busy')}>
-        <img src={p.preview} alt="" />
-        <button className="cmp-ph-x" onClick={() => setPhotos(ps => ps.filter(x => x.key !== p.key))} aria-label={t('Remove photo')}><Icon name="xmark" /></button>
-      </div>)}
-    </div>}
-    <div style={{ height: 10 }} />
-    <PhotoInputs fileRef={fileRef} camRef={camRef} onFiles={addPhotos} />
-    {video?.id && <div className="cmp-video"><VideoField value={video} onChange={setVideo} /></div>}
-    {song?.id && <div className="cmp-song"><SongField value={song} onChange={setSong} /></div>}
-    <div className="media-tiles">
-      <MediaTile icon="camera" tint="blue" label={t('Camera')} aria-label={t('Take a photo')} disabled={photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => camRef.current?.click()} />
-      <MediaTile icon="image" tint="green" label={t('Photos')} aria-label={photos.length ? t('Add another photo') : t('Add photos')} disabled={photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => fileRef.current?.click()} />
-      {!video?.id && <VideoField tile value={video} onChange={setVideo} disabled={photos.length > 0} />}
-      {!song?.id && <SongField tile value={song} onChange={setSong} />}
-    </div>
-    <div style={{ height: 10 }} />
-    {recent.length > 0 || workout
-      ? <SelectRow icon="dumbbell" title={t('Attach a workout')} value={pick} options={options} onChange={setPick} sheetTitle={t('Attach a workout')} />
-      : <p className="small muted">{t('Finish a workout to attach it to a post.')}</p>}
-    {summary && <div style={{ marginTop: 10 }}><WorkoutSummary workout={summary} limit={3} /></div>}
-    <div style={{ height: 12 }} />
-    <Button variant="primary" icon="share" disabled={busy || uploading || empty} onClick={submit}>
-      {uploading ? t('Uploading photos…') : t('Post')}
-    </Button>
+    <h3>{t('Publish a workout')}</h3>
+    <p className="small muted" style={{ marginBottom: 10 }}>{t('A post is one of your workouts, published to the feed. Pick the one to publish.')}</p>
+    {list.length
+      ? <div className="list">{list.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { close(); postEditorSheet(w) }} />)}</div>
+      : <p className="small muted">{S.workouts.length ? t('All your workouts are already in the feed.') : t('Finish a workout to publish it.')}</p>}
   </>
 }
 /* ---------------- a workout's own post: title, description, photos ---------------- */
@@ -517,6 +450,9 @@ export function PostEditor({ w, initial = null, onSaved }) {
   const S = useStore(s => s.S)
   const rec = S.workouts.find(x => x.id === w.id) || w
   const pending = postDetails(S, w)
+  // In the feed already (or on its way): saving changes the post. Otherwise saving publishes it.
+  const live = ['posted', 'waiting'].includes(postState(S, rec).state)
+  const postId = postState(S, rec).id || null
   const [title, setTitle] = useState(rec.name || '')
   const [text, setText] = useState(pending?.text ?? initial?.text ?? '')
   const [photos, setPhotos] = useState(() => (pending?.photos ?? initial?.photos ?? []).map(id => ({ key: id, id, preview: null })))
@@ -530,6 +466,21 @@ export function PostEditor({ w, initial = null, onSaved }) {
   const [dirty, setDirty] = useState(false)
   const fileRef = useRef(null)
   const camRef = useRef(null)
+  // Opened from the workout rather than from its post: what the feed shows is read first, so the
+  // editor starts from it and a save never blanks the description or drops the photos.
+  const [loading, setLoading] = useState(() => !initial && !pending && !!postId)
+  useEffect(() => {
+    if (!loading) return
+    let on = true
+    fetchPost(postId).then(p => {
+      if (!on || !p) return
+      setText(p.text || '')
+      setPhotos((p.photos || []).map(id => ({ key: id, id, preview: null })))
+      setSongState(p.song ?? null)
+      setVideoState(p.video ?? null)
+    }, () => {}).finally(() => { if (on) setLoading(false) })
+    return () => { on = false }
+  }, [])
   const uploading = photos.some(p => !p.id)
   const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false
   // What was written is never lost: when the editor goes away unsaved (Done on the finish summary,
@@ -587,7 +538,7 @@ export function PostEditor({ w, initial = null, onSaved }) {
     <div className="pe-h"><Icon name="share" />{t('Your post')}</div>
     <input className="input pe-title" maxLength={80} value={title} placeholder={t('Title')} aria-label={t('Title')}
       onChange={e => change(setTitle)(e.target.value)} />
-    <textarea className="field area" rows={3} maxLength={1000} value={text} placeholder={t('How did training go?')}
+    <textarea className="field area" rows={3} maxLength={1000} value={text} placeholder={loading ? '…' : t('How did training go?')} disabled={loading}
       aria-label={t('Description')} onChange={e => change(setText)(e.target.value)} />
     {photos.length > 0 && <div className="cmp-phs">
       {photos.map(p => <div key={p.key} className={'cmp-ph' + (p.id ? '' : ' busy')}>
@@ -599,53 +550,33 @@ export function PostEditor({ w, initial = null, onSaved }) {
     {video?.id && <div className="pe-video"><VideoField value={video} onChange={v => { setSaved(false); setDirty(true); setVideoTouched(true); setVideoState(v) }} /></div>}
     {song?.id && <div className="pe-song"><SongField value={song} onChange={v => { setSaved(false); setDirty(true); setSongTouched(true); setSongState(v) }} /></div>}
     <div className="media-tiles">
-      <MediaTile icon="camera" tint="blue" label={t('Camera')} aria-label={t('Take a photo')} disabled={photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => camRef.current?.click()} />
-      <MediaTile icon="image" tint="green" label={t('Photos')} aria-label={photos.length ? t('Add another photo') : t('Add photos')} disabled={photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => fileRef.current?.click()} />
-      {!video?.id && <VideoField tile value={video} disabled={photos.length > 0} onChange={v => { setSaved(false); setDirty(true); setVideoTouched(true); setVideoState(v) }} />}
-      {!song?.id && <SongField tile value={song} onChange={v => { setSaved(false); setDirty(true); setSongTouched(true); setSongState(v) }} />}
+      <MediaTile icon="camera" tint="blue" label={t('Camera')} aria-label={t('Take a photo')} disabled={loading || photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => camRef.current?.click()} />
+      <MediaTile icon="image" tint="green" label={t('Photos')} aria-label={photos.length ? t('Add another photo') : t('Add photos')} disabled={loading || photos.length >= MAX_PHOTOS || !!video?.id} onClick={() => fileRef.current?.click()} />
+      {!video?.id && <VideoField tile value={video} disabled={loading || photos.length > 0} onChange={v => { setSaved(false); setDirty(true); setVideoTouched(true); setVideoState(v) }} />}
+      {!song?.id && !loading && <SongField tile value={song} onChange={v => { setSaved(false); setDirty(true); setSongTouched(true); setSongState(v) }} />}
     </div>
-    <Button variant="primary" icon={saved ? 'check' : undefined} disabled={uploading || saved} onClick={save}>
-      {uploading ? t('Uploading photos…') : saved ? t('Post saved') : t('Save post')}
+    <Button variant="primary" icon={saved ? 'check' : live ? undefined : 'globe'} disabled={uploading || saved || loading} onClick={save}>
+      {uploading ? t('Uploading photos…') : saved ? t('Post saved') : live ? t('Save post') : t('Publish to feed')}
     </Button>
   </div>
 }
 
 /**
- * The workout behind a post, from the post's pencil in the feed: what was done (the exercises,
- * their sets, weights and reps, added or taken out) and how long it took. The exercises open in
- * the workout screen's editor (lib/session-edit.js), which comes back to the feed on Save; the
- * duration in its own sheet over this one. The post's card follows either edit on its own
- * (lib/auto-post.js stalePosts).
+ * The post of logged workout `w` in a sheet of its own: its words, photos, video and song. For a
+ * workout not in the feed, saving publishes it.
  */
-export function PostWorkoutRows({ w, close }) {
-  const rec = useStore(s => s.S.workouts.find(x => x.id === w.id)) || w
-  const busy = useStore(s => !!s.S.active)
-  const card = workoutPostSummary(rec)
-  const editSets = () => {
-    if (useStore.getState().S.active) { toast(t('Finish the current workout first.')); return }
-    try { useStore.getState().update(state => { editCompletedSession(state, rec, { returnTo: '/home' }) }); closeThenNav(close, '/workout') }
-    catch (e) { toast(t(e.message)) }
-  }
-  return <Section title={t('Workout')} footer={busy ? t('Finish the current workout first.') : null} className="pe-wk">
-    <Row icon="dumbbell" title={t('Edit workout')} subtitle={[t('{0} exercises', card.exercises.length), t('{0} sets', card.sets)].join(' · ')}
-      accessory="chevron" onClick={busy ? undefined : editSets} />
-    <Row icon="stopwatch" title={t('Change duration')} value={fmtDur(card.durMs)} accessory="chevron" onClick={() => workoutDurationSheet(rec)} />
-  </Section>
-}
+export const postEditorSheet = (w, initial) => useUI.getState().openSheet(close => {
+  const live = ['posted', 'waiting'].includes(postState(useStore.getState().S, w).state)
+  return <>
+    <h3>{live ? t('Edit post') : t('Publish to feed')}</h3>
+    <PostEditor w={w} initial={initial} onSaved={close} />
+  </>
+})
 
-/**
- * The editor in a sheet of its own: a workout's post opened from the feed or from the workout.
- * From the feed (`withWorkout`) the workout itself can be edited too, above the post's words.
- */
-export const postEditorSheet = (w, initial, { withWorkout = false } = {}) => useUI.getState().openSheet(close => <>
-  <h3>{t('Edit post')}</h3>
-  {withWorkout && <PostWorkoutRows w={w} close={close} />}
-  <PostEditor w={w} initial={initial} onSaved={close} />
-</>)
-
-/** Write a post; `workout` (a logged workout) is attached when given. */
-export const composeSheet = ({ workout, onPosted } = {}) =>
-  useUI.getState().openSheet(close => <Composer close={close} workout={workout} onPosted={onPosted} />)
+/** "New post": publish workout `workout`, or pick the workout to publish. */
+export const composeSheet = ({ workout } = {}) => (workout?.id
+  ? postEditorSheet(workout)
+  : useUI.getState().openSheet(close => <PublishPicker close={close} />))
 
 /* ---------------- your profile ---------------- */
 
