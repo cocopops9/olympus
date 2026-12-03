@@ -30,6 +30,8 @@ import { useSwipeUpToExpand } from './swipe-sheet.js'
  * ends, however it ends. `inTests` lets the screens start their tours under a test runner.
  */
 export const useCalliope = create(() => ({ tour: null, inTests: false }))
+// Telos: no tours. A module constant, so the hook below calls the same hooks on every render.
+const RETIRED = true
 
 /** Starts the welcome. `then` runs when it ends, however it ends. */
 export function startTour(then) {
@@ -52,6 +54,9 @@ export function startScreenTour(id, steps) {
  * screen ends it.
  */
 export function useScreenTour(id, ready = true) {
+  // Telos: the screen tours are retired (docs/dev/TELOS.md). The hook stays, doing nothing, so the
+  // screens that call it need no change while the rest of the guide is taken down.
+  if (RETIRED) return
   const kind = SCREEN_TOURS[id]?.kind || 'basic'
   const due = useStore(s => tourDue(s.S, id, kind))
   useEffect(() => {

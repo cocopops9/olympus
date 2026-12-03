@@ -8,7 +8,7 @@ import { speedUnitOf } from '../lib/speed.js'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { useUI } from '../store/useUI.js'
 import { guideLevelOf, withGuideLevel, withTipsReset } from '../lib/guide.js'
-import { calliopeSheet, replayGuide } from '../components/Calliope.jsx'
+import { calliopeSheet } from '../components/Calliope.jsx'
 import AppGuide from '../components/AppGuide.jsx'
 import { guideProgress } from '../lib/app-guide.js'
 import { exportSheet } from '../components/ExportSheet.jsx'
@@ -868,7 +868,6 @@ export default function Settings({ page = null, find = null, via = null }) {
             { value: 'off', label: t('Off') },
           ]}
           onChange={level => update(s => { s.hints = withGuideLevel(s.hints, level) })} />
-        <Row icon="sparkles" iconTint="var(--acc)" title={t('Show the welcome tour again')} accessory="chevron" onClick={() => replayGuide()} />
         <Row icon="help" iconTint="var(--acc)" title={t('App guide')} subtitle={t('Every feature, step by step, with things to try')} accessory="chevron" onClick={() => open('guide')} />
         <Row icon="chat" iconTint="var(--acc)" title={t('Ask Calliope')} subtitle={t('Your guide: how anything in the app works')} accessory="chevron" onClick={() => calliopeSheet()} />
         <Row icon="reset" iconTint="var(--grey)" title={t('Show the tips again')} onClick={() => {

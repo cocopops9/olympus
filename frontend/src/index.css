@@ -2750,3 +2750,15 @@ body::before{
 /* the finish summary's records (sheets.jsx): the record gold, the one colour that celebrates */
 .fin-pr{color:var(--record);font-weight:600}
 .tile.fin-rec .v{color:var(--record)}
+
+/* the workout calendar's month page (sheets.jsx calendarSheet): swipes sideways, slides in */
+.gm-page{touch-action:pan-y}
+.gm-page.from-next{animation:gm-from-next .26s cubic-bezier(.2,.8,.3,1)}
+.gm-page.from-prev{animation:gm-from-prev .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes gm-from-next{from{opacity:.2;transform:translateX(28%)}}
+@keyframes gm-from-prev{from{opacity:.2;transform:translateX(-28%)}}
+:root[dir="rtl"] .gm-page.from-next{animation-name:gm-from-prev}
+:root[dir="rtl"] .gm-page.from-prev{animation-name:gm-from-next}
+@media (prefers-reduced-motion:reduce){.gm-page.from-next,.gm-page.from-prev{animation:none}}
+/* Telos: initials on a soft cobalt-family tint, the same family as the You button */
+.avatar:not(.ph){background:linear-gradient(140deg,hsl(var(--h) 60% 62%),hsl(calc(var(--h) + 30) 55% 42%));font-weight:700}

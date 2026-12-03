@@ -10,9 +10,7 @@ import { reloginOnNewVersion } from './lib/relogin.js'
 import { useUpdatePrompt } from './components/UpdatePrompt.jsx'
 import UpdateBar from './components/UpdateBar.jsx'
 import { aboutYouSheet } from './components/AboutYou.jsx'
-import HerculesButton from './components/Hercules.jsx'
-import { useWelcome, useTouring, WelcomeTour } from './components/Welcome.jsx'
-import { CalliopeMoments } from './components/CalliopeMoment.jsx'
+import { useCalliope } from './components/Calliope.jsx'
 import { useVoiceSetup } from './components/VoiceSetup.jsx'
 import MedalsView, { MedalCelebration, useMedalWatcher } from './components/Medals.jsx'
 import './voice-setup.css'
@@ -163,7 +161,7 @@ function Shell() {
     if (!ready || !needsDefaults(S)) return
     update(applyOlympusDefaults)
   }, [ready, S.accentGold, S.accentCobalt, S.weighInQuiet, update])
-  const touring = useTouring()
+  const touring = useCalliope(s => !!s.tour)
   // Sex, birth date and body weight, for the strength levels: asked once per profile, a moment
   // after it is ready (components/AboutYou.jsx), never over a workout or another sheet.
   useEffect(() => {
@@ -172,9 +170,6 @@ function Shell() {
     const tm = setTimeout(() => { if (!useUI.getState().sheets.length && !useStore.getState().S.aboutAsked) aboutYouSheet() }, 2500)
     return () => clearTimeout(tm)
   }, [ready, user?.id, S.aboutAsked, S.birth, !!S.active, touring])
-  // A profile with nothing in it yet is welcomed first, and asked how much help it wants
-  // (components/Welcome.jsx). It opens before About you, which then follows it.
-  useWelcome({ ready: ready && !!(user || isGuest), blocked: needsMobileOnboarding })
   // The coaches' offline voice: downloaded on the first start, offered for a language picked later.
   useVoiceSetup({ ready: ready && !!(user || isGuest), blocked: needsMobileOnboarding || touring, lang: langV })
   useMedalWatcher(ready && !!(user || isGuest) && !needsMobileOnboarding)
@@ -343,10 +338,9 @@ function Shell() {
       <SyncBanner />
       <UpdateBar />
       {!noTabs && <TabBar onStart={startFlow} />}
-      {authed && !needsMobileOnboarding && <HerculesButton />}
+      {/* Telos (docs/dev/TELOS.md): no floating coach portrait, no guide standing on the screen.
+          The AI coach opens from You and from Plan; the App guide lives in Settings. */}
       <RestTimer />
-      {authed && !needsMobileOnboarding && <WelcomeTour />}
-      {authed && !needsMobileOnboarding && <CalliopeMoments />}
       <Modals />
       {authed && !needsMobileOnboarding && <MedalCelebration />}
       <Toast />

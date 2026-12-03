@@ -9,7 +9,6 @@ import { t } from '../lib/i18n.js'
 import { socialReady, fetchProfile } from '../lib/social.js'
 import { Avatar } from './Social.jsx'
 import Icon from './Icon.jsx'
-import Meander from './Meander.jsx'
 
 export const FACE_KEY = 'olympus_settings_face'
 
@@ -43,6 +42,5 @@ export default function AccountHero({ onRename }) {
           <span>{user.name}</span><Icon name="pencil" className="acc-pen" />
         </button>
       : <div className="acc-name">{user.name}</div>}
-    <Meander id="acc-key" className="acc-key" />
   </div>
 }

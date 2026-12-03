@@ -7,7 +7,6 @@ import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { calendarSheet } from './sheets.jsx'
-import { ATTIC_MONTHS } from './lib/greek-months.js'
 
 const mounted = []
 function mountTopSheet() {
@@ -20,7 +19,6 @@ function mountTopSheet() {
   return host
 }
 const title = host => host.querySelector('h3').textContent
-const attic = host => host.querySelector('.gm-name').textContent
 function swipe(host, dx) {
   const el = host.querySelector('.gm-page')
   act(() => { el.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [{ clientX: 200, clientY: 300 }] })) })
@@ -42,20 +40,12 @@ afterEach(() => {
 })
 
 describe('workout calendar months', () => {
-  it('shows the Attic month that starts in the shown month', () => {
+  // Telos: the month is its name and its numbers; the Attic month banner is retired.
+  it('titles the month, without the Attic month banner', () => {
     calendarSheet()
     const host = mountTopSheet()
     expect(title(host)).toBe('November 2026')
-    expect(attic(host)).toBe('Maimakterion')
-    expect(host.querySelector('.gm-theme').textContent).toBe('Zeus of the storms')
-    expect(host.querySelector('img.gm-scene')).not.toBeNull()
-  })
-
-  it('names every scene picture after a month\'s emblem', () => {
-    const files = Object.keys(import.meta.glob('./assets/greek-months/*.webp'))
-    const arts = new Set(ATTIC_MONTHS.map(m => m.art))
-    expect(files.length).toBe(12) // every month has its scene
-    for (const f of files) expect(arts.has(f.split('/').pop().replace('.webp', '')), f).toBe(true)
+    expect(host.querySelector('.gm-banner, .gm-theme, img.gm-scene')).toBeNull()
   })
 
   it('a swipe toward the start of the line opens the next month, toward the end the previous', () => {
@@ -63,11 +53,9 @@ describe('workout calendar months', () => {
     const host = mountTopSheet()
     swipe(host, -120)
     expect(title(host)).toBe('December 2026')
-    expect(attic(host)).toBe('Poseideon')
     swipe(host, 120)
     swipe(host, 120)
     expect(title(host)).toBe('October 2026')
-    expect(attic(host)).toBe('Pyanepsion')
   })
 
   it('a mostly vertical drag or a short one leaves the month alone', () => {

@@ -30,7 +30,7 @@ import { POSTED_EVENT, autoPostOn, forgetPost, flushPosts, postDetails, setPostD
 import { editCompletedSession } from '../lib/session-edit.js'
 import { closeThenNav } from '../lib/nav.js'
 import { workoutDurationSheet } from '../sheets.jsx'
-import { GOD_AVATARS, godFor, avatarUrl as godAvatarUrl } from '../lib/god-avatars.js'
+import { GOD_AVATARS, avatarUrl as godAvatarUrl } from '../lib/god-avatars.js'
 export { POSTED_EVENT }
 const MAX_PHOTOS = 4
 const toast = m => useUI.getState().toast(m)
@@ -52,12 +52,13 @@ const nameOfEntry = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e
 export const summaryOf = (w, S) => workoutPostSummary(w, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
 
 // The profile picture when there is one and it has loaded: an uploaded photo, or one of the
-// gods' portraits (lib/god-avatars.js, 'god:<id>'). A profile without one shows a god as well,
-// picked from its id (godFor), so nobody is a bare pair of initials; the initials are left for
-// the moment a photo is loading.
+// gods' portraits (lib/god-avatars.js, 'god:<id>'), still pickable. A profile without one shows
+// its initials on a tint of its own, as they do while a photo is loading.
 export function Avatar({ user, size }) {
   const id = user?.avatar || null
-  const god = id && String(id).startsWith('god:') ? godAvatarUrl(id) : !id ? (user?.portrait ? godAvatarUrl('god:' + user.portrait) : null) || godFor(user?.id ?? user?.name).url : null
+  // Telos: a portrait someone picked stays; someone who picked none shows their initials, not a
+  // god drawn for them from their id (docs/dev/TELOS.md).
+  const god = id && String(id).startsWith('god:') ? godAvatarUrl(id) : !id && user?.portrait ? godAvatarUrl('god:' + user.portrait) : null
   const [url, setUrl] = useState(null)
   useEffect(() => {
     let live = true

@@ -72,7 +72,7 @@ export function HeaderClock({ active }) {
 /**
  * Olympus: the time and the volume of the workout in progress, big, under its name. The time
  * runs beside a stopwatch (its hand held while the clock is paused) and opens the clock's sheet; the
- * volume is that of the sets checked off so far (warm-ups left out, as everywhere), beside Atlas.
+ * volume is that of the sets checked off so far (warm-ups left out, as everywhere).
  */
 export function WorkoutStats({ active, unit }) {
   const paused = isPaused(active)

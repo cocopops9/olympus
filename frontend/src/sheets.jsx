@@ -27,7 +27,6 @@ import { durationSheet } from './components/DurationWheel.jsx'
 import { SG_NAME_MAX } from './lib/superset-meta.js'
 import { REST_MAX, fmtRest } from './lib/duration.js'
 import Icon from './components/Icon.jsx'
-import Meander from './components/Meander.jsx'
 import { SOURCE_URL } from './lib/app-info.js'
 import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
@@ -40,8 +39,6 @@ import SetChips from './components/SetChips.jsx'
 import { levelLabel, levelValue, levelWhat, LevelBadge, whoText, metricName } from './components/StrengthLevels.jsx'
 import { levelUps, liftOf, strengthLevels } from './lib/strength-level.js'
 import './strength.css'
-import './greek-month.css'
-import GreekMonthBanner from './components/GreekMonth.jsx'
 import { useSwipeNav } from './lib/use-swipe-nav.js'
 import { equipFamilies, liveEquip, matchesEquip, equipmentVariants } from './lib/equipment-groups.js'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
@@ -174,7 +171,6 @@ function GoldMenu({ title, titleClass, subtitle, groups, close }) {
   return <div className="wset xmenu">
     {title && <h3 className={'xmenu-name ' + (titleClass || '')}>{title}</h3>}
     {subtitle && <div className="wmenu-sub">{subtitle}</div>}
-    <Meander id="xmenu-key" className="wmenu-key" />
     {tiles.length > 0 && <div className="xmenu-tiles">
       {tiles.map((it, i) => <button key={i} type="button" disabled={it.disabled || undefined}
         className={'wset-tile wmenu-tile xmenu-tile menu-item' + (i === 0 ? ' main' : '')} onClick={tap(it)}>
@@ -2934,7 +2930,6 @@ export function Calendar({ start, close }) {
     </div>
     {/* Keyed by month, so each change replays the slide-in. */}
     <div key={y + '-' + mo} className={'gm-page' + (dir > 0 ? ' from-next' : dir < 0 ? ' from-prev' : '')} {...swipe}>
-      <GreekMonthBanner month={mo} />
       {/* The current week streak, and this month's rest days (the moons in the grid). */}
       <div className="cal-stats">
         <span className={'cal-stat streak' + (streak ? '' : ' cold')}><Icon name="flame" />{t('{0} week streak', streak)}</span>

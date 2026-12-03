@@ -37,24 +37,7 @@
 .wstat.vol{flex:1 1 0}
 .wstat.time.paused .wstat-v{color:var(--acc)}
 .wstat .wclock-pp{position:absolute;inset-inline-end:8px;top:50%;margin-top:-14px;width:28px;height:28px;font-size:13px!important;border:0;cursor:pointer}
-.wstat .atlas{flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
-@media (max-width:359px){.wstat .kronos,.wstat .atlas{width:34px!important;height:34px!important}.wstat-v{font-size:20px}.wstat-v.long{font-size:16px}.wstat{padding:8px;gap:6px}.wstat.time{padding-inline-end:38px}}
-/* Kronos (Kronos.jsx): the medallion, and his hourglass on top of it. Every 5 s he turns the glass
-   over: a small lift, half a turn with a little overshoot, and it settles. Paused, it stays. */
-.kronos{position:relative;display:block;flex:none;border-radius:50%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
-.kronos img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.kronos-base{inset:0;width:100%;height:100%;border-radius:50%}
-.kronos-glass{left:15.2%;top:30%;width:26%;height:46.4%;transform-origin:50% 50%;
-  animation:kr-turn 5s cubic-bezier(.45,0,.25,1) infinite;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.kronos.paused .kronos-glass{animation-play-state:paused}
-@keyframes kr-turn{
-  0%,62%{transform:translateY(0) rotate(0)}
-  70%{transform:translateY(-6%) rotate(-12deg)}
-  88%{transform:translateY(-6%) rotate(192deg)}
-  94%{transform:translateY(0) rotate(176deg)}
-  100%{transform:translateY(0) rotate(180deg)}
-}
-@media (prefers-reduced-motion:reduce){.kronos-glass{animation:none}}
+@media (max-width:359px){.wstat-v{font-size:20px}.wstat-v.long{font-size:16px}.wstat{padding:8px;gap:6px}.wstat.time{padding-inline-end:38px}}
 /* Telos: the glyph tile that took the medallions' place */
 .wstat-i{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
   background:var(--acc-soft);color:var(--acc);font-size:20px}
