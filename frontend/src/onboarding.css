@@ -1,0 +1,93 @@
+/* Telos: the first run (views/Onboarding.jsx). Pearl glass, one question a screen, the action at
+   the thumb. Fills the screen; the tab bar is not drawn while it is open (App.jsx). */
+.onb{min-height:calc(100dvh - var(--sat) - var(--conn) - 16px);display:flex;flex-direction:column;padding-top:6px}
+.onb h1{font-size:32px;font-weight:700;letter-spacing:-.032em;line-height:1.14;margin:6px 0 8px;outline:none;overflow-wrap:break-word}
+@media (max-width:360px){.onb h1{font-size:28px}}
+.onb-why{color:var(--label-2);font-size:16px;line-height:1.45;margin:0 0 22px}
+.onb-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--label-2)}
+.onb-eyebrow.acc{color:var(--acc)}
+
+/* the top: back, the bar that fills, skip */
+.onb-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.onb-bar{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.onb-bar i{height:5px;border-radius:3px;background:var(--fill);transition:background var(--med) var(--ease)}
+.onb-bar i.on{background:var(--acc)}
+.onb-skip{font-size:15px;font-weight:600;color:var(--label-2);padding:10px 4px;min-height:44px}
+
+/* the answers */
+.onb-opts{display:flex;flex-direction:column;gap:10px}
+.onb-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border-radius:22px;text-align:start;
+  background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi),var(--glass-shadow);
+  transition:box-shadow var(--fast) var(--ease),background var(--fast),transform var(--fast) var(--ease)}
+.onb-opt:active{transform:scale(.985)}
+.onb-opt.on{background:color-mix(in srgb,var(--acc) 8%,var(--glass));box-shadow:inset 0 0 0 2px var(--acc),var(--glass-shadow)}
+.onb-oi{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;
+  background:var(--acc-soft);color:var(--acc);transition:background var(--fast),color var(--fast)}
+.onb-opt.on .onb-oi{background:var(--acc);color:var(--on-acc)}
+.onb-ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.onb-ot b{font-size:17px;font-weight:700;letter-spacing:-.012em}
+.onb-ot span{font-size:14px;color:var(--label-2);line-height:1.35}
+.onb-radio{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--label-4);transition:box-shadow var(--fast) var(--ease)}
+.onb-opt.on .onb-radio{box-shadow:inset 0 0 0 7px var(--acc)}
+
+/* the days */
+.onb-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.onb-day{aspect-ratio:1;min-height:44px;border-radius:50%;font-size:15px;font-weight:700;
+  background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi);transition:background var(--fast),color var(--fast),transform var(--fast)}
+.onb-day:active{transform:scale(.94)}
+.onb-day.on{background:var(--acc);color:var(--on-acc);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--acc) 80%,transparent)}
+.onb-count{margin-top:18px;text-align:center;font-size:15px;font-weight:600;color:var(--label-2)}
+
+/* the foot: the one action, at the thumb */
+.onb-foot{margin-top:auto;padding:24px 0 calc(10px + var(--sab));display:flex;flex-direction:column;gap:4px}
+.onb-cta{min-height:56px;font-size:17px}
+
+/* hello */
+.onb-hello{text-align:center}
+.onb-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6vh}
+.onb-tile{width:112px;height:112px;border-radius:28px;color:#fff;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(80% 60% at 30% 0%,rgba(255,255,255,.22),transparent 70%),linear-gradient(160deg,#3a5bff,#1c36c8);
+  box-shadow:0 24px 48px -12px rgba(37,70,240,.45),inset 0 1px 0 rgba(255,255,255,.35);animation:onb-rise .6s var(--ease) both}
+.onb-tile svg{width:68px;height:68px}
+.onb-word{font-size:44px;font-weight:700;letter-spacing:-.045em;margin-top:18px;animation:onb-rise .6s var(--ease) .08s both}
+.onb-hello h1{font-size:26px;margin-top:22px;animation:onb-rise .6s var(--ease) .16s both}
+.onb-hello p{color:var(--label-2);font-size:17px;line-height:1.45;max-width:300px;margin:0 auto;animation:onb-rise .6s var(--ease) .24s both}
+@keyframes onb-rise{from{opacity:0;transform:translateY(10px)}}
+
+/* building */
+.onb-build{align-items:center;justify-content:center;text-align:center}
+.onb-spin{width:76px;height:76px;color:var(--acc);animation:onb-turn 1.1s linear infinite}
+.onb-spin svg{width:100%;height:100%}
+@keyframes onb-turn{to{transform:rotate(360deg)}}
+.onb-build h1{font-size:26px;margin-top:22px}
+.onb-ticks{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:12px;text-align:start}
+.onb-ticks li{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--label-3);transition:color var(--med)}
+.onb-ticks li.on{color:var(--label)}
+.onb-tick{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;--icon-stroke:2.6;
+  background:var(--fill);color:transparent;transition:background var(--med) var(--ease),color var(--med)}
+.onb-ticks li.on .onb-tick{background:var(--green);color:#fff}
+
+/* the plan */
+.onb-ready h1{margin-top:4px}
+.onb-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:14px 10px}
+.onb-wd{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--label-2)}
+.onb-wd i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;background:var(--fill)}
+.onb-wd.on{color:var(--label)}
+.onb-wd.on i{background:var(--acc);color:var(--on-acc)}
+.onb-first h2{margin:4px 0 8px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.onb-first ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.onb-first li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;border-top:var(--hair) solid var(--sep)}
+.onb-first li:first-child{border-top:0}
+.onb-first li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onb-first em{font-style:normal;color:var(--label-2);font-variant-numeric:tabular-nums;flex:none}
+.onb-note{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--label-2);padding:0 4px}
+.onb-note .icn{font-size:16px;color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.onb-tile,.onb-word,.onb-hello h1,.onb-hello p,.onb-spin{animation:none}}
+/* the card title rule (.card h2, a small grey label) is not this heading */
+.card.onb-first h2{margin:4px 0 8px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--label)}
+/* a guest's offer to keep the plan: quiet, under the plan, never above the first workout */
+.onb-save{margin-top:10px;padding:12px 14px;border-radius:18px;align-items:flex-start;flex-wrap:wrap;column-gap:10px;row-gap:4px;
+  background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),var(--glass-hi)}
+.onb-save>.icn{margin-top:2px}
+.onb-save>span{flex:1 1 0;min-width:0;line-height:1.4}
+.onb-save>button{flex-basis:100%;text-align:start;padding:6px 0 0 24px;min-height:32px;font-size:15px;font-weight:600;color:var(--acc)}

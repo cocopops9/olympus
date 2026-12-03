@@ -71,6 +71,46 @@ asks for reduced transparency.
 Every phase keeps `npm test`, `check-locales` and `check-source-strings` green; behaviour that
 decides what you lift is untouched by this work.
 
+## Onboarding (views/Onboarding.jsx, lib/onboarding.js)
+
+A new profile (nothing planned, nothing logged, never welcomed) opens on a first run instead of
+Today. Hello → five questions → "Building your plan…" → the plan → **Start your first workout**.
+
+| Screen | Asks | Default |
+|---|---|---|
+| 1 | Goal: build muscle, get stronger, get fit and healthy, lose fat | Build muscle |
+| 2 | Experience: just starting, a year or two, several years | Just starting |
+| 3 | The weekdays they can train | Mon, Wed, Fri |
+| 4 | Where: a full gym, home with dumbbells, body weight only | A full gym |
+| 5 | Reminder: morning, midday, evening, none | Evening |
+
+The plan is one of the four starter plans (lib/starter.js), chosen from the answers (four days or
+more: Upper / Lower; outside a gym or on one or two days: full body; three gym days: 5×5 for
+strength, Push / Pull / Legs for muscle past the start, full body otherwise), fitted to the
+equipment of the place (an equipment profile is made and switched on outside a gym) and put on the
+days picked. The answers are kept in `S.onboarding` for the coach. "I already have a plan" and
+Skip leave at once and change nothing but never asking again.
+
+Why it is built this way, each a well-replicated finding rather than a guess:
+
+- **Value before anything is asked.** No account, no permission until the plan exists; a guest's
+  plan screen offers an account *below* the first workout, never in front of it.
+- **One question a screen, three or four answers, a default already picked, a bar that fills.**
+  Short steps and little to weigh keep people moving (choice overload: Iyengar & Lepper 2000);
+  effort rises as the end gets close (goal-gradient effect: Kivetz, Urminsky & Zheng 2006).
+- **Days and a reminder time chosen ahead.** Deciding *when* to act ("implementation
+  intentions": Gollwitzer 1999; Gollwitzer & Sheeran 2006) is one of the most reliable ways to
+  turn an intention into the act.
+- **The plan seen being made, and called theirs.** A short visible build raises the value put on
+  the result (labour illusion: Buell & Norton 2011); a thing people helped shape is valued more
+  (IKEA effect: Norton, Mochon & Ariely 2012).
+- **One action at the end: a workout today.** The first session is the moment that decides
+  whether an app is kept; everything else (exploring, the account) is one quiet tap away.
+
+What to measure once it ships, with the app's own opt-in usage statistics: the share of new
+profiles that finish the first run, that start the first workout from it, that log a second
+workout within 7 days, and (for guests) that create an account within 14 days.
+
 ## Status (3 December 2026)
 
 Done: phases 1–3, phase 6 (native shells, README), and the retirements of phase 5 in part:

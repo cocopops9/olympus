@@ -11,6 +11,8 @@ import { useUpdatePrompt } from './components/UpdatePrompt.jsx'
 import UpdateBar from './components/UpdateBar.jsx'
 import { aboutYouSheet } from './components/AboutYou.jsx'
 import { useCalliope } from './components/Calliope.jsx'
+import Onboarding, { useOnboardingGate } from './views/Onboarding.jsx'
+import { DEMO as DEMO_BUILD } from './lib/demo.js'
 import { useVoiceSetup } from './components/VoiceSetup.jsx'
 import MedalsView, { MedalCelebration, useMedalWatcher } from './components/Medals.jsx'
 import './voice-setup.css'
@@ -270,7 +272,9 @@ function Shell() {
   }, [inWorkout])
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || loc.pathname === '/ai' || needsMobileOnboarding
+  // Telos: a new profile's first run (views/Onboarding.jsx) owns the screen until it is done.
+  const onboarding = useOnboardingGate({ ready: ready && !!(user || isGuest), allowed: !needsMobileOnboarding && !DEMO_BUILD && import.meta.env?.MODE !== 'test' })
+  const noTabs = inWorkout || loc.pathname === '/coach' || loc.pathname === '/ai' || needsMobileOnboarding || onboarding
 
   const authed = user || isGuest
   if (!ready && !authed) return (
@@ -287,7 +291,7 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className="vfade" key={loc.pathname}>
         <ErrorBoundary>
-          {!authed ? (MOBILE && DEFAULT_SERVER ? <MobileOnboarding /> : <Login />) : needsMobileOnboarding ? <MobileOnboarding /> : (
+          {!authed ? (MOBILE && DEFAULT_SERVER ? <MobileOnboarding /> : <Login />) : needsMobileOnboarding ? <MobileOnboarding /> : onboarding ? <Onboarding /> : (
             <Routes>
               {/* Telos: Home is Today, the training dashboard; the social feed is the Club tab.
                   /today was Today's address while Home was the feed, and still leads there. */}

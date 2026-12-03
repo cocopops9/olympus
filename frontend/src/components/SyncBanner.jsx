@@ -5,6 +5,7 @@ import { DEMO } from '../lib/demo.js'
 import { t } from '../lib/i18n.js'
 import { connectionView, actionLabel, syncNowWithToast, pairAgain, connectServer, signInAgain, useOnline } from './ServerSync.jsx'
 import Icon from './Icon.jsx'
+import { useOnboarding } from '../store/useOnboarding.js'
 
 // How long a change may sit unsent while the server is reachable before it is worth a word: the
 // push after an edit, or the one boot owes, lands well within this, and saying "not synced" for
@@ -77,7 +78,9 @@ export default function SyncBanner() {
   const conn = useConnection()
   const { view, user, status } = conn
   const quiet = view?.tone === 'quiet'
-  const show = conn.show && on && (!quiet || local)
+  // Telos: not over the first run, which asks for nothing until the plan is made (views/Onboarding.jsx).
+  const onboarding = useOnboarding(s => s.open)
+  const show = conn.show && on && (!quiet || local) && !onboarding
   const row = useRef(null)
 
   useLayoutEffect(() => {
