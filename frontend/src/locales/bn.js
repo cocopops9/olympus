@@ -4104,4 +4104,11 @@ export default {
   "Export a backup first": "আগে ব্যাকআপ এক্সপোর্ট করুন",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "এগুলো সার্ভারে আপনার প্রোফাইল এবং সাইন-ইন করা প্রতিটি ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। সার্ভার রিসেটের আগের একটি কপি রাখে, যা সেটিংস > ডেটা থেকে ফিরিয়ে আনতে পারেন। পরের রিসেট সেই কপিটি বদলে দেয়।",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "এগুলো এই ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। কোথাও কোনো কপি থাকে না, তাই পরে দরকার হতে পারলে আগে ব্যাকআপ এক্সপোর্ট করুন।",
+  "Does this time look right?": "এই সময়টা কি ঠিক?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "ঘড়িতে {0} দেখাচ্ছে, কিন্তু লগ করা সেটগুলোতে সাধারণত প্রায় {1} মিনিট লাগে। এটা কি চালু থেকে গিয়েছিল?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "ঘড়িতে {0} দেখাচ্ছে, কিন্তু লগ করা সেটগুলোতে সাধারণত প্রায় {1} মিনিট লাগে। আপনি কি ওয়ার্কআউটের পরে লগ করেছেন?",
+  "Real duration": "আসল সময়কাল",
+  "Saving this time stops the clock.": "এই সময় সেভ করলে ঘড়ি থেমে যাবে।",
+  "Save this time": "এই সময় সেভ করুন",
+  "The clock is right": "সময় ঠিক আছে",
 }

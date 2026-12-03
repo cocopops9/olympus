@@ -4025,4 +4025,11 @@ export default {
   "Export a backup first": "先导出备份",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "将从服务器上的个人资料和所有已登录的设备中删除这些内容，连同照片、视频和设置。服务器会保留一份重置前的副本，可在 设置 > 数据 中找回。之后再次重置会替换这份副本。",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "将从此设备删除这些内容，连同照片、视频和设置。任何地方都不会保留副本，如果之后可能还需要，请先导出备份。",
+  "Does this time look right?": "这个时间对吗？",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "计时器显示 {0}，但已记录的组通常需要约 {1} 分钟。它是不是一直开着？",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "计时器显示 {0}，但已记录的组通常需要约 {1} 分钟。你是在训练后才记录的吗？",
+  "Real duration": "实际时长",
+  "Saving this time stops the clock.": "保存此时间会停止计时器。",
+  "Save this time": "保存此时间",
+  "The clock is right": "时间没错",
 }

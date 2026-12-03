@@ -3080,4 +3080,8 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Export a backup first": "Exportar um backup antes",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Exclui esses itens do seu perfil no servidor e de todos os dispositivos conectados, junto com fotos, vídeos e configurações. O servidor guarda uma cópia de antes da redefinição, que você pode recuperar em Configurações > Dados. Uma redefinição posterior substitui essa cópia.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Exclui esses itens deste dispositivo, junto com fotos, vídeos e configurações. Nenhuma cópia é guardada, então exporte um backup antes se quiser recuperá-los.",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "O cronômetro marca {0}, mas as séries registradas costumam levar cerca de {1} min. Ele ficou ligado?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "O cronômetro marca {0}, mas as séries registradas costumam levar cerca de {1} min. Você registrou o treino depois de fazê-lo?",
+  "Saving this time stops the clock.": "Salvar este tempo para o cronômetro.",
+  "Save this time": "Salvar este tempo",
 }

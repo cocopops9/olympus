@@ -4025,4 +4025,11 @@ export default {
   "Export a backup first": "Önce yedeği dışa aktar",
   "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Bunları sunucudaki profilinizden ve oturum açık her cihazdan fotoğraflar, videolar ve ayarlarla birlikte siler. Sunucu sıfırlama öncesinden bir kopya tutar; bunu Ayarlar > Veriler bölümünden geri getirebilirsiniz. Sonraki bir sıfırlama bu kopyanın yerini alır.",
   "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Bunları bu cihazdan fotoğraflar, videolar ve ayarlarla birlikte siler. Hiçbir yerde kopya tutulmaz; geri isteyebilirseniz önce yedeği dışa aktarın.",
+  "Does this time look right?": "Bu süre doğru mu?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Was it left running?": "Kronometre {0} gösteriyor, ancak kaydedilen setler genellikle yaklaşık {1} dk sürer. Açık mı kaldı?",
+  "The clock shows {0}, but the sets logged usually take about {1} min. Did you log the workout after training?": "Kronometre {0} gösteriyor, ancak kaydedilen setler genellikle yaklaşık {1} dk sürer. Antrenmanı bitirdikten sonra mı kaydettin?",
+  "Real duration": "Gerçek süre",
+  "Saving this time stops the clock.": "Bu süreyi kaydetmek kronometreyi durdurur.",
+  "Save this time": "Bu süreyi kaydet",
+  "The clock is right": "Süre doğru",
 }
