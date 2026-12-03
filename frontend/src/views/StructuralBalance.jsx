@@ -15,6 +15,8 @@ import { computeBalance, overrideKey, withOverride } from '../lib/structuralBala
 import { balanceStatusView } from '../lib/structuralBalance-view.js'
 import { TEMPLATES, TEMPLATE_LIST, DEFAULT_TEMPLATE_ID, EVALUATION_MODES, BORDERLINE_BAND_PCT } from '../lib/structuralBalanceTemplates.js'
 import { useUI } from '../store/useUI.js'
+import { PERSONAL_ID, personalTemplate } from '../lib/structuralBalance-personal.js'
+import { openPersonalBalance } from '../components/PersonalBalance.jsx'
 
 // A role pointed at a custom exercise since deleted (on this device or another) still names
 // something rather than showing a blank line.
@@ -34,9 +36,17 @@ export default function StructuralBalance() {
   const detailed = statsDetailOf(S) === 'detailed'
   // Own keys only: a synced or imported id such as "constructor" would otherwise find an
   // Object.prototype member and take the screen down.
-  const templateId = Object.prototype.hasOwnProperty.call(TEMPLATES, S.balanceTemplate) ? S.balanceTemplate : DEFAULT_TEMPLATE_ID
-  const template = TEMPLATES[templateId]
-  const results = useMemo(() => computeBalance(S, template), [S, template])
+  // "For you" (lib/structuralBalance-personal.js): the lifts of the cited tables the AI chose for
+  // this person, or, before there is a choice, the screen that offers to make one.
+  const personal = S.balanceTemplate === PERSONAL_ID
+  const templateId = personal ? PERSONAL_ID : Object.prototype.hasOwnProperty.call(TEMPLATES, S.balanceTemplate) ? S.balanceTemplate : DEFAULT_TEMPLATE_ID
+  const mine = useMemo(() => personalTemplate(S.balancePersonal), [S.balancePersonal])
+  const template = personal ? mine : TEMPLATES[templateId]
+  const results = useMemo(() => (template ? computeBalance(S, template) : []), [S, template])
+  const pickStandard = id => {
+    update(s => { s.balanceTemplate = id })
+    if (id === PERSONAL_ID && !mine) openPersonalBalance()
+  }
 
   const setOverride = (role, exId) => update(s => {
     s.balanceOverrides = withOverride(s.balanceOverrides, overrideKey(template, role), exId)
@@ -56,17 +66,7 @@ export default function StructuralBalance() {
   const amount = (goal, value) => goal.kind === 'reps' ? repsText(value)
     : goal.reps > 1 ? t('{0} for {1} reps', weight(value), goal.reps) : weight(value)
 
-  // The verdict first, in words: the weakest scored lift, or that they are all in line.
-  // The anchor lift is 100% of itself: only the lifts held against something say anything.
-  const isAnchor = r => { const role = template.roles.find(x => x.id === r.roleId); return role?.evaluationMode === EVALUATION_MODES.LOAD_RATIO && !role.anchorRoleId }
-  const scored = results.filter(r => r.status !== 'no-data' && !isAnchor(r) && Number.isFinite(reachOf(r, template)))
-  const weakest = scored.slice().sort((a, b) => reachOf(a, template) - reachOf(b, template))[0] || null
-  const count = st => results.filter(r => r.status === st && !isAnchor(r)).length
-  const anchors = template.roles.filter(r => r.evaluationMode === EVALUATION_MODES.LOAD_RATIO && !r.anchorRoleId)
-  const anchorLogged = anchors.some(role => results.find(r => r.roleId === role.id)?.status !== 'no-data')
-  const weakRole = weakest && template.roles.find(r => r.id === weakest.roleId)
-
-  return <>
+  const header = <>
     <div className="hdr"><button className="iconbtn" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Structural balance')}</h1>
         <div className="sub">{t('Are your lifts in proportion to each other?')}</div></div></div>
@@ -77,11 +77,44 @@ export default function StructuralBalance() {
 
     <div className="sb-std">
       <div className="small muted sb-std-l">{t('Standard')}</div>
-      <Segmented className="seg-range" value={templateId}
-        onChange={id => update(s => { s.balanceTemplate = id })}
-        options={TEMPLATE_LIST.map(tpl => ({ value: tpl.id, label: t(tpl.label) }))} />
-      {template.about && <div className="small muted sb-std-about" data-template-about>{t(template.about)}</div>}
+      <Segmented className="seg-range" value={templateId} onChange={pickStandard}
+        options={[...TEMPLATE_LIST.map(tpl => ({ value: tpl.id, label: t(tpl.label) })), { value: PERSONAL_ID, label: t('For you'), icon: 'sparkles' }]} />
+      {!personal && template.about && <div className="small muted sb-std-about" data-template-about>{t(template.about)}</div>}
+      {personal && template && <div className="sb-mine" data-personal-summary>
+        {template.summary && <div className="small sb-std-about">{template.summary}</div>}
+        <div className="small dim sb-std-about">{template.by === 'rule'
+          ? t('Lifts chosen from your training style. Targets from the published tables.')
+          : t('Lifts chosen by the AI from your description. Targets from the published tables.')}</div>
+        <Button size="sm" variant="ghost" icon="pencil" onClick={openPersonalBalance}>{t('Change my description')}</Button>
+      </div>}
     </div>
+  </>
+
+  if (!template) return <>
+    {header}
+    <div className="card sb-sum sb-mine-empty" data-verdict="personal-empty">
+      <div className="sb-sum-k"><Icon name="sparkles" /> {t('A balance for your training')}</div>
+      <div className="small">{t('The AI reads what your coaches know about you and writes how you train. You correct it, and it picks the lifts worth comparing for your goals.')}</div>
+      <div className="small dim">{t('The AI only chooses which lifts to compare. Every target comes from the published tables (Poliquin, Thibaudeau, ATG).')}</div>
+      <Button variant="primary" icon="sparkles" onClick={openPersonalBalance}>{t('Create my balance')}</Button>
+    </div>
+  </>
+
+  // The verdict first, in words: the weakest scored lift, or that they are all in line.
+  // The anchor lift is 100% of itself: only the lifts held against something say anything.
+  const isAnchor = r => { const role = template.roles.find(x => x.id === r.roleId); return role?.evaluationMode === EVALUATION_MODES.LOAD_RATIO && !role.anchorRoleId }
+  const scored = results.filter(r => r.status !== 'no-data' && !isAnchor(r) && Number.isFinite(reachOf(r, template)))
+  const weakest = scored.slice().sort((a, b) => reachOf(a, template) - reachOf(b, template))[0] || null
+  const count = st => results.filter(r => r.status === st && !isAnchor(r)).length
+  const anchors = template.roles.filter(r => r.evaluationMode === EVALUATION_MODES.LOAD_RATIO && !r.anchorRoleId)
+  const anchorLogged = anchors.some(role => results.find(r => r.roleId === role.id)?.status !== 'no-data')
+  const weakRole = weakest && template.roles.find(r => r.id === weakest.roleId)
+
+  // The tables the ratios come from: the standard's own, or each table a personal lift is from.
+  const tables = template.personal ? [...new Set(template.roles.map(r => t(r.source)))].join(', ') : t(template.label)
+
+  return <>
+    {header}
 
     <div className="card sb-sum" data-verdict={weakest && weakest.status !== 'balanced' ? 'weak-link' : scored.length ? 'balanced' : 'empty'}>
       {weakest && weakest.status !== 'balanced'
@@ -109,13 +142,16 @@ export default function StructuralBalance() {
         <p className="small muted">{anchors.length
           ? t('Each lift is compared with the lift at the top of its group. The bar shows how close you are to the right proportion; the line is the goal.')
           : t('Each lift is compared with your body weight, or counted in reps. The bar shows how close you are; the line is the goal.')}</p>
-        <p className="small dim">{t('Lifts measured in weight use your estimated one-rep max (Epley formula) from your best logged set; lifts with a rep count use the weight you showed for that many reps. Slightly behind means up to {0} points under the target ratio, Behind means further. The ratios are the {1} table; women get the table’s own figures where it gives them.', BORDERLINE_BAND_PCT, t(template.label))}</p>
+        <p className="small dim">{t('Lifts measured in weight use your estimated one-rep max (Epley formula) from your best logged set; lifts with a rep count use the weight you showed for that many reps. Slightly behind means up to {0} points under the target ratio, Behind means further. The ratios are the {1} table; women get the table’s own figures where it gives them.', BORDERLINE_BAND_PCT, tables)}</p>
       </details>
     </div>
 
     <div className="card sb-list">
-      {results.map(r => {
+      {results.map((r, i) => {
         const role = template.roles.find(role => role.id === r.roleId)
+        // A personal balance mixes tables: a group of body-weight lifts gets its own heading too.
+        const prev = i > 0 ? template.roles.find(x => x.id === results[i - 1].roleId) : null
+        const bwGroup = template.personal && !isAnchor(r) && role.group !== prev?.group
         const anchor = isAnchor(r)
         const view = anchor ? { label: 'Reference' } : balanceStatusView(r.status, r.needsAnchor)
         const exId = r.mappedExerciseId || r.configuredExerciseId
@@ -133,6 +169,7 @@ export default function StructuralBalance() {
         const day = r.current?.d ? String(r.current.d).slice(0, 10) : null
         return <div key={r.roleId} className="sb-block">
           {anchor && <div className="sb-group" data-group={r.roleId}>{t('Measured against your {0}', liftName(role))}</div>}
+          {bwGroup && <div className="sb-group" data-group={role.group}>{t('Measured against your body weight')}</div>}
           <div className={'mrow sb-row' + (anchor ? ' sb-anchor' : '')} data-role-id={r.roleId} data-status={r.status}
             style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6, paddingBlock: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
@@ -141,6 +178,7 @@ export default function StructuralBalance() {
                 <span className="small dim" style={{ display: 'block' }}>
                   <span className={exId ? exerciseNameClass(exOr(exId)) : ''} data-exercise-name>{name}</span>{r.isOverridden ? ` · ${t('Custom')}` : ''}
                 </span>
+                {role.reason && <span className="small sb-why" data-reason style={{ display: 'block' }}>{role.reason}</span>}
                 {r.needsBodyweight && <span className="small" data-needs-bodyweight style={{ display: 'block', color: 'var(--label-2)' }}>
                   {t('Log your body weight to score this lift.')}
                 </span>}
@@ -179,6 +217,7 @@ export default function StructuralBalance() {
             <details className="sb-more" open={detailed}>
               <summary>{t('Details')}</summary>
               {ratio && <div className="small muted sb-ratio" data-ratio>{ratio}</div>}
+              {role.source && <div className="small muted" data-source>{t('Target from the {0} table', t(role.source))}</div>}
               {r.current && day && <div className="small muted">{t('Best set: {0} on {1}', reps || !(r.current.w > 0)
                 ? repsText(r.current.r)
                 : fmtNum(r.current.w) + ' ' + S.unit + ' × ' + r.current.r, fmtDate(day, true))}</div>}
