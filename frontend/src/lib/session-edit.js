@@ -16,6 +16,7 @@ import { bestWeightForEntry, workoutVolume } from './history.js'
 import { hasCompletedWork } from './workout-model.js'
 import { stampWorkout } from './sync-merge.js'
 import { legacySyncKey, rebuildPrHistory } from './workout-date.js'
+import { autoTitle, isAutoNamed, nameFinishedWorkout } from './workout-title.js'
 
 const clone = value => structuredClone(value)
 const list = v => (Array.isArray(v) ? v : [])
@@ -214,6 +215,12 @@ function draftRecord(active, current, key) {
     if (value == null || value === '') delete record[k]
     else record[k] = value
   }
+  // An auto-named workout follows its exercises (lib/workout-title.js): an edit that changes what
+  // the title says names it again. Only then, so opening the editor on a workout titled in
+  // another language, or by an older build, is not a change to save. A rename in the editor
+  // makes the name the person's own.
+  if (active.customName) delete record.autoName
+  else if (isAutoNamed(active) && autoTitle(updated) !== autoTitle(current)) nameFinishedWorkout(record, active)
   return record
 }
 

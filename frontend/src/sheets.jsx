@@ -47,7 +47,7 @@ import { useSwipeNav } from './lib/use-swipe-nav.js'
 import { equipFamilies, liveEquip, matchesEquip, equipmentVariants } from './lib/equipment-groups.js'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
 import { PostEditor, postEditorSheet } from './components/Social.jsx'
-import { titleWorkout } from './lib/workout-title.js'
+import { nameFinishedWorkout, sessionName } from './lib/workout-title.js'
 import { queuePost, forgetPost, flushPosts, postState, unpost, repost, autoPostOn, holdPost, releasePost } from './lib/auto-post.js'
 import { socialReady } from './lib/social.js'
 import { queueStrava } from './lib/strava.js'
@@ -3086,6 +3086,8 @@ export function repeatWorkout(w, close) {
       s.active = {
         id: uid(), d: todayISO(), start: Date.now(), routineIds: [],
         name: w.name || t('Freestyle'), bw: bw || null, cur: 0, entries,
+        // A title worked out from the exercises keeps following them (lib/workout-title.js).
+        ...(w.autoName === true ? { autoName: true } : {}),
         workoutView: s.workoutView || 'cards',
       }
     })
@@ -3223,6 +3225,8 @@ function AddRoutineToSession({ close }) {
       s.active.routineIds = [...[].concat(s.active.routineIds || []), r.id]
       if (!s.active.customName) {
         s.active.name = deriveSessionName(s.active.routineIds.map(id => s.routines.find(x => x.id === id)?.name).filter(Boolean))
+        // Named after its routines now, no longer after what it holds.
+        delete s.active.autoName
       }
     })
     close()
@@ -3393,7 +3397,7 @@ function RenameWorkout({ close }) {
   const st = useStore(s => s.S)
   const update = useStore(s => s.update)
   const A = st.active
-  const [name, setName] = useState(A?.name || '')
+  const [name, setName] = useState(A ? sessionName(A) : '')
   useEffect(() => { if (!A) close() }, [!A])
   if (!A) return null
 
@@ -3406,6 +3410,7 @@ function RenameWorkout({ close }) {
       if (!s.active) return
       s.active.name = trimmed
       s.active.customName = true
+      delete s.active.autoName
     })
     close()
   }
@@ -3775,8 +3780,9 @@ function doFinishWorkout() {
     snapshotFor: e => isCustomEx(EXIDX[e.id]) ? exerciseMuscleSnapshot(EXIDX[e.id]) : null,
   })
   w.vol = workoutVolume(w, st)
-  // A workout nobody named is named after what it trained (lib/workout-title.js).
-  titleWorkout(w)
+  // A workout nobody named is named after what it trained (lib/workout-title.js): the title the
+  // session showed while it ran, worked out from the sets actually done.
+  nameFinishedWorkout(w, A)
   // Olympus: the gym of the latest workout comes along as the default (lib/gyms.js); the finish
   // summary can change it. A workout picked up again keeps the gym it was saved with.
   if (sessionGym) w.gym = sessionGym; else delete w.gym

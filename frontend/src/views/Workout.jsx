@@ -65,6 +65,7 @@ import { withMeaning, historyAs, dbLoadFor, entryDbLoad, bellsIn, ownedWeightsFo
 import { markSuggested, isSuggested, clearSuggested } from '../lib/suggested.js'
 import { WorkoutChiron } from '../components/Chiron.jsx'
 import { useScreenTour } from '../components/Calliope.jsx'
+import { sessionName } from '../lib/workout-title.js'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -2102,7 +2103,7 @@ function ActiveWorkout() {
       {editing
         ? <button className="iconbtn" aria-label={t('Close editor')} title={t('Close editor')} onClick={() => exitWorkoutEdit()}><Icon name="xmark" /></button>
         : <button className="iconbtn" aria-label={t('Minimize')} title={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>}
-      <div className="whdr-mid"><div className="whdr-name">{A.name}</div><div className="sub">{(A.backfill || editing) ? fmtDate(A.d, true) + ' · ' : ''}{t('{0} sets', done + '/' + total)}</div>
+      <div className="whdr-mid"><div className="whdr-name">{sessionName(A)}</div><div className="sub">{(A.backfill || editing) ? fmtDate(A.d, true) + ' · ' : ''}{t('{0} sets', done + '/' + total)}</div>
         {/* The gym of this session (components/Gyms.jsx): the latest one by default, one tap to change. */}
         {!editing && <button type="button" className="whdr-gym" aria-label={t('Gym') + ': ' + (sessionGym || t('No gym'))}
           onClick={() => gymChooserSheet({ current: sessionGym, onPick: g => update(s => { if (s.active) changeSessionGym(s, g) }) })}>

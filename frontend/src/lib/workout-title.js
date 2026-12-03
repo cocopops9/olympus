@@ -99,3 +99,47 @@ export function titleWorkout(w) {
   }
   return w
 }
+
+/*
+ * A session's name follows its exercises until somebody names it. "Auto-named" is a session
+ * with no name of its own (the "Freestyle" an empty workout starts with), or one carrying a
+ * name this file worked out (`autoName`, written on the saved workout), that nobody renamed
+ * (`customName`, set by Rename, cleared never). A routine's session is named after the routine
+ * and keeps that name.
+ */
+export const isAutoNamed = a => !!a && !a.customName && (a.autoName === true || isUntitled(a.name))
+
+// The session as if every work set in it were ticked off. While it runs, its title is about
+// what it holds, not about how far it got: a freshly added exercise names it at once.
+const asPlanned = a => ({
+  ...a,
+  entries: (a?.entries || []).map(e => ({ ...e, sets: (e.sets || []).map(s => ({ ...s, done: true })) })),
+})
+
+/**
+ * The name to show for running session `a`: the title of what it holds while it is auto-named,
+ * "Freestyle" while that says nothing yet, its own name otherwise. The finished workout gets
+ * the same title worked out from the sets actually done (nameFinishedWorkout).
+ */
+export function sessionName(a) {
+  if (!a) return ''
+  if (!isAutoNamed(a)) return a.name || t('Freestyle')
+  return autoTitle(asPlanned(a)) || t('Freestyle')
+}
+
+/**
+ * Names finished workout `w` from session `a` it was built from. In place, returns `w`.
+ * An auto-named session gets the title of what was done, marked `autoName` so an edit of the
+ * workout later keeps it following its exercises; nothing to title it from leaves "Freestyle".
+ * A named one (a routine's, a rename) keeps its name, and loses the mark.
+ */
+export function nameFinishedWorkout(w, a) {
+  if (!w) return w
+  if (!isAutoNamed(a)) { delete w.autoName; return w }
+  const title = autoTitle(w)
+  if (title) { w.name = title; w.autoName = true; return w }
+  // A title worked out earlier no longer says what is in it.
+  if (a.autoName === true) w.name = t('Freestyle')
+  delete w.autoName
+  return w
+}

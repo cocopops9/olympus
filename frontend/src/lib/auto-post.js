@@ -86,7 +86,8 @@ export function setPostDetails(s, w, { title, text = '', photos = [], song, vide
   if (!w?.id) return
   const rec = s.workouts.find(x => x.id === w.id)
   const name = String(title ?? '').trim().slice(0, 80)
-  if (rec && name && name !== rec.name) { rec.name = name; stampWorkout(rec) }
+  // A title typed here is the person's own: it no longer follows the exercises (lib/workout-title.js).
+  if (rec && name && name !== rec.name) { rec.name = name; delete rec.autoName; stampWorkout(rec) }
   // The song: { id, title }, null when taken off; left out when the editor never touched it.
   const tune = song === undefined ? {} : { song: song && song.id ? keepSong(song) : null }
   // The video: { id, secs }, null when taken off; left out when the editor never touched it. A post has
