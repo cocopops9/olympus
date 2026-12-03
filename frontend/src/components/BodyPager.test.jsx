@@ -32,7 +32,7 @@ async function render(props = {}) {
 
 const port = () => host.querySelector('.bmp-port')
 const shownSide = () => port().dataset.side
-const pages = () => [...host.querySelectorAll('.bmp-page')]
+const pages = () => [...host.querySelectorAll('.bmp-face')]
 const segment = label => [...host.querySelectorAll('.bmp-seg button')].find(b => b.textContent === label)
 
 function pointer(type, x, y = 100, target = port()) {
@@ -54,6 +54,7 @@ describe('BodyPager', () => {
     await render()
     act(() => segment('Back side').click())
     expect(shownSide()).toBe('back')
+    expect(host.querySelector('.bmp-turn').style.transform).toBe('rotateY(180deg)')
     expect(pages()[0].hasAttribute('inert')).toBe(true)
     act(() => segment('Front').click())
     expect(shownSide()).toBe('front')
@@ -70,15 +71,17 @@ describe('BodyPager', () => {
     expect(shownSide()).toBe('front')
   })
 
-  it('a sideways swipe turns the body, records the hint as seen, and swallows the click it leaves', async () => {
+  it('a sideways drag turns the body, records the hint as seen, and swallows the click it leaves', async () => {
     const onMuscle = vi.fn()
     await render({ onMuscle })
     expect(host.querySelector('.bmp-hint')).not.toBeNull()
     const chest = host.querySelector('.bm-m[aria-label="Chest"]')
     pointer('pointerdown', 300, 100, chest)
     pointer('pointermove', 260, 102, chest)
-    pointer('pointermove', 180, 104, chest)
-    pointer('pointerup', 180, 104, chest)
+    // Mid-drag the body is turned by hand, part of the way round.
+    expect(host.querySelector('.bmp-turn').style.transform).toMatch(/^rotateY\(-\d/)
+    pointer('pointermove', 100, 104, chest)
+    pointer('pointerup', 100, 104, chest)
     act(() => chest.dispatchEvent(new MouseEvent('click', { bubbles: true })))
     expect(onMuscle).not.toHaveBeenCalled()
     expect(shownSide()).toBe('back')
@@ -87,8 +90,8 @@ describe('BodyPager', () => {
     // Swiping the other way brings the front back.
     pointer('pointerdown', 100)
     pointer('pointermove', 140, 101)
-    pointer('pointermove', 220, 102)
-    pointer('pointerup', 220, 102)
+    pointer('pointermove', 300, 102)
+    pointer('pointerup', 300, 102)
     expect(shownSide()).toBe('front')
   })
 
