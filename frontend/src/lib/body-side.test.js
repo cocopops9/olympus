@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import paths from './body-paths.js'
-import { BACK, FRONT, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, sidesOf, turnRadius } from './body-side.js'
+import { BACK, FRONT, HINT_OPENS, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, sidesOf, turnHintDue, turnRadius, withBodyTurned, withTurnHintShown } from './body-side.js'
 
 describe('body sides', () => {
   for (const body of ['male', 'female']) {
@@ -55,5 +55,24 @@ describe('turning the body', () => {
     expect(angleForSide(-180, FRONT)).toBe(0)
     expect(angleForSide(-150, BACK)).toBe(-180)    // part-way round: finishes the way it was going
     expect(angleForSide(360, BACK)).toBe(540)
+  })
+})
+
+describe('the finger hint', () => {
+  it(`plays on the first ${HINT_OPENS} opens, then stops`, () => {
+    let hints = {}
+    for (let i = 0; i < HINT_OPENS; i++) {
+      expect(turnHintDue(hints)).toBe(true)
+      hints = withTurnHintShown(hints)
+    }
+    expect(turnHintDue(hints)).toBe(false)
+  })
+  it('stops at once when the body has been turned by hand', () => {
+    expect(turnHintDue(withBodyTurned({}))).toBe(false)
+    expect(turnHintDue(withBodyTurned({ bodyTurnHints: 1 }))).toBe(false)
+  })
+  it('keeps the other hints', () => {
+    expect(withTurnHintShown({ swipeSets: true })).toEqual({ swipeSets: true, bodyTurnHints: 1 })
+    expect(withBodyTurned({ swipeSets: true })).toEqual({ swipeSets: true, bodyTurned: true })
   })
 })

@@ -55,3 +55,17 @@ export function angleForSide(from, side) {
   if (sideOfAngle(base) === side) return base
   return from >= base ? base + 180 : base - 180
 }
+
+// The finger that shows the turn (components/BodyPager.jsx). It plays on the first few times the
+// picker opens and stops for good once the person has turned the body by hand: by then the gesture
+// is learned, and a hint that keeps playing is noise. Counted in S.hints, so it is per person.
+export const HINT_OPENS = 3
+
+/** Whether the finger hint should play on this open, from the synced S.hints. */
+export const turnHintDue = hints => !hints?.bodyTurned && (hints?.bodyTurnHints || 0) < HINT_OPENS
+
+/** S.hints after the hint has played once more. */
+export const withTurnHintShown = hints => ({ ...(hints || {}), bodyTurnHints: (hints?.bodyTurnHints || 0) + 1 })
+
+/** S.hints once the person has turned the body by hand. */
+export const withBodyTurned = hints => ({ ...(hints || {}), bodyTurned: true })
