@@ -54,7 +54,7 @@ describe('BodyPager', () => {
     await render()
     act(() => segment('Back side').click())
     expect(shownSide()).toBe('back')
-    expect(host.querySelector('.bmp-turn').style.transform).toBe('rotateY(180deg)')
+    expect(host.querySelector('.bmp-turn').style.transform).toMatch(/^rotateY\(180deg\)/)
     expect(pages()[0].hasAttribute('inert')).toBe(true)
     act(() => segment('Front').click())
     expect(shownSide()).toBe('front')
@@ -74,7 +74,7 @@ describe('BodyPager', () => {
   it('a sideways drag turns the body, records the hint as seen, and swallows the click it leaves', async () => {
     const onMuscle = vi.fn()
     await render({ onMuscle })
-    expect(host.querySelector('.bmp-hint')).not.toBeNull()
+    expect(host.querySelector('.bmp-finger')).not.toBeNull()
     const chest = host.querySelector('.bm-m[aria-label="Chest"]')
     pointer('pointerdown', 300, 100, chest)
     pointer('pointermove', 260, 102, chest)
@@ -85,8 +85,8 @@ describe('BodyPager', () => {
     act(() => chest.dispatchEvent(new MouseEvent('click', { bubbles: true })))
     expect(onMuscle).not.toHaveBeenCalled()
     expect(shownSide()).toBe('back')
-    expect(useStore.getState().S.hints.bodySwipe).toBe(true)
-    expect(host.querySelector('.bmp-hint')).toBeNull()
+    expect(useStore.getState().S.hints.bodyTurned).toBe(true)
+    expect(host.querySelector('.bmp-finger')).toBeNull()
     // Swiping the other way brings the front back.
     pointer('pointerdown', 100)
     pointer('pointermove', 140, 101)
@@ -113,9 +113,26 @@ describe('BodyPager', () => {
     expect(onMuscle).toHaveBeenCalledWith('chest')
   })
 
-  it('does not show the hint to someone who has already swiped', async () => {
-    useStore.setState({ S: { ...structuredClone(DEF), hints: { bodySwipe: true } } })
+  it('does not show the finger to someone who has turned the body by hand', async () => {
+    useStore.setState({ S: { ...structuredClone(DEF), hints: { bodyTurned: true } } })
     await render()
-    expect(host.querySelector('.bmp-hint')).toBeNull()
+    expect(host.querySelector('.bmp-finger')).toBeNull()
+  })
+
+  it('shows the finger on the first three opens only, counting each', async () => {
+    for (let open = 1; open <= 3; open++) {
+      await render({ key: open })
+      expect(host.querySelector('.bmp-finger')).not.toBeNull()
+      expect(useStore.getState().S.hints.bodyTurnHints).toBe(open)
+    }
+    await render({ key: 4 })
+    expect(host.querySelector('.bmp-finger')).toBeNull()
+    expect(useStore.getState().S.hints.bodyTurnHints).toBe(3)
+  })
+
+  it('the finger steps aside when the Front | Back control is used', async () => {
+    await render()
+    act(() => segment('Back side').click())
+    expect(host.querySelector('.bmp-finger')).toBeNull()
   })
 })
