@@ -39,7 +39,7 @@ const FEATURE_LABEL = {
   'coach.ask': 'Asked an AI coach', 'coach.action': 'Applied a coach change', 'coach.voice': 'Used voice mode',
   'post.create': 'Posted to the feed', 'post.like': 'Liked a post', 'post.comment': 'Commented', follow: 'Followed someone',
   'measurement.add': 'Logged a measurement', 'photo.add': 'Added a progress photo', 'checkin.save': 'Saved a check-in',
-  'invite.share': 'Shared an invite', 'feedback.send': 'Sent feedback', 'backup.export': 'Exported a backup',
+  'invite.share': 'Shared an invite', 'feedback.send': 'Sent feedback', 'support.send': 'Contacted support', 'backup.export': 'Exported a backup',
 }
 const SCREEN_LABEL = {
   '/home': 'Feed', '/today': 'Today', '/profile': 'Profile', '/u/:id': 'Someone’s profile', '/notifications': 'Notifications', '/post/:id': 'A post',
@@ -540,8 +540,9 @@ function Community({ d, days, openPerson, nav }) {
   </>
 }
 
+const SUPPORT_TOPIC = { problem: 'Problem with the app', account: 'Account and sign-in', data: 'Training data and sync', other: 'Something else' }
 function Feedback({ fb }) {
-  return <Card title={`Feedback (${fb.count})`} lead="Averages of every rating sent, and the messages, newest first. Each one is also e-mailed to you when mail is set up on the server.">
+  return <Card title={`Feedback (${fb.count})`} lead={`Averages of every rating sent, and the messages, newest first, support requests (${fb.support ?? 0}) included. Each one is also e-mailed to you when mail is set up on the server; a support e-mail's reply goes to the person.`}>
     <div className="ow-kpis">
       <Kpi label="clear and easy (1 to 5)" value={fb.ratings.clarity ?? '–'} />
       <Kpi label="likes it (1 to 5)" value={fb.ratings.enjoy ?? '–'} />
@@ -551,6 +552,7 @@ function Feedback({ fb }) {
     <p className="ow-note"><Icon name="info" /> NPS is the share who answered 9 or 10 minus the share who answered 0 to 6, from −100 to +100.</p>
     {fb.items.length ? <div className="ow-fb">{fb.items.map(i => <div key={i.id} className="ow-fbi">
       <div className="ow-fbh"><b>{i.name}</b><span>{rel(i.at)}</span>{i.platform && <span>{i.platform} {i.version}</span>}</div>
+      {i.kind === 'support' && <div className="ow-tags ow-sup"><span>Support · {SUPPORT_TOPIC[i.topic] || SUPPORT_TOPIC.other}</span>{i.email ? <a href={'mailto:' + i.email}>{i.email}</a> : <span>no e-mail</span>}</div>}
       {Object.keys(i.ratings || {}).length > 0 && <div className="ow-tags">{Object.entries(i.ratings).map(([k, v]) => <span key={k}>{({ clarity: 'Clear', enjoy: 'Likes', useful: 'Useful', recommend: 'Recommend' })[k] || k} {v}/{k === 'recommend' ? 10 : 5}</span>)}</div>}
       {i.text && <p>{i.text}</p>}
     </div>)}</div> : <p className="ow-lead">No feedback yet.</p>}

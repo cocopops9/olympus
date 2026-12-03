@@ -7,6 +7,8 @@
 //   referrals  every profile has an invite code; a profile made with one records who invited it.
 //   feedback   ratings and a message from inside the app, kept here and sent to the owner by
 //              e-mail when the server has a mail key (RESEND_API_KEY, FEEDBACK_EMAIL).
+//              A support request (Contact support) is the same kind of entry with kind
+//              'support', a topic and an address to answer, kept and mailed the same way.
 //
 // Pure functions on plain objects: the Supabase server (supabase/functions/olympus/core.js) reads
 // and writes the documents, this file decides what goes in them and what the dashboard shows.
@@ -15,7 +17,8 @@ export const TEL_DAYS_KEEP = 400;          // days of daily totals kept per prof
 export const TEL_RECENT_KEEP = 300;        // last events kept in order per profile
 export const TEL_BATCH_MAX = 200;          // events accepted in one upload
 export const FEEDBACK_KEEP = 2000;
-export const FEEDBACK_PER_DAY = 5;
+export const FEEDBACK_PER_DAY = 5;          // per person and per kind (feedback, support)
+export const SUPPORT_TOPICS = ['problem', 'account', 'data', 'other'];
 export const RATING_KEYS = ['clarity', 'enjoy', 'useful'];     // 1 to 5
 export const CODE_LEN = 6;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';        // no 0/O or 1/I to misread
@@ -108,11 +111,32 @@ export function cleanFeedback(body) {
   return { ratings, text, platform: str(body?.platform, 20), version: str(body?.version, 30) };
 }
 
-/** Adds `entry` from `user` to the feedback document; throws 'limit' past the daily allowance. */
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+/**
+ * A support request made safe, or a string saying what is wrong with it. The message is
+ * required; `email` is where the owner answers, the account's own address when left empty.
+ */
+export function cleanSupport(body, user) {
+  const text = str(body?.text, 4000);
+  if (!text) return 'empty';
+  const typed = str(body?.email, 200).toLowerCase();
+  if (typed && !EMAIL_RE.test(typed)) return 'email';
+  const account = typeof user?.email === 'string' && EMAIL_RE.test(user.email) ? user.email : '';
+  return {
+    kind: 'support',
+    topic: SUPPORT_TOPICS.includes(body?.topic) ? body.topic : 'other',
+    text, email: typed || account,
+    platform: str(body?.platform, 20), version: str(body?.version, 30),
+  };
+}
+
+/** Adds `entry` from `user` to the feedback document; throws 'limit' past the daily allowance of its kind. */
 export function addFeedback(doc, user, entry, now = Date.now()) {
   const d = isMap(doc) && Array.isArray(doc.items) ? doc : { items: [] };
   const today = dayKey(now);
-  if (d.items.filter(x => x.uid === user.id && dayKey(x.at) === today).length >= FEEDBACK_PER_DAY) throw new Error('limit');
+  const kind = entry?.kind || 'feedback';
+  if (d.items.filter(x => x.uid === user.id && dayKey(x.at) === today && (x.kind || 'feedback') === kind).length >= FEEDBACK_PER_DAY) throw new Error('limit');
   d.items.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), uid: user.id, name: user.name, at: now, ...entry });
   d.items = d.items.slice(-FEEDBACK_KEEP);
   return d;
@@ -138,8 +162,30 @@ export function feedbackMail(item) {
   };
 }
 
+const TOPIC_LABEL = { problem: 'Problem with the app', account: 'Account and sign-in', data: 'Training data and sync', other: 'Something else' };
+/** The e-mail for one support request: { subject, text, html, replyTo }, answered straight to the person. */
+export function supportMail(item) {
+  const topic = TOPIC_LABEL[item.topic] || TOPIC_LABEL.other;
+  const lines = [
+    `From: ${item.name} (${item.uid})`,
+    `Reply to: ${item.email || '(no e-mail address: answer in the app)'}`,
+    `Topic: ${topic}`,
+    `When: ${new Date(item.at).toISOString()}`,
+    item.platform || item.version ? `App: ${[item.platform, item.version].filter(Boolean).join(' ')}` : '',
+    '',
+    item.text,
+  ].filter(l => l != null);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return {
+    subject: `Olympus support: ${topic} (${item.name})`,
+    text: lines.join('\n'),
+    html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5">${lines.map(l => (l ? esc(l) : '&nbsp;')).join('<br>')}</div>`,
+    ...(item.email ? { replyTo: item.email } : {}),
+  };
+}
+
 /**
- * Sends `mail` ({ to?, subject, text, html }; `to` defaults to the owner, FEEDBACK_EMAIL) and
+ * Sends `mail` ({ to?, subject, text, html, replyTo? }; `to` defaults to the owner, FEEDBACK_EMAIL) and
  * resolves to whether it went. Through Brevo when the server has BREVO_API_KEY (any recipient
  * once the sender address MAIL_FROM is verified there, no domain needed), else through Resend
  * with RESEND_API_KEY (its test sender reaches only the Resend account's own address; any
@@ -157,13 +203,13 @@ export async function sendMail(env, mail, fetchImpl = globalThis.fetch) {
     res = await fetchImpl('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender, to: [{ email: to }], subject: mail.subject, textContent: mail.text, htmlContent: mail.html }),
+      body: JSON.stringify({ sender, to: [{ email: to }], subject: mail.subject, textContent: mail.text, htmlContent: mail.html, ...(mail.replyTo ? { replyTo: { email: mail.replyTo } } : {}) }),
     });
   } else if (env?.RESEND_API_KEY) {
     res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: from || 'Olympus <onboarding@resend.dev>', to: [to], subject: mail.subject, text: mail.text, html: mail.html }),
+      body: JSON.stringify({ from: from || 'Olympus <onboarding@resend.dev>', to: [to], subject: mail.subject, text: mail.text, html: mail.html, ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
     });
   } else return false;
   if (!res.ok) console.error('mail', res.status, await res.text().catch(() => ''));
@@ -252,7 +298,7 @@ export function dashboard({ users, tel, feedback, now = Date.now(), days = 30 })
     people: people.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0) || String(b.created).localeCompare(String(a.created))),
     referrals: users.map(u => ({ id: u.id, name: u.name, code: u.ref || null, invited: invitedBy(users, u.id).map(x => ({ id: x.id, name: x.name, created: x.created })) }))
       .filter(r => r.invited.length).sort((a, b) => b.invited.length - a.invited.length),
-    feedback: { count: items.length, ratings, nps: rated ? Math.round((promoters - detractors) / rated * 100) : null, items: items.slice(-200).reverse() },
+    feedback: { count: items.length, support: items.filter(i => i.kind === 'support').length, ratings, nps: rated ? Math.round((promoters - detractors) / rated * 100) : null, items: items.slice(-200).reverse() },
   }
 }
 
@@ -379,7 +425,7 @@ export function exportCsv(what, board, { tel = {}, users = [] } = {}) {
     for (const [uid, d] of Object.entries(tel)) for (const e of d?.recent || []) rows.push({ time: new Date(e.t).toISOString(), user: byId.get(uid) || uid, uid, type: e.type, path: e.path || '', name: e.name || '', seconds: e.sec || '', n: e.n || '' })
     return toCsv(rows.sort((a, b) => a.time.localeCompare(b.time)), ['time', 'user', 'uid', 'type', 'path', 'name', 'seconds', 'n'])
   }
-  if (what === 'feedback') return toCsv(board.feedback.items.map(i => ({ time: new Date(i.at).toISOString(), user: i.name, uid: i.uid, ...i.ratings, text: i.text, platform: i.platform, version: i.version })),
-    ['time', 'user', 'uid', 'clarity', 'enjoy', 'useful', 'recommend', 'text', 'platform', 'version'])
+  if (what === 'feedback') return toCsv(board.feedback.items.map(i => ({ time: new Date(i.at).toISOString(), kind: i.kind || 'feedback', user: i.name, uid: i.uid, ...i.ratings, topic: i.topic || '', email: i.email || '', text: i.text, platform: i.platform, version: i.version })),
+    ['time', 'kind', 'user', 'uid', 'clarity', 'enjoy', 'useful', 'recommend', 'topic', 'email', 'text', 'platform', 'version'])
   return null
 }

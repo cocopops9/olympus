@@ -19,3 +19,11 @@
 .cm-pt.fill{background:var(--acc-soft);color:var(--acc)}
 .cm-pt.on{background:var(--acc);color:var(--on-acc)}
 .cm-ends{display:flex;justify-content:space-between;margin-top:4px}
+/* Contact support: the topic picker, two by two. */
+.cm-topics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cm-topic{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:var(--surface-2);color:var(--label);
+  font-weight:600;font-size:14px;text-align:left;cursor:pointer;transition:background var(--fast,.15s)}
+.cm-topic .icn{font-size:18px;color:var(--label-2);flex:none}
+.cm-topic.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc)}
+.cm-topic.on .icn{color:var(--acc)}
+.cm-hint{margin-top:6px}
