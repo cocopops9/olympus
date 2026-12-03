@@ -70,3 +70,19 @@ asks for reduced transparency.
 
 Every phase keeps `npm test`, `check-locales` and `check-source-strings` green; behaviour that
 decides what you lift is untouched by this work.
+
+## Status (3 December 2026)
+
+Done: phases 1–3, phase 5 (native shells, README), and phase 5 of the retirements in part:
+
+- Retired: Calliope's welcome, screen tours and moments; the floating Hercules/Athena portrait;
+  Chiron asleep in the workout (his sheet is the workout menu's Coach row); Kronos, Atlas, the
+  Greek month banners and Greek-key strips; god portraits as default avatars; medal pops,
+  confetti, stages and fanfare (one calm banner); the lyre and the cymbals as defaults; the
+  Guilt-trip and Drill-sergeant nudge tones (kept for whoever had picked one).
+- Kept, on reflection: the four workout layouts (each is real, tested behaviour people rely on,
+  and in Pearl the picker is one tidy row in the ⋯ menu), and the Settings hub (already grouped,
+  searchable and summarised per row — rebuilding it as one page would not improve it).
+- Open, a product decision: Hercules and Athena are two AI coaches with their own server prompts,
+  conversations, voices and tests, and Chiron and Calliope's guide chat share the voice stack.
+  Merging them into one Coach is a change to the coach itself, not a restyle.
