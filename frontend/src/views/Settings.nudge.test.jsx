@@ -112,17 +112,18 @@ describe.each([['self-hosted (web push)', false], ['mobile (native)', true]])('S
     expect(host.textContent).not.toContain('After 3 missed days in a row')
   })
 
-  it('switches on, keeps the reminder as it was, and offers the three tones', async () => {
+  // Telos: one friendly tone on offer; a harsher one picked before stays, and shows.
+  it('switches on, keeps the reminder as it was, and offers the friendly tone', async () => {
     await mount()
     await toggleNudge()
     expect(mocks.S.reminder).toMatchObject({ on: true, time: '08:00', nudge: true })
     expect(toneRow().textContent).toContain('Friendly')
     expect(host.textContent).toContain('After 3 missed days in a row it goes quiet until your next workout.')
-    await choose('Drill sergeant')
-    expect(mocks.S.reminder.tone).toBe('drill')
+    expect(host.textContent).not.toContain('Drill sergeant')
+    expect(host.textContent).not.toContain('Guilt trip')
+    mocks.S.reminder.tone = 'drill'
+    await mount()
     expect(toneRow().textContent).toContain('Drill sergeant')
-    await choose('Guilt trip')
-    expect(mocks.S.reminder.tone).toBe('guilt')
     await toggleNudge()
     expect(mocks.S.reminder.nudge).toBe(false)
     expect(toneRow()).toBeFalsy()

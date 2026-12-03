@@ -154,7 +154,7 @@ describe('the root', () => {
     expect(mocks.S.newsOff).toEqual(['like'])
     mount('reminders')
     expect(rowTitled('Likes').querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('false')
-    expect(rowTitled('Notification sound').querySelector('.lrow-v').textContent).toBe('Cymbals and lyre')
+    expect(rowTitled('Notification sound').querySelector('.lrow-v').textContent).toBe('Phone default')
     act(() => rowTitled('Notification sound').click())
     expect(mocks.sheets).toHaveLength(1)
     act(() => rowTitled('Timer alerts').click())

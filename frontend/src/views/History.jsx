@@ -38,7 +38,7 @@ export default function History() {
   const S = useStore(s => s.S)
   const rows = historyRows(S)
   return <>
-    <div className="hdr"><button className="iconbtn" onClick={() => nav('/profile')} aria-label={t('Profile')}><Icon name="chevronLeft" /></button>
+    <div className="hdr"><button className="iconbtn" onClick={() => nav('/profile')} aria-label={t('You')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('History')}</h1></div></div>
     {S.workouts.length > 0 && <div className="hist-stats">
       <div><b>{S.workouts.length}</b><span>{t('Workouts')}</span></div>

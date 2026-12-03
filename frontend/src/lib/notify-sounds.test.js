@@ -9,11 +9,11 @@ import { REST_SOUNDS } from './rest-sounds.js'
 import { withNotifySound } from './mobile.js'
 
 describe('notification sound choice', () => {
-  it('defaults to the Greek cymbals for a profile that never picked one, or picked an unknown one', () => {
-    expect(DEFAULT_NOTIFY_SOUND).toBe('kymbala')
-    expect(notifySoundOf({})).toBe('kymbala')
-    expect(notifySoundOf(null)).toBe('kymbala')
-    expect(notifySoundOf({ notifySound: 'trumpet' })).toBe('kymbala')
+  it('defaults to the phone’s own sound for a profile that never picked one, or picked an unknown one', () => {
+    expect(DEFAULT_NOTIFY_SOUND).toBe('system')
+    expect(notifySoundOf({})).toBe('system')
+    expect(notifySoundOf(null)).toBe('system')
+    expect(notifySoundOf({ notifySound: 'trumpet' })).toBe('system')
     for (const id of NOTIFY_SOUND_IDS) expect(notifySoundOf({ notifySound: id })).toBe(id)
   })
 
@@ -50,7 +50,8 @@ describe('notification sound choice', () => {
 
   it('puts reminders on the channel of the sound picked, with the file named for iOS', () => {
     const n = [{ id: 1000, title: 'Workout day' }]
-    expect(withNotifySound({}, n)).toEqual([{ id: 1000, title: 'Workout day', channelId: 'olympus-kymbala-1', sound: 'olympus_kymbala.wav' }])
+    expect(withNotifySound({}, n)).toEqual([{ id: 1000, title: 'Workout day', channelId: 'olympus-default-1' }])
+    expect(withNotifySound({ notifySound: 'kymbala' }, n)).toEqual([{ id: 1000, title: 'Workout day', channelId: 'olympus-kymbala-1', sound: 'olympus_kymbala.wav' }])
     expect(withNotifySound({ notifySound: 'system' }, n)).toEqual([{ id: 1000, title: 'Workout day', channelId: 'olympus-default-1' }])
     expect(withNotifySound({ notifySound: 'off' }, n)[0].channelId).toBe(notifyChannelOf({ notifySound: 'off' }).id)
   })

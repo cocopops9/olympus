@@ -29,7 +29,8 @@ export const REST_SOUNDS = {
   greek: { notes: GREEK, peak: 0.72, hold: 0.2, timbre: 'lyre' },
 }
 // What a profile that never picked one plays.
-export const DEFAULT_REST_SOUND = 'greek'
+// Telos: the chime, not the lyre, for a profile that never picked (docs/dev/TELOS.md).
+export const DEFAULT_REST_SOUND = 'chime'
 export const REST_SOUND_IDS = Object.keys(REST_SOUNDS)
 
 /**

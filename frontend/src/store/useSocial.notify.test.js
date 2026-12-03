@@ -30,11 +30,11 @@ describe('notification sound in the app', () => {
     expect(m.sound).toEqual([])
     m.items = [...m.items, { kind: 'comment', read: false }, { kind: 'follow', read: false }]
     await tick()
-    expect(m.sound).toEqual(['kymbala'])
+    expect(m.sound).toEqual(['system'])   // Telos: the phone's own sound unless one is picked
     m.messages = 3
     m.S = { notifySound: 'tetrachord' }
     await tick()
-    expect(m.sound).toEqual(['kymbala', 'tetrachord'])
+    expect(m.sound).toEqual(['system', 'tetrachord'])
   })
 
   it('does not count or sound a kind switched off, nor follow requests when those are off', async () => {

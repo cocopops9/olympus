@@ -1041,7 +1041,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
   const syncBad = !!(user && sync && sync.status && sync.status !== 'ok')
   return <div className="narrow sp-root">
     <div className="sp-nav">
-      <button className="sp-back" onClick={home} aria-label={t('Profile')}><Icon name="chevronLeft" /><span>{t('Profile')}</span></button>
+      <button className="sp-back" onClick={home} aria-label={t('You')}><Icon name="chevronLeft" /><span>{t('You')}</span></button>
     </div>
     <h1 className="sp-root-title">{t('Settings')}</h1>
     <div className="sp-search">
@@ -1112,7 +1112,8 @@ export function RestSoundSheet({ close }) {
     <h3>{t('Sound')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Tap one to hear it.')}</div>
     <Section>
-      {REST_SOUND_IDS.map(id => <Row key={id} icon={id === cur ? 'speaker' : 'play'} iconTint="var(--pink)" title={t(REST_SOUND_LABEL[id])}
+      {/* Telos: the lyre is not offered any more; whoever has it picked keeps it, and sees it here. */}
+      {REST_SOUND_IDS.filter(id => id !== 'greek' || id === cur).map(id => <Row key={id} icon={id === cur ? 'speaker' : 'play'} iconTint="var(--pink)" title={t(REST_SOUND_LABEL[id])}
         subtitle={REST_SOUND_HINT[id] ? t(REST_SOUND_HINT[id]) : null} accessory={id === cur ? 'check' : 'none'}
         onClick={() => pickRestSound(id)} />)}
     </Section>
@@ -1190,7 +1191,7 @@ function NudgeRows({ S, setReminder }) {
     {r.nudge && (
       <SelectRow icon="chat" iconTint="var(--blue)" title={t('Nudge tone')}
         value={toneOf(r)} onChange={v => setReminder({ tone: v })}
-        options={NUDGE_TONES.map(k => ({ value: k, label: toneLabel(k), subtitle: t(NUDGE_COPY[k].title) }))} />
+        options={NUDGE_TONES.filter(k => k === 'friendly' || k === toneOf(r)).map(k => ({ value: k, label: toneLabel(k), subtitle: t(NUDGE_COPY[k].title) }))} />
     )}
   </>
 }

@@ -25,7 +25,7 @@ export default function BodyTracking() {
   const setWeightOn = on => useStore.getState().update(s => { s.bodyWeightOn = on })
   return <div className="narrow">
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/profile')} aria-label={t('Profile')}><Icon name="chevronLeft" /></button>
+      <button className="iconbtn" onClick={() => nav('/profile')} aria-label={t('You')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 10 }}><h1>{t('Body & wellbeing')}</h1><div className="sub">{t('How you feel, measurements and photos')}</div></div>
     </div>
     <p className="small muted body-intro">{t('A record of how your body feels and changes. Keep what helps you and switch off what does not.')}</p>

@@ -28,7 +28,8 @@ export const NOTIFY_SOUNDS = {
 export const GREEK_NOTIFY_IDS = Object.keys(NOTIFY_SOUNDS)
 // The phone's own notification sound, and none at all.
 export const NOTIFY_SOUND_IDS = [...GREEK_NOTIFY_IDS, 'system', 'off']
-export const DEFAULT_NOTIFY_SOUND = 'kymbala'
+// Telos: the phone's own sound unless one is picked (docs/dev/TELOS.md). The Greek two stay pickable.
+export const DEFAULT_NOTIFY_SOUND = 'system'
 
 /** The notification sound a profile picked; one it never picked, or one this app does not know, is the default. */
 export function notifySoundOf(S) {

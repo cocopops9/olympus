@@ -202,12 +202,14 @@ describe('Settings — vibrate', () => {
 })
 
 describe('Settings — which sound', () => {
-  it('shows the Greek lyre by default, the chime for one who picked it, and Classic beeps for classicChime, only while sound is on', () => {
-    mount()
-    expect(rowTitled('Sound').querySelector('.lrow-v').textContent).toBe('Greek lyre')
-    mocks.S.restSound = 'chime'
+  // Telos: the chime by default; the lyre only for one who picked it.
+  it('shows the chime by default, the lyre for one who picked it, and Classic beeps for classicChime, only while sound is on', () => {
     mount()
     expect(rowTitled('Sound').querySelector('.lrow-v').textContent).toBe('Chime (louder)')
+    mocks.S.restSound = 'greek'
+    mount()
+    expect(rowTitled('Sound').querySelector('.lrow-v').textContent).toBe('Greek lyre')
+    delete mocks.S.restSound
     delete mocks.S.restSound
     mocks.S.classicChime = true
     mount()
@@ -232,8 +234,9 @@ describe('Settings — which sound', () => {
     // the mocked store does not re-render on its own: render again to read the new tick
     const render = () => act(() => root.render(<RestSoundSheet close={close} />))
     render()
-    expect([...host.querySelectorAll('.lrow-t')].map(e => e.textContent)).toEqual(['Chime (louder)', 'Classic beeps', 'Bell', 'Beep-beep', 'Whistle', 'Soft', 'Greek lyre'])
-    expect(rowTitled('Greek lyre').querySelector('.lrow-k')).toBeTruthy()
+    // Telos: the lyre is not offered, unless it is the one picked (below)
+    expect([...host.querySelectorAll('.lrow-t')].map(e => e.textContent)).toEqual(['Chime (louder)', 'Classic beeps', 'Bell', 'Beep-beep', 'Whistle', 'Soft'])
+    expect(rowTitled('Chime (louder)').querySelector('.lrow-k')).toBeTruthy()
 
     act(() => { rowTitled('Bell').click() })
     expect(mocks.S).toMatchObject({ restSound: 'bell', classicChime: false })
@@ -241,7 +244,7 @@ describe('Settings — which sound', () => {
     expect(unlock).toHaveBeenCalled()
     render()
     expect(rowTitled('Bell').querySelector('.lrow-k')).toBeTruthy()
-    expect(rowTitled('Greek lyre').querySelector('.lrow-k')).toBeNull()
+    expect(rowTitled('Chime (louder)').querySelector('.lrow-k')).toBeNull()
     expect(close).not.toHaveBeenCalled()
 
     // Classic keeps the old switch in step, so an app from before #306 plays it too
@@ -253,5 +256,11 @@ describe('Settings — which sound', () => {
 
     act(() => { [...host.querySelectorAll('button')].find(b => b.textContent === 'Done').click() })
     expect(close).toHaveBeenCalled()
+  })
+
+  it('still lists and ticks the lyre for one who picked it before Telos', () => {
+    mocks.S.restSound = 'greek'
+    act(() => root.render(<RestSoundSheet close={() => {}} />))
+    expect(rowTitled('Greek lyre').querySelector('.lrow-k')).toBeTruthy()
   })
 })
