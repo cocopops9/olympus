@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "Geri getir",
   "Profile brought back": "Profil geri getirildi",
   'Swipe to turn the body': 'Vücudu çevirmek için kaydırın',
+  "How much to show": "Ne kadar gösterilsin",
+  "One chart per card and what it means, in words.": "Kart başına bir grafik ve anlamı, sözcüklerle.",
+  "Every view, switch and number of each card.": "Her kartın her görünümü, anahtarı ve sayısı.",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Bölümler istatistiklerini gruplar: kartlarını görmek için birine dokun. Bir kartın ne gösterdiğini öğrenmek için başlığın yanındaki ⓘ simgesine dokun.",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Sayfada hangi istatistiklerin kalacağını ve Basit mi Ayrıntılı mı gösterileceğini burada seçersin.",
+  "Your latest sessions": "Son antrenmanların",
 }

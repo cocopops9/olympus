@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "वापस लाएँ",
   "Profile brought back": "प्रोफ़ाइल वापस लाई गई",
   'Swipe to turn the body': 'शरीर घुमाने के लिए स्वाइप करें',
+  "How much to show": "कितना दिखाएँ",
+  "One chart per card and what it means, in words.": "हर कार्ड में एक चार्ट और उसका मतलब, शब्दों में।",
+  "Every view, switch and number of each card.": "हर कार्ड का हर दृश्य, स्विच और संख्या।",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "अध्याय आपके आँकड़ों को समूहों में रखते हैं: किसी एक पर टैप करके उसके कार्ड देखें। कोई कार्ड क्या दिखाता है, यह जानने के लिए शीर्षक के पास ⓘ पर टैप करें।",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "यहाँ आप चुनते हैं कि पेज पर कौन से आँकड़े रहें, और वे सरल दिखें या विस्तृत।",
+  "Your latest sessions": "आपके हाल के सत्र",
 }

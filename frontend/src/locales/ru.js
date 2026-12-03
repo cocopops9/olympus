@@ -4005,4 +4005,10 @@ export default {
   "Bring it back": "Вернуть",
   "Profile brought back": "Профиль возвращён",
   'Swipe to turn the body': 'Проведите, чтобы повернуть тело',
+  "How much to show": "Сколько показывать",
+  "One chart per card and what it means, in words.": "Один график на карточку и что он означает, словами.",
+  "Every view, switch and number of each card.": "Каждый вид, переключатель и число каждой карточки.",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Главы группируют вашу статистику: нажмите на одну, чтобы увидеть её карточки. Нажмите ⓘ рядом с заголовком, чтобы узнать, что показывает карточка.",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Здесь вы выбираете, какую статистику оставить на странице и показывать ли её в режиме «Просто» или «Подробно».",
+  "Your latest sessions": "Ваши последние тренировки",
 }

@@ -5,9 +5,9 @@
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
-import { STATS_CARDS, statsCard, statsCardsOf, toggleCard, moveCard, saveStatsCards } from '../lib/stats-cards.js'
-import { Button } from './ui.jsx'
+import { t, tn } from '../lib/i18n.js'
+import { STATS_CARDS, statsCard, statsCardsOf, statsDetailOf, toggleCard, moveCard, saveStatsCards } from '../lib/stats-cards.js'
+import { Button, Segmented } from './ui.jsx'
 import Icon from './Icon.jsx'
 import '../stats-picker.css'
 
@@ -27,6 +27,17 @@ function Picker({ close }) {
   return <div className="sp">
     <h3 style={{ marginBottom: 4 }}>{t('Your statistics')}</h3>
     <p className="small muted" style={{ marginTop: 0 }}>{t('Pick what the Stats page shows, and in which order. Nothing is lost: a card you hide keeps counting and comes back as it was.')}</p>
+
+    {/* Simple or Detailed (lib/stats-cards.js statsDetailOf): a preference set once, so it lives
+        here rather than as one more switch above the charts. */}
+    <div className="sp-sec">{t('How much to show')}</div>
+    <div data-stats-detail={statsDetailOf(S)}>
+      <Segmented value={statsDetailOf(S)} onChange={v => useStore.getState().update(s => { s.statsDetail = v })}
+        options={[{ value: 'simple', label: t('Simple') }, { value: 'detailed', label: t('Detailed') }]} />
+      <div className="small muted" style={{ margin: '6px 2px 0' }}>{statsDetailOf(S) === 'simple'
+        ? t('One chart per card and what it means, in words.')
+        : t('Every view, switch and number of each card.')}</div>
+    </div>
 
     <div className="sp-sec">{t('On your page')} <span className="dim">{shown.length}</span></div>
     {shown.length ? <div className="sp-list">
@@ -65,9 +76,14 @@ function Picker({ close }) {
 
 export const statsPickerSheet = () => useUI.getState().openSheet(close => <Picker close={close} />)
 
-/** The button that opens the picker, for the Stats page header or its top. */
-export function StatsPickerButton({ compact = false }) {
-  return compact
-    ? <button className="iconbtn" data-tour="stats-pick" onClick={statsPickerSheet} aria-label={t('Choose your statistics')}><Icon name="slider" /></button>
-    : <Button size="sm" variant="tinted" icon="slider" data-tour="stats-pick" onClick={statsPickerSheet}>{t('Customize')}</Button>
+/**
+ * The one way into the picker, at the end of the Stats chapter row. `more` is how many statistics
+ * are left off the page: a small count on the button says there is more to add, which used to take
+ * a whole card at the bottom of the page.
+ */
+export function StatsPickerButton({ more = 0 }) {
+  const label = t('Choose your statistics') + (more ? ' · ' + tn('{0} more statistic', '{0} more statistics', more) : '')
+  return <button className="iconbtn stats-pick" data-tour="stats-pick" onClick={statsPickerSheet} aria-label={label} title={label}>
+    <Icon name="slider" />{more > 0 && <span className="stats-pick-n" aria-hidden="true">{more}</span>}
+  </button>
 }

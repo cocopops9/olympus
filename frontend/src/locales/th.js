@@ -4012,4 +4012,10 @@ export default {
   "Bring it back": "กู้คืน",
   "Profile brought back": "กู้คืนโปรไฟล์แล้ว",
   'Swipe to turn the body': 'ปัดเพื่อหมุนร่างกาย',
+  "How much to show": "แสดงมากแค่ไหน",
+  "One chart per card and what it means, in words.": "กราฟเดียวต่อการ์ดพร้อมความหมายเป็นคำพูด",
+  "Every view, switch and number of each card.": "ทุกมุมมอง สวิตช์ และตัวเลขของแต่ละการ์ด",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "บทต่าง ๆ จัดกลุ่มสถิติของคุณ: แตะบทหนึ่งเพื่อดูการ์ดของบทนั้น แตะ ⓘ ข้างชื่อเพื่อดูว่าการ์ดแสดงอะไร",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "เลือกได้ที่นี่ว่าจะเก็บสถิติใดไว้ในหน้า และจะแสดงแบบง่ายหรือแบบละเอียด",
+  "Your latest sessions": "เซสชันล่าสุดของคุณ",
 }

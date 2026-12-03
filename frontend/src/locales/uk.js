@@ -3998,4 +3998,10 @@ export default {
   "Bring it back": "Повернути",
   "Profile brought back": "Профіль повернуто",
   'Swipe to turn the body': 'Проведіть, щоб повернути тіло',
+  "How much to show": "Скільки показувати",
+  "One chart per card and what it means, in words.": "Один графік на картку і що він означає, словами.",
+  "Every view, switch and number of each card.": "Кожен вигляд, перемикач і число кожної картки.",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Розділи групують вашу статистику: торкніться одного, щоб побачити його картки. Торкніться ⓘ біля заголовка, щоб дізнатися, що показує картка.",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Тут ви обираєте, яку статистику залишити на сторінці і чи показувати її Просто чи Детально.",
+  "Your latest sessions": "Ваші останні тренування",
 }

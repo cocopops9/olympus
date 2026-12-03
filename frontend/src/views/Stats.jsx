@@ -9,7 +9,7 @@ import { t, tn, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.
 import { STATS_CARDS, statsCardsOf, statsDetailOf, chaptersOf } from '../lib/stats-cards.js'
 import { statsInsights, PROGRESS_DAYS, GAP_DAYS } from '../lib/stats-insights.js'
 import { InfoButton, helpSheet } from '../components/Guide.jsx'
-import { StatsPickerButton, statsPickerSheet } from '../components/StatsPicker.jsx'
+import { StatsPickerButton } from '../components/StatsPicker.jsx'
 import { dayWorkoutsSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
@@ -183,17 +183,18 @@ const DIST_PERIODS = () => [
 
 // One total of the period with its change from the period before: an arrow, the difference, and
 // the earlier figure for whoever wants it.
-function DistTile({ icon, label, cur, prev, fmt }) {
+// One cell of the strip under the radar: the figure, its label, and the change as an arrow; the
+// earlier figure itself is read out (aria-label) rather than printed, to keep the strip to one line.
+function DistTile({ label, cur, prev, fmt }) {
   const diff = cur - prev
   const dir = Math.abs(diff) < 1e-9 ? 0 : diff > 0 ? 1 : -1
-  return <div className="tile mdist-tile">
-    <div className="l"><Icon name={icon} />{label}</div>
+  return <div className="mdist-cell">
     <div className="v">{fmt(cur)}</div>
+    <div className="l">{label}</div>
     <div className={'mdist-d' + (dir > 0 ? ' up' : dir < 0 ? ' down' : '')} aria-label={t('Previous period') + ': ' + fmt(prev)}>
-      {dir === 0 ? <span>= {fmt(prev)}</span> : <>
+      {dir === 0 ? <span>=</span> : <>
         <Icon name={dir > 0 ? 'arrowUp' : 'arrowDown'} />
         <span>{fmt(Math.abs(diff))}</span>
-        <span className="mdist-was">· {fmt(prev)}</span>
       </>}
     </div>
   </div>
@@ -208,8 +209,7 @@ function MuscleDistribution({ S }) {
   const unit = S.unit || 'kg'
   const empty = !d.current.totals.workouts && !d.previous.totals.workouts
   const c = d.current.totals, p = d.previous.totals
-  return <>
-    <div className="card mdist">
+  return <div className="card mdist">
       <CardTitle id="distribution" sub={periods.find(o => o.value === days)?.name}>{t('Muscle distribution')}</CardTitle>
       <Segmented className="seg-range" value={days} onChange={setDays} options={periods} />
       {empty
@@ -220,15 +220,14 @@ function MuscleDistribution({ S }) {
             <span><i className="cur" />{t('This period')}</span>
             <span><i className="prev" />{t('Previous period')}</span>
           </div>
+          <div className="mdist-strip">
+            <DistTile label={t('Workouts')} cur={c.workouts} prev={p.workouts} fmt={n => fmtNum(n)} />
+            <DistTile label={t('Duration')} cur={c.duration} prev={p.duration} fmt={ms => fmtDur(ms)} />
+            <DistTile label={t('Volume')} cur={c.volume} prev={p.volume} fmt={v => (v >= 10000 ? fmtNum(Math.round(v / 100) / 10) + 'k' : fmtNum(Math.round(v))) + ' ' + unit} />
+            <DistTile label={t('Sets')} cur={c.sets} prev={p.sets} fmt={n => fmtNum(Math.round(n))} />
+          </div>
         </>}
     </div>
-    {!empty && <div className="tiles mdist-tiles">
-      <DistTile icon="dumbbell" label={t('Workouts')} cur={c.workouts} prev={p.workouts} fmt={n => fmtNum(n)} />
-      <DistTile icon="timer" label={t('Duration')} cur={c.duration} prev={p.duration} fmt={ms => fmtDur(ms)} />
-      <DistTile icon="barbell" label={t('Volume')} cur={c.volume} prev={p.volume} fmt={v => fmtNum(Math.round(v)) + ' ' + unit} />
-      <DistTile icon="check" label={t('Sets')} cur={c.sets} prev={p.sets} fmt={n => fmtNum(n)} />
-    </div>}
-  </>
 }
 
 // The effort card's figure, in words: where the average set ends, and what that means for
@@ -302,7 +301,9 @@ function profileBodyweightKg(S) {
 // list cut to the muscles furthest down.
 function MuscleBalance({ S, simple }) {
   const [view, setView] = useState('balance')
-  const [win, setWin] = useState(7)
+  const [winPicked, setWin] = useState(7)
+  // Simple always reads the week (its window switch is in Detailed only).
+  const win = simple ? 7 : winPicked
   const [weekOffset, setWeekOffset] = useState(0)
   const [hard, setHard] = useState(false)
   const [sel, setSel] = useState(null)
@@ -410,18 +411,25 @@ function MuscleBalance({ S, simple }) {
     {completionSummary}
   </>
 
+  // The view switch is the card's heading: it already names what the map shows, so the title it
+  // used to repeat underneath is kept for screen readers only, and the ⓘ sits beside the switch.
   return <div className="card">
-    <Segmented className="seg-range" value={view} onChange={setView}
-      options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
+    <h2 className="vh">{t('Muscle balance')}</h2>
+    <div className="row mbal-head">
+      <Segmented className="seg-range grow" value={view} onChange={setView}
+        options={[{ value: 'balance', label: t('Sets') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
+      <InfoButton label={t('Muscle balance')} onClick={helpFor('muscles')} />
+    </div>
     {view === 'balance' ? <>
-      <div className="row between" style={{ marginBottom: 8 }}>
-        <CardTitle id="muscles" style={{ margin: 0 }} sub={simple ? null : on ? t('by hard sets') : t('by sets worked')}>{t('Muscle balance')}</CardTitle>
-        {!weekly && rated && !simple && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
+      {!simple && <div className="row between" style={{ marginBottom: 8, minHeight: 32 }}>
+        <span className="small dim">{on ? t('by hard sets') : t('by sets worked')}</span>
+        {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
           onClick={() => { setHard(h => !h); setSel(null) }}>{on ? t('Hard') : t('All')}</Button>}
-      </div>
-      {simple && <div className="muted small" style={{ margin: '-2px 0 10px' }}>{t('Which muscles you trained, and which you missed.')}</div>}
-      <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setWeeklyExpanded(false) }}
-        options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />
+      </div>}
+      {/* Simple reads the week, paged with the arrows; the longer windows wait in Detailed, so the
+          card never stacks two switches on top of each other. */}
+      {!simple && <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setWeeklyExpanded(false) }}
+        options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />}
       {weekly ? <div data-weekly-volume-comparison data-week={selectedWeek} {...weekSwipe}>
         <div className="row between" style={{ margin: '10px 0 6px' }}>
           <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => stepWeek(-1)}><Icon name="chevronLeft" /></button>
@@ -441,7 +449,6 @@ function MuscleBalance({ S, simple }) {
         {completedRows}
       </> : <div className="muted small">{t('No workouts in this period yet.')}</div>}
     </> : view === 'fatigue' ? <>
-      <CardTitle id="muscles">{t('Fatigue')}</CardTitle>
       <BodyMap className="tappable hm-fatigue" load={fatigue} thresholds={FATIGUE_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <FatigueLegend />
       <div className="muted small" style={{ marginTop: 10 }}>{t('Fatigue shows how recently each muscle was trained. High means rest.')}</div>
@@ -450,7 +457,6 @@ function MuscleBalance({ S, simple }) {
         <span className="v">{fatigueLabel(fatigue[sel])}</span>
       </div>}
     </> : <>
-      <CardTitle id="muscles">{t('Strength')}</CardTitle>
       <BodyMap className="tappable hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <StrengthLegend />
       <div className="muted small" style={{ marginTop: 10 }}>{t('Strength shows retained muscle strength. Train again to reset it.')}</div>
@@ -570,6 +576,16 @@ function EffortCard({ S, simple }) {
         </div>
       </>}
     </>}
+  </div>
+}
+
+// A statistic that lives on a screen of its own (Structural balance, Progress photos): one row
+// that opens it, like a row of a settings list, instead of a card with a button in it.
+function StatsLink({ icon, tone, title, sub, onOpen }) {
+  return <div className="card stats-link" {...tappable(onOpen)}>
+    <span className={'sp-glyph tone-' + tone} aria-hidden="true"><Icon name={icon} /></span>
+    <div className="grow" style={{ minWidth: 0 }}><h2>{title}</h2><div className="muted small">{sub}</div></div>
+    <Icon name="chevronRight" className="dim" />
   </div>
 }
 
@@ -868,17 +884,22 @@ export default function Stats({ embedded = false } = {}) {
     // Two frames: the first lets the chapter show, the second finds the card in its place.
     window.requestAnimationFrame?.(() => window.requestAnimationFrame(() => document.getElementById('stats-progress')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })))
   }
+  // A link from Plan to the weekly volume shows that card even when it is off the page.
+  const focusWeekly = /[?&]focus=weekly-volume\b/.test(window.location.hash || '')
   const cards = {
     highlights: () => <Highlights S={S} onOpen={openProgress} />,
-    summary: () => <>
-    <div className="tiles">
-      <div className="tile tappable" {...tappable(workoutsSheet)}><div className="l"><Icon name="dumbbell" />{t('Workouts')}<Icon name="chevronRight" className="tile-go" /></div><div className="v">{workouts.length}</div></div>
-      <div className="tile tappable" {...tappable(monthSheet)}><div className="l"><Icon name="calendar" />{t('This month')}<Icon name="chevronRight" className="tile-go" /></div><div className="v">{monthW}</div></div>
-      <div className="tile tappable" {...tappable(streakSheet)}><div className="l"><Icon name="flame" />{t('Week streak')}<Icon name="chevronRight" className="tile-go" /></div><div className="v">{streakWeeks(S)}</div></div>
-      <div className="tile tappable" {...tappable(recordsSheet)}><div className="l"><Icon name="trophy" />{t('PRs')}<Icon name="chevronRight" className="tile-go" /></div><div className="v">{workouts.reduce((n, w) => n + (Array.isArray(w.prs) ? w.prs.length : 0), 0)}</div></div>
-
-    </div>
-    </>,
+    // Four totals in one row, each opening the list behind it: the same taps as the 2 × 2 tiles
+    // they replace, in a quarter of the height.
+    summary: () => <div className="stats-strip" role="group" aria-label={t('Summary')}>
+      {[['dumbbell', t('Workouts'), workouts.length, workoutsSheet],
+        ['calendar', t('This month'), monthW, monthSheet],
+        ['flame', t('Week streak'), streakWeeks(S), streakSheet],
+        ['trophy', t('PRs'), workouts.reduce((n, w) => n + (Array.isArray(w.prs) ? w.prs.length : 0), 0), recordsSheet]].map(([icon, label, value, open]) =>
+        <button key={icon} type="button" className="stats-strip-b" onClick={open}>
+          <span className="v">{value}</span>
+          <span className="l"><Icon name={icon} />{label}</span>
+        </button>)}
+    </div>,
     activity: () => <>
     <div className="card">
       <CardTitle id="activity">{t('Activity')}</CardTitle>
@@ -945,38 +966,24 @@ export default function Stats({ embedded = false } = {}) {
     muscles: () => <>
     {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MuscleBalance S={S} simple={simple} />}
     </>,
-    weekly: () => <>
-    {S.routines.length > 0 && <WeeklyPlanVolume S={S} />}
-    </>,
+    // Only once the plan programs some volume (or Plan's link asked for it): an empty card that
+    // only says "nothing planned" was one more thing to read on the way down.
+    weekly: () => S.routines.length > 0 && (focusWeekly || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <WeeklyPlanVolume S={S} />,
     effort: () => <>
     {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} simple={simple} />}
     </>,
-    structural: () => <>
-    {workouts.length > 0 && <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0 }}>{t('Structural balance')}</h2>
-        <div className="muted small" style={{ marginTop: 4 }}>{t('See which lift is holding back the rest.')}</div></div>
-      <Button size="sm" variant="tinted" trailingIcon="chevronRight" style={{ flexShrink: 0 }} onClick={() => nav('/structural-balance')}>{t('Open')}</Button>
-    </div>}
-    </>,
-    photos: () => <>
-    {workouts.length > 0 && <div className="card row between" style={{ alignItems: 'center', gap: 12 }}>
-      <div style={{ minWidth: 0 }}><h2 style={{ margin: 0 }}>{t('Progress photos')}</h2>
-        <div className="muted small" style={{ marginTop: 4 }}>{t('Every photo you kept with a workout, lined up by date. Plus a before/after slider.')}</div></div>
-      <Button size="sm" variant="tinted" trailingIcon="chevronRight" style={{ flexShrink: 0 }} onClick={() => nav('/progress-photos')}>{t('Open')}</Button>
-    </div>}
-    </>,
+    structural: () => workouts.length > 0 && <StatsLink icon="layout" tone="teal" title={t('Structural balance')} sub={t('See which lift is holding back the rest.')} onOpen={() => nav('/structural-balance')} />,
+    photos: () => workouts.length > 0 && <StatsLink icon="image" tone="indigo" title={t('Progress photos')} sub={t('Every photo you kept with a workout, lined up by date. Plus a before/after slider.')} onOpen={() => nav('/progress-photos')} />,
     recent: () => <>
     {workouts.length > 0 && <>
       <div className="row between" style={{ marginBottom: 10 }}>
         <h4 className="sec" style={{ margin: 0 }}>{t('Recent workouts')}</h4>
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={() => nav('/history')}>{t('All')} {workouts.length}</Button>
       </div>
-      <div className="list">{[...workouts].reverse().slice(0, 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
+      <div className="list">{[...workouts].reverse().slice(0, simple ? 3 : 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
     </>}
     </>,
   }
-  // A link from Plan to the weekly volume shows that card even when it is off the page.
-  const focusWeekly = /[?&]focus=weekly-volume\b/.test(window.location.hash || '')
   const chosen = statsCardsOf(S)
   const order = focusWeekly && !chosen.includes('weekly') ? [...chosen, 'weekly'] : chosen
   const left = STATS_CARDS.filter(c => !order.includes(c.id))
@@ -984,37 +991,32 @@ export default function Stats({ embedded = false } = {}) {
   // The chapter asked for, or the first one that has cards when the person switched theirs all off.
   const on = chapters.some(c => c.id === chapter) ? chapter : chapters[0]?.id
 
+  // History has its own way in on this page when the Recent workouts card is on it ("All"), so the
+  // header button is only there when that card is not.
+  const historyBtn = !order.includes('recent') || !workouts.length
+  const ask = chapters.find(c => c.id === on)?.ask()
+
+  // One row of controls above the cards: the chapters, and the picker (which also holds Simple or
+  // Detailed). The question each chapter answers is read out with it rather than printed.
   return <>
     {!embedded && <div className="hdr"><div><h1>{t('Stats')}</h1><div className="sub">{t('Progress & history')}</div></div>
-      <div className="row" style={{ gap: 8 }}><StatsPickerButton compact />
-        <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button></div></div>}
-    {embedded && <div className="stats-top"><StatsPickerButton /></div>}
+      {historyBtn && <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>}</div>}
 
-    {workouts.length > 0 && <div className="stats-mode" data-stats-detail={detail}>
-      <Segmented value={detail} onChange={v => update(s => { s.statsDetail = v })}
-        options={[{ value: 'simple', label: t('Simple') }, { value: 'detailed', label: t('Detailed') }]} />
-    </div>}
-
-    {chapters.length > 1 && <nav className="stats-chap" aria-label={t('Statistics')}>
-      <div className="stats-chap-tabs" role="tablist">
+    <nav className="stats-chap" aria-label={t('Statistics')} data-stats-detail={detail}>
+      {chapters.length > 1 ? <div className="stats-chap-tabs" role="tablist" aria-describedby="stats-chap-ask">
         {chapters.map(c => <button key={c.id} role="tab" id={'stats-tab-' + c.id} aria-selected={c.id === on} aria-controls={'stats-panel-' + c.id}
           className={'stats-chap-tab' + (c.id === on ? ' on' : '')} onClick={() => setChapter(c.id)}>
           <Icon name={c.icon} /><span>{c.name()}</span>
         </button>)}
-      </div>
-      <div className="stats-chap-ask" aria-live="polite">{chapters.find(c => c.id === on)?.ask()}</div>
-    </nav>}
+      </div> : <div className="grow" />}
+      <StatsPickerButton more={left.length} />
+      {ask && <span id="stats-chap-ask" className="stats-chap-ask vh" aria-live="polite">{ask}</span>}
+    </nav>
 
     {chapters.map(c => <section key={c.id} id={'stats-panel-' + c.id} role={chapters.length > 1 ? 'tabpanel' : undefined}
       aria-labelledby={chapters.length > 1 ? 'stats-tab-' + c.id : undefined} hidden={c.id !== on} data-stats-chapter={c.id}>
       {c.shown.map(id => <Fragment key={id}>{cards[id]()}</Fragment>)}
     </section>)}
 
-    {left.length > 0 && <button className="stats-more" onClick={statsPickerSheet}>
-      <span className="sp-glyphs" aria-hidden="true">{left.slice(0, 4).map(c => <span key={c.id} className={'sp-glyph tone-' + c.tone}><Icon name={c.icon} /></span>)}</span>
-      <span className="grow"><b>{tn('{0} more statistic', '{0} more statistics', left.length)}</b>
-        <span className="small muted" style={{ display: 'block' }}>{left.slice(0, 3).map(c => c.name()).join(', ')}{left.length > 3 ? '…' : ''}</span></span>
-      <Icon name="plusCircle" />
-    </button>}
   </>
 }

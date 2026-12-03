@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "Récupérer",
   "Profile brought back": "Profil récupéré",
   'Swipe to turn the body': 'Balayez pour tourner le corps',
+  "How much to show": "Niveau de détail",
+  "One chart per card and what it means, in words.": "Un graphique par carte et ce qu’il signifie, en mots.",
+  "Every view, switch and number of each card.": "Chaque vue, interrupteur et chiffre de chaque carte.",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Les chapitres regroupent tes statistiques : touche-en un pour voir ses cartes. Touche ⓘ à côté d’un titre pour savoir ce que montre une carte.",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Ici, tu choisis les statistiques à garder sur la page, et si elles s’affichent en Simple ou Détaillé.",
+  "Your latest sessions": "Tes dernières séances",
 }

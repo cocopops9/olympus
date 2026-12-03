@@ -235,13 +235,13 @@ describe('StructuralBalance view', () => {
 })
 
 describe('the way in from Stats', () => {
-  it('is a card like the others that opens the screen, once there is a workout to read', () => {
+  it('is a row like a list row that opens the screen, once there is a workout to read', () => {
     const host = render(Stats)
     const card = [...host.querySelectorAll('.card')].find(c => c.querySelector('h2')?.textContent === 'Structural balance')
     expect(card).toBeTruthy()
     expect(card.textContent).toContain('See which lift is holding back the rest.')
-    const open = [...card.querySelectorAll('button')].find(b => b.textContent.includes('Open'))
-    act(() => open.click())
+    expect(card.getAttribute('role')).toBe('button')
+    act(() => card.click())
     expect(navSpy).toHaveBeenCalledWith('/structural-balance')
   })
 

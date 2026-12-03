@@ -48,4 +48,11 @@ describe('stats picker', () => {
     expect(mocks.S.statsCards).toBe(null)
     expect(shown()).toContain('Exercise progress')
   })
+  it('holds Simple or Detailed, which left the Stats page itself', () => {
+    open({ statsCards: null })
+    expect(host.querySelector('[data-stats-detail]').dataset.statsDetail).toBe('simple')
+    act(() => [...host.querySelectorAll('.seg button')].find(b => b.textContent === 'Detailed').click())
+    expect(mocks.S.statsDetail).toBe('detailed')
+    expect(host.querySelector('[data-stats-detail]').dataset.statsDetail).toBe('detailed')
+  })
 })

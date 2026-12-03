@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "找回",
   "Profile brought back": "已找回个人资料",
   'Swipe to turn the body': '滑动以转动身体',
+  "How much to show": "显示多少",
+  "One chart per card and what it means, in words.": "每张卡片一个图表，并用文字说明其含义。",
+  "Every view, switch and number of each card.": "每张卡片的所有视图、开关和数字。",
+  "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "章节将你的统计分组：点一个即可查看其卡片。点标题旁的 ⓘ 了解卡片显示的内容。",
+  "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "在这里选择页面上保留哪些统计，以及以简单还是详细方式显示。",
+  "Your latest sessions": "你最近的训练",
 }
