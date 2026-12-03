@@ -28,8 +28,6 @@
 .guide-welcome-a{display:flex;justify-content:space-between;margin-top:6px}
 
 /* The Simple / Detailed switch at the top of Stats, and the plain-words highlights under it. */
-.stats-mode{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.stats-mode .seg{flex:1}
 .stats-hl{display:flex;flex-direction:column;gap:2px}
 .stats-hl-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:start;width:100%}
 .stats-hl-row+.stats-hl-row{border-top:var(--hair) solid var(--sep)}

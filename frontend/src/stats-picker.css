@@ -31,26 +31,40 @@
 .sp-empty{padding:14px;border-radius:14px;background:var(--surface-2);text-align:center}
 .sp-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}
 
-/* On the Stats page: the button at the top, and the invitation at the bottom. */
-.stats-top{display:flex;justify-content:flex-end;margin:-4px 0 10px}
-.stats-more{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-card);border:1.5px dashed color-mix(in srgb,var(--label-2) 40%,transparent);
-  background:transparent;color:var(--label);font:inherit;text-align:start;cursor:pointer;margin-bottom:12px}
-.stats-more .sp-glyphs{display:flex}
-.stats-more .sp-glyph{width:30px;height:30px;font-size:15px;border-radius:10px;border:2px solid var(--bg)}
-.stats-more .sp-glyph+.sp-glyph{margin-inline-start:-8px}
-.stats-more .grow{flex:1;min-width:0}
-
-/* The chapters of the Stats page: three tabs and the question each one answers. */
-.stats-chap{margin:0 0 14px}
-.stats-chap-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:4px;border-radius:16px;background:var(--surface-2)}
-.stats-chap-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border:0;border-radius:12px;
-  background:transparent;color:var(--label-2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
-.stats-chap-tab svg,.stats-chap-tab .icon{font-size:20px}
-.stats-chap-tab span{line-height:1.1;text-align:center}
+/* The one row of controls above the Stats cards (views/Stats.jsx): the chapters as a compact
+   segmented control, and the picker button with the count of statistics left off the page. */
+.stats-chap{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.stats-chap-tabs{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:12px;background:var(--surface-2)}
+.stats-chap-tab{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 6px;border:0;border-radius:9px;
+  background:transparent;color:var(--label-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;min-width:0}
+.stats-chap-tab svg,.stats-chap-tab .icn{font-size:15px;flex:none}
+.stats-chap-tab span{line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stats-chap-tab.on{background:var(--acc);color:var(--on-acc);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .stats-chap-tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.stats-chap-ask{margin:10px 2px 0;font-size:14px;font-weight:650;color:var(--label)}
+@media (max-width:360px){.stats-chap-tab svg,.stats-chap-tab .icn{display:none}}
+.stats-pick{position:relative;flex:none}
+.stats-pick-n{position:absolute;top:-3px;inset-inline-end:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--on-acc);
+  font-size:11px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 [data-stats-chapter][hidden]{display:none}
+
+/* Summary: four totals in one row, each a button to the list behind it. */
+.stats-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px;margin-bottom:12px;border-radius:var(--r-card);background:var(--surface)}
+.stats-strip-b{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;border:0;border-radius:calc(var(--r-card) - 4px);background:transparent;
+  color:var(--label);font:inherit;cursor:pointer;min-width:0}
+.stats-strip-b:active{background:var(--surface-2)}
+.stats-strip-b .v{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats-strip-b .l{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--label-2);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stats-strip-b .l .icn{font-size:11px;flex:none}
+
+/* A statistic on a screen of its own: one tappable row. */
+.stats-link{display:flex;align-items:center;gap:12px;cursor:pointer;padding-block:12px}
+.stats-link h2{margin:0 0 2px}
+.stats-link:active{background:var(--surface-2)}
+.stats-link .sp-glyph{width:36px;height:36px;font-size:18px;border-radius:11px}
+
+/* Muscle balance: its view switch is the heading, with the ⓘ beside it. */
+.mbal-head{align-items:center;gap:6px;margin-bottom:8px}
+.mbal-head .seg{flex:1;min-width:0;margin:0}
 
 /* Muscle distribution (views/Stats.jsx MuscleDistribution, components/MuscleRadar.jsx). */
 .mdist .seg-range{margin-bottom:4px}
@@ -67,8 +81,10 @@
 .mdist-legend i{width:10px;height:10px;border-radius:50%}
 .mdist-legend i.cur{background:var(--acc)}
 .mdist-legend i.prev{border:1.5px dashed var(--label-3)}
-.mdist-tile .v{font-variant-numeric:tabular-nums}
-.mdist-d{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;font-weight:600;color:var(--label-2);font-variant-numeric:tabular-nums}
+.mdist-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:14px;padding-top:12px;border-top:var(--hair) solid var(--sep)}
+.mdist-cell{text-align:center;min-width:0}
+.mdist-cell .v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdist-cell .l{font-size:11.5px;color:var(--label-2);margin-top:1px}
+.mdist-d{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:3px;font-size:12px;font-weight:600;color:var(--label-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mdist-d .icn{font-size:12px}
 .mdist-d.up{color:var(--acc)}
-.mdist-was{color:var(--label-3);font-weight:500}

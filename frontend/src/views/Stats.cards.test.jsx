@@ -32,20 +32,37 @@ function mount(extra) {
 const headings = () => [...host.querySelectorAll('.card h2, h4.sec')].map(h => h.textContent.trim().split(' ·')[0])
 
 describe('Stats: chosen cards', () => {
-  it('nothing chosen: the default set, and the rest offered at the bottom', () => {
+  it('nothing chosen: the default set, and the rest counted on the one picker button', () => {
     mount({ statsCards: null })
     expect(headings()).toContain('Exercise progress')
     expect(headings()).not.toContain('Progress photos')
-    expect(host.querySelector('.stats-more').textContent).toMatch(/more statistic/)
+    const pick = host.querySelectorAll('[data-tour="stats-pick"]')
+    expect(pick.length).toBe(1)
+    expect(pick[0].getAttribute('aria-label')).toMatch(/2 more statistics/)
+    expect(pick[0].querySelector('.stats-pick-n').textContent).toBe('2')
+  })
+  it('controls above the cards are one row: the chapters and the picker, no Simple/Detailed switch', () => {
+    mount({ statsCards: null })
+    const nav = host.querySelector('.stats-chap')
+    expect(nav.previousElementSibling).toBe(host.querySelector('.hdr'))
+    expect(host.querySelector('.stats-mode')).toBe(null)
+    expect([...host.querySelectorAll('.seg button')].map(b => b.textContent)).not.toContain('Detailed')
+  })
+  it('Recent workouts gives History its way in, so the header has no second one', () => {
+    mount({ statsCards: ['recent'] })
+    expect(host.querySelector('.hdr [aria-label="History"]')).toBe(null)
+    act(() => root.unmount()); host.remove()
+    mount({ statsCards: ['progress'] })
+    expect(host.querySelector('.hdr [aria-label="History"]')).not.toBe(null)
   })
   it('a choice shows only those cards, in its order', () => {
     mount({ statsCards: ['recent', 'activity'] })
     expect(headings()).toEqual(['Recent workouts', 'Activity'])
-    expect(host.querySelector('.tiles')).toBe(null)
+    expect(host.querySelector('.stats-strip')).toBe(null)
   })
   it('every card chosen: no invitation', () => {
     mount({ statsCards: ['highlights', 'summary', 'activity', 'progress', 'distribution', 'muscles', 'weekly', 'effort', 'structural', 'photos', 'recent'] })
-    expect(host.querySelector('.stats-more')).toBe(null)
+    expect(host.querySelector('.stats-pick-n')).toBe(null)
     expect(headings()).toContain('Progress photos')
   })
 })
@@ -117,5 +134,26 @@ describe('Stats: simple and detailed', () => {
     const sheet = useUI.getState().sheets.at(-1)
     expect(sheet).toBeTruthy()
     act(() => useUI.getState().closeAll())
+  })
+})
+
+// Simple keeps each card to one switch: Muscle balance reads the week (paged with its arrows) and
+// the longer windows wait in Detailed; the distribution totals sit inside their card as one row.
+describe('Stats: muscles chapter', () => {
+  const ranges = () => [...host.querySelectorAll('#stats-panel-muscles .seg button')].map(b => b.textContent)
+  it('Simple: one switch on Muscle balance, the week with arrows', () => {
+    mount({ statsCards: ['muscles'] })
+    expect(ranges()).toEqual(['Sets', 'Fatigue', 'Strength'])
+    expect(host.querySelector('[data-weekly-volume-comparison]')).not.toBe(null)
+  })
+  it('Detailed: the windows come back', () => {
+    mount({ statsCards: ['muscles'], statsDetail: 'detailed' })
+    expect(ranges()).toEqual(expect.arrayContaining(['Week', '30d', '90d']))
+  })
+  it('distribution totals are one strip inside the radar card', () => {
+    mount({ statsCards: ['distribution'] })
+    const card = host.querySelector('.mdist')
+    expect([...card.querySelectorAll('.mdist-cell .l')].map(l => l.textContent)).toEqual(['Workouts', 'Duration', 'Volume', 'Sets'])
+    expect(host.querySelector('.mdist-tiles')).toBe(null)
   })
 })
