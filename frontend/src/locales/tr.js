@@ -4007,4 +4007,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Bölümler istatistiklerini gruplar: kartlarını görmek için birine dokun. Bir kartın ne gösterdiğini öğrenmek için başlığın yanındaki ⓘ simgesine dokun.",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Sayfada hangi istatistiklerin kalacağını ve Basit mi Ayrıntılı mı gösterileceğini burada seçersin.",
   "Your latest sessions": "Son antrenmanların",
+  "Custom exercises": "Özel egzersizler",
+  "DELETE": "SİL",
+  "Type {0} to confirm": "Onaylamak için {0} yazın",
+  "Export a backup first": "Önce yedeği dışa aktar",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Bunları sunucudaki profilinizden ve oturum açık her cihazdan fotoğraflar, videolar ve ayarlarla birlikte siler. Sunucu sıfırlama öncesinden bir kopya tutar; bunu Ayarlar > Veriler bölümünden geri getirebilirsiniz. Sonraki bir sıfırlama bu kopyanın yerini alır.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Bunları bu cihazdan fotoğraflar, videolar ve ayarlarla birlikte siler. Hiçbir yerde kopya tutulmaz; geri isteyebilirseniz önce yedeği dışa aktarın.",
 }

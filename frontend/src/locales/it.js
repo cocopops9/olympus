@@ -4007,4 +4007,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "I capitoli raggruppano le tue statistiche: toccane uno per vederne le schede. Tocca ⓘ accanto a un titolo per capire cosa mostra una scheda.",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Qui scegli quali statistiche tenere nella pagina e se mostrarle in modo Semplice o Dettagliato.",
   "Your latest sessions": "Le tue ultime sessioni",
+  "Custom exercises": "Esercizi personalizzati",
+  "DELETE": "ELIMINA",
+  "Type {0} to confirm": "Scrivi {0} per confermare",
+  "Export a backup first": "Esporta prima un backup",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Li elimina dal tuo profilo sul server e da ogni dispositivo connesso, insieme a foto, video e impostazioni. Il server conserva una copia di prima dell’azzeramento, che puoi recuperare da Impostazioni > Dati. Un azzeramento successivo sostituisce quella copia.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Li elimina da questo dispositivo, insieme a foto, video e impostazioni. Non resta nessuna copia, quindi esporta prima un backup se potresti volerli indietro.",
 }

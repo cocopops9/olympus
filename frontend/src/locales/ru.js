@@ -4011,4 +4011,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Главы группируют вашу статистику: нажмите на одну, чтобы увидеть её карточки. Нажмите ⓘ рядом с заголовком, чтобы узнать, что показывает карточка.",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Здесь вы выбираете, какую статистику оставить на странице и показывать ли её в режиме «Просто» или «Подробно».",
   "Your latest sessions": "Ваши последние тренировки",
+  "Custom exercises": "Свои упражнения",
+  "DELETE": "УДАЛИТЬ",
+  "Type {0} to confirm": "Введите {0} для подтверждения",
+  "Export a backup first": "Сначала экспортировать копию",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Удаляет это из вашего профиля на сервере и со всех устройств, где выполнен вход, вместе с фото, видео и настройками. Сервер хранит одну копию до сброса, её можно вернуть в разделе Настройки > Данные. Следующий сброс заменяет эту копию.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Удаляет это с этого устройства, вместе с фото, видео и настройками. Копия нигде не сохраняется, поэтому сначала экспортируйте резервную копию, если они могут понадобиться.",
 }

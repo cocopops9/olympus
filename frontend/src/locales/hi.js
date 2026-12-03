@@ -4007,4 +4007,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "अध्याय आपके आँकड़ों को समूहों में रखते हैं: किसी एक पर टैप करके उसके कार्ड देखें। कोई कार्ड क्या दिखाता है, यह जानने के लिए शीर्षक के पास ⓘ पर टैप करें।",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "यहाँ आप चुनते हैं कि पेज पर कौन से आँकड़े रहें, और वे सरल दिखें या विस्तृत।",
   "Your latest sessions": "आपके हाल के सत्र",
+  "Custom exercises": "अपनी एक्सरसाइज़",
+  "DELETE": "हटाएँ",
+  "Type {0} to confirm": "पुष्टि के लिए {0} लिखें",
+  "Export a backup first": "पहले बैकअप निर्यात करें",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "इन्हें सर्वर पर आपकी प्रोफ़ाइल और हर साइन-इन डिवाइस से, फ़ोटो, वीडियो और सेटिंग्स के साथ हटा देता है। सर्वर रीसेट से पहले की एक कॉपी रखता है, जिसे आप सेटिंग्स > डेटा से वापस ला सकते हैं। अगला रीसेट उस कॉपी को बदल देता है।",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "इन्हें इस डिवाइस से, फ़ोटो, वीडियो और सेटिंग्स के साथ हटा देता है। कहीं कोई कॉपी नहीं रहती, इसलिए अगर बाद में ज़रूरत पड़ सकती है तो पहले बैकअप निर्यात करें।",
 }

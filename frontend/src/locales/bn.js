@@ -4086,4 +4086,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "অধ্যায়গুলো আপনার পরিসংখ্যান গুছিয়ে রাখে: কার্ড দেখতে একটিতে ট্যাপ করুন। কোনো কার্ড কী দেখায় জানতে শিরোনামের পাশে ⓘ ট্যাপ করুন।",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "এখানে আপনি বেছে নেন পাতায় কোন পরিসংখ্যান থাকবে, আর সেগুলো সহজ না বিস্তারিত দেখাবে।",
   "Your latest sessions": "আপনার সাম্প্রতিক সেশন",
+  "Custom exercises": "নিজের ব্যায়াম",
+  "DELETE": "মুছুন",
+  "Type {0} to confirm": "নিশ্চিত করতে {0} লিখুন",
+  "Export a backup first": "আগে ব্যাকআপ এক্সপোর্ট করুন",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "এগুলো সার্ভারে আপনার প্রোফাইল এবং সাইন-ইন করা প্রতিটি ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। সার্ভার রিসেটের আগের একটি কপি রাখে, যা সেটিংস > ডেটা থেকে ফিরিয়ে আনতে পারেন। পরের রিসেট সেই কপিটি বদলে দেয়।",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "এগুলো এই ডিভাইস থেকে, ছবি, ভিডিও ও সেটিংস সহ মুছে ফেলে। কোথাও কোনো কপি থাকে না, তাই পরে দরকার হতে পারলে আগে ব্যাকআপ এক্সপোর্ট করুন।",
 }

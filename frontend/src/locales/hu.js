@@ -4010,4 +4010,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "A fejezetek csoportosítják a statisztikáidat: koppints egyre a kártyái megtekintéséhez. Koppints a cím melletti ⓘ-re, hogy megtudd, mit mutat egy kártya.",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Itt választod ki, mely statisztikák maradjanak az oldalon, és Egyszerű vagy Részletes nézetben jelenjenek-e meg.",
   "Your latest sessions": "Legutóbbi edzéseid",
+  "Custom exercises": "Saját gyakorlatok",
+  "DELETE": "TÖRLÉS",
+  "Type {0} to confirm": "Írd be: {0} a megerősítéshez",
+  "Export a backup first": "Előbb exportálj mentést",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Törli ezeket a profilodból a szerveren és minden bejelentkezett eszközön, a fotókkal, videókkal és beállításokkal együtt. A szerver megőriz egy másolatot a visszaállítás előttről, amelyet a Beállítások > Adatok alatt hozhatsz vissza. Egy későbbi visszaállítás lecseréli ezt a másolatot.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Törli ezeket erről az eszközről, a fotókkal, videókkal és beállításokkal együtt. Sehol nem marad másolat, ezért előbb exportálj mentést, ha még szükséged lehet rájuk.",
 }

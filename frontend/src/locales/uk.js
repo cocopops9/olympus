@@ -4004,4 +4004,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "Розділи групують вашу статистику: торкніться одного, щоб побачити його картки. Торкніться ⓘ біля заголовка, щоб дізнатися, що показує картка.",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "Тут ви обираєте, яку статистику залишити на сторінці і чи показувати її Просто чи Детально.",
   "Your latest sessions": "Ваші останні тренування",
+  "Custom exercises": "Власні вправи",
+  "DELETE": "ВИДАЛИТИ",
+  "Type {0} to confirm": "Введіть {0}, щоб підтвердити",
+  "Export a backup first": "Спершу експортувати копію",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Видаляє це з вашого профілю на сервері та з усіх пристроїв, де виконано вхід, разом із фото, відео й налаштуваннями. Сервер зберігає одну копію до скидання, її можна повернути в Налаштування > Дані. Наступне скидання замінює цю копію.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Видаляє це з цього пристрою, разом із фото, відео й налаштуваннями. Копія ніде не зберігається, тож спершу експортуйте резервну копію, якщо вони можуть знадобитися.",
 }

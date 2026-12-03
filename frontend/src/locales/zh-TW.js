@@ -4000,4 +4000,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "章節將你的統計分組：點一個即可查看其卡片。點標題旁的 ⓘ 了解卡片顯示的內容。",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "在這裡選擇頁面上保留哪些統計，以及以簡單還是詳細方式顯示。",
   "Your latest sessions": "你最近的訓練",
+  "Custom exercises": "自訂動作",
+  "DELETE": "刪除",
+  "Type {0} to confirm": "輸入 {0} 以確認",
+  "Export a backup first": "先匯出備份",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "將從伺服器上的個人檔案和所有已登入的裝置中刪除這些內容，連同照片、影片和設定。伺服器會保留一份重設前的副本，可在 設定 > 資料管理 中取回。之後再次重設會取代這份副本。",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "將從此裝置刪除這些內容，連同照片、影片和設定。任何地方都不會保留副本，如果之後可能還需要，請先匯出備份。",
 }

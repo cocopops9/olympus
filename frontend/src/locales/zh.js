@@ -4007,4 +4007,10 @@ export default {
   "The chapters group your statistics: tap one to see its cards. Tap ⓘ next to a title to learn what a card shows.": "章节将你的统计分组：点一个即可查看其卡片。点标题旁的 ⓘ 了解卡片显示的内容。",
   "Here you choose which statistics to keep on the page, and whether they show Simple or Detailed.": "在这里选择页面上保留哪些统计，以及以简单还是详细方式显示。",
   "Your latest sessions": "你最近的训练",
+  "Custom exercises": "自定义动作",
+  "DELETE": "删除",
+  "Type {0} to confirm": "输入 {0} 以确认",
+  "Export a backup first": "先导出备份",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "将从服务器上的个人资料和所有已登录的设备中删除这些内容，连同照片、视频和设置。服务器会保留一份重置前的副本，可在 设置 > 数据 中找回。之后再次重置会替换这份副本。",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "将从此设备删除这些内容，连同照片、视频和设置。任何地方都不会保留副本，如果之后可能还需要，请先导出备份。",
 }
