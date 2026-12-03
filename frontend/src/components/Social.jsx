@@ -68,7 +68,8 @@ export function Avatar({ user, size }) {
   }, [id, god])
   const src = god || url
   return <span className={'avatar' + (size ? ' ' + size : '') + (src ? ' ph' : '')} style={{ '--h': hueOf(user?.id) }} aria-hidden="true">
-    {src ? <img src={src} alt="" /> : initialsOf(user?.name)}
+    {/* Telos: no name to take letters from (a profile kept on this device) draws a figure, not "?" */}
+    {src ? <img src={src} alt="" /> : initialsOf(user?.name) === '?' ? <Icon name="person" /> : initialsOf(user?.name)}
   </span>
 }
 

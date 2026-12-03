@@ -2762,3 +2762,4 @@ body::before{
 @media (prefers-reduced-motion:reduce){.gm-page.from-next,.gm-page.from-prev{animation:none}}
 /* Telos: initials on a soft cobalt-family tint, the same family as the You button */
 .avatar:not(.ph){background:linear-gradient(140deg,hsl(var(--h) 60% 62%),hsl(calc(var(--h) + 30) 55% 42%));font-weight:700}
+.avatar .icn{width:52%;height:52%}
