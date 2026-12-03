@@ -21,3 +21,37 @@ export function sideFor(g, slug, current) {
   if (!sides.length || sides.includes(current)) return current
   return sides[0]
 }
+
+// The turn that follows the finger (components/BodyPager.jsx). The body is treated as a cylinder
+// about as wide as the figure's torso: a finger moving dx px over its surface turns it by dx / r
+// radians, so the muscle under the finger stays roughly under it, which is what makes a drag read
+// as turning the body rather than flipping a card. The angle is continuous (a drag can go on round)
+// and comes to rest on a multiple of 180: even multiples show the front, odd ones the back.
+
+/** Radius of the turning cylinder, in px, for a stage `width` px wide (the torso is ~0.6 of it). */
+export const turnRadius = width => Math.max(60, width * 0.3)
+
+/** Degrees the body turns for a horizontal drag of `dx` px on a stage `width` px wide. */
+export const dragDegrees = (dx, width) => (dx / turnRadius(width)) * (180 / Math.PI)
+
+/** The side (FRONT, BACK) an angle at rest shows. */
+export const sideOfAngle = angle => (((Math.round(angle / 180) % 2) + 2) % 2 === 0 ? FRONT : BACK)
+
+// How far ahead a release is projected along its speed (ms): a flick carries the turn on, the way a
+// thrown object keeps moving (iOS and Material both settle a fling on its projected end point). The
+// carry is capped at a quarter turn, so a flick never spins past more than one more side.
+const PROJECT_MS = 160
+const MAX_CARRY = 90
+
+/** Where a released turn comes to rest: the multiple of 180 nearest its projected end. */
+export function restAngle(angle, degPerMs = 0) {
+  const carry = Math.max(-MAX_CARRY, Math.min(MAX_CARRY, degPerMs * PROJECT_MS))
+  return Math.round((angle + carry) / 180) * 180
+}
+
+/** The rest angle nearest `from` that shows `side`, so a tap on Front | Back turns the short way. */
+export function angleForSide(from, side) {
+  const base = Math.round(from / 180) * 180
+  if (sideOfAngle(base) === side) return base
+  return from >= base ? base + 180 : base - 180
+}

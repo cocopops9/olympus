@@ -2566,8 +2566,21 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .bmp{display:flex;flex-direction:column;align-items:center;gap:10px}
 .bmp-seg{width:min(240px,100%)}
 .bmp-port{display:block;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.bmp-track{display:flex;width:200%;will-change:transform}
-.bmp-page{flex:0 0 50%;display:flex;justify-content:center}
+.bmp-stage{position:relative;display:flex;justify-content:center;perspective:1100px;perspective-origin:50% 40%}
+.bmp-turn{position:relative;transform-style:preserve-3d;will-change:transform}
+/* Dimmed a little as it turns edge-on (--edge, set while turning); on the faces, since a filter on
+   the turning element itself would flatten its 3D. */
+.bmp-face{display:flex;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  filter:brightness(calc(1 - var(--edge,0) * .22))}
+.bmp-face.back{position:absolute;inset:0;transform:rotateY(180deg)}
+.bmp-face[inert]{pointer-events:none}
+/* A soft floor shadow that stays put while the body turns, so it reads as a figure turning on the
+   spot, not a card flipping. */
+.bmp-floor{position:absolute;left:50%;bottom:-2px;width:46%;height:14px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,#000 34%,transparent),transparent);pointer-events:none}
+/* Until the first turn by hand, the body peeks round once to show that it turns. */
+.bmp-stage.peek>.bmp-turn{animation:bmp-peek 1.6s .7s cubic-bezier(.45,0,.2,1) 1 both}
+@keyframes bmp-peek{0%,100%{rotate:y 0deg}35%{rotate:y -38deg}70%{rotate:y 12deg}}
 .bmp{--bmp-h:clamp(300px,calc(100vh - 360px),540px);--bmp-h:clamp(300px,calc(100dvh - 360px),540px)}
 .bmp .bm-v{flex:none;width:auto;height:var(--bmp-h);max-height:none;max-width:100%}
 .bmp-ph{height:var(--bmp-h)}
