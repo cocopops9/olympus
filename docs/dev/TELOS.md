@@ -73,7 +73,7 @@ decides what you lift is untouched by this work.
 
 ## Status (3 December 2026)
 
-Done: phases 1–3, phase 5 (native shells, README), and phase 5 of the retirements in part:
+Done: phases 1–3, phase 6 (native shells, README), and the retirements of phase 5 in part:
 
 - Retired: Calliope's welcome, screen tours and moments; the floating Hercules/Athena portrait;
   Chiron asleep in the workout (his sheet is the workout menu's Coach row); Kronos, Atlas, the
