@@ -63,6 +63,23 @@ describe('BodyMap interaction semantics', () => {
     expect(event.defaultPrevented).toBe(key === ' ')
   })
 
+  it('shades every muscle with a relief layer that takes no taps and points at its own gradient', async () => {
+    await renderMap({ onMuscle: vi.fn() })
+    const svgs = [...container.querySelectorAll('svg.bm-v')]
+    const ids = svgs.map(svg => {
+      const layer = svg.querySelector('g.bm-relief')
+      const id = svg.querySelector('defs radialGradient').id
+      expect(layer.getAttribute('fill')).toBe(`url(#${id})`)
+      expect(id).toMatch(/^[a-zA-Z0-9-]+$/)
+      // One shading path over each drawn path (muscles and the inert head, hands and feet).
+      expect(layer.querySelectorAll('path')).toHaveLength(svg.querySelectorAll('.bm-m, .bm-sil').length)
+      expect(layer.querySelector('[role], [tabindex], [aria-label]')).toBeNull()
+      expect(layer.getAttribute('aria-hidden')).toBe('true')
+      return id
+    })
+    expect(new Set(ids).size).toBe(2)                  // front and back never share an id
+  })
+
   it('labels the existing legend direction for assistive technology', () => {
     act(() => root.render(<BodyMapLegend />))
     expect(container.querySelector('.hm-legend').getAttribute('aria-label')).toBe('Less More')
