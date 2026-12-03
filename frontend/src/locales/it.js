@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "Recupera",
   "Profile brought back": "Profilo recuperato",
   'Swipe to turn the body': 'Scorri per girare il corpo',
+  "Custom exercises": "Esercizi personalizzati",
+  "DELETE": "ELIMINA",
+  "Type {0} to confirm": "Scrivi {0} per confermare",
+  "Export a backup first": "Esporta prima un backup",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "Li elimina dal tuo profilo sul server e da ogni dispositivo connesso, insieme a foto, video e impostazioni. Il server conserva una copia di prima dell’azzeramento, che puoi recuperare da Impostazioni > Dati. Un azzeramento successivo sostituisce quella copia.",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "Li elimina da questo dispositivo, insieme a foto, video e impostazioni. Non resta nessuna copia, quindi esporta prima un backup se potresti volerli indietro.",
 }

@@ -4001,4 +4001,10 @@ export default {
   "Bring it back": "找回",
   "Profile brought back": "已找回个人资料",
   'Swipe to turn the body': '滑动以转动身体',
+  "Custom exercises": "自定义动作",
+  "DELETE": "删除",
+  "Type {0} to confirm": "输入 {0} 以确认",
+  "Export a backup first": "先导出备份",
+  "Deletes these from your profile on the server and on every signed-in device, along with photos, videos and settings. The server keeps one copy from before the reset, which you can bring back from Settings > Data. A later reset replaces that copy.": "将从服务器上的个人资料和所有已登录的设备中删除这些内容，连同照片、视频和设置。服务器会保留一份重置前的副本，可在 设置 > 数据 中找回。之后再次重置会替换这份副本。",
+  "Deletes these from this device, along with photos, videos and settings. No copy is kept anywhere, so export a backup first if you might want them back.": "将从此设备删除这些内容，连同照片、视频和设置。任何地方都不会保留副本，如果之后可能还需要，请先导出备份。",
 }
