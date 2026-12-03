@@ -259,10 +259,10 @@ export default function Profile() {
     {tab === 'posts' && <PostsTab posts={posts} setPosts={setPosts} error={error} onRetry={load} />}
 
     <div style={{ height: 18 }} />
-    {/* Olympus: the AI coaches, full screen (views/CoachAI.jsx). */}
+    {/* Telos: the Coach, full screen (views/CoachAI.jsx). */}
     {ready && <button className="prof-ai" onClick={() => nav('/ai')}>
-      <span className="prof-ai-avs"><CoachAvatar coach="hercules" size="md" badge={false} /><CoachAvatar coach="athena" size="md" /></span>
-      <span className="grow"><b>{t('AI coach')}</b><span className="small muted">{t('Hercules and Athena: your conversations, full screen')}</span></span>
+      <span className="prof-ai-avs"><CoachAvatar coach="hercules" size="md" badge={false} /></span>
+      <span className="grow"><b>{t('AI coach')}</b><span className="small muted">{t('Your conversations with the Coach, full screen')}</span></span>
       <Icon name="chevronRight" className="chev" />
     </button>}
     <Section title={t('Training')}>

@@ -32,7 +32,7 @@ vi.mock('../lib/voice.js', async orig => ({
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { EXDB } from '../lib/exercises-data.js'
-import { WorkoutChiron, useChiron, WAKE_VOICE_MS } from './Chiron.jsx'
+import { WorkoutChiron, useChiron, startVoiceMode } from './Chiron.jsx'
 import { askHercules } from '../lib/hercules.js'
 
 const squat = EXDB.find(e => e.n === 'barbell full squat')
@@ -62,14 +62,14 @@ afterEach(() => { act(() => { roots.splice(0).forEach(r => r.unmount()) }) })
 
 const wake = async host => {
   await wait(5)   // the microphone is asked about first
-  const btn = host.querySelector('.whdr-chiron')
-  act(() => { btn.click(); btn.click(); btn.click() })
-  // He gets up first (the waking is drawn for about 2 s), then the voice panel takes over.
-  await wait(WAKE_VOICE_MS + 100)
+  // Telos: voice mode is asked for from the Coach sheet (startVoiceMode), which wakes the panel.
+  expect(host.querySelector('.chv')).toBeNull()   // nothing in the page until then
+  await act(async () => { await startVoiceMode() })
+  await wait(100)
 }
 
 describe('Chiron by voice', () => {
-  it('wakes in the page, says the rest and the next set, answers what he hears aloud, and sleeps on "basta"', { timeout: 30000 }, async () => {
+  it('wakes in the page on voice mode, says the rest and the next set, answers what he hears aloud, and sleeps on "basta"', { timeout: 30000 }, async () => {
     mocks.heard = ['How much on the next set?', 'basta']
     const host = mount(<WorkoutChiron />)
     await wake(host)
@@ -84,8 +84,9 @@ describe('Chiron by voice', () => {
     await wait(200)
     expect(mocks.spoken[2]).toBe('Good work. Call me when you need me.')
     expect(useChiron.getState().awake).toBe(false)
-    // asleep again: the figure lies down in the page
-    expect(host.querySelector('.whdr-chiron')).not.toBeNull()
+    // asleep again: nothing left in the page (Telos: no sleeping figure)
+    expect(host.querySelector('.chv')).toBeNull()
+    expect(host.querySelector('.whdr-chiron')).toBeNull()
   })
 
   it('shows his whole answer under him, with the demonstration of the exercise asked about', { timeout: 30000 }, async () => {
@@ -102,21 +103,14 @@ describe('Chiron by voice', () => {
     expect(answer.querySelector('.ex-demo')).not.toBeNull()
   })
 
-  it('the voice panel never shows him asleep or waking again: he stands from the first moment', { timeout: 30000 }, async () => {
+  // Telos: the panel wears the Coach's mark, never a figure asleep or waking.
+  it('the voice panel shows the Coach mark from the first moment, never a figure', { timeout: 30000 }, async () => {
     mocks.heard = ['', '']
     const host = mount(<WorkoutChiron />)
-    const seen = new Set()
-    const look = () => { const f = host.querySelector('.chv .chf'); if (f) seen.add(f.className) }
-    const watch = new MutationObserver(look)
-    watch.observe(host, { subtree: true, childList: true, attributes: true })
     await wake(host)
     await wait(600)
-    watch.disconnect()
-    expect(seen.size).toBeGreaterThan(0)
-    for (const c of seen) { expect(c).not.toContain('chf-waking'); expect(c).not.toContain('chf-asleep') }
-    // and no wake-up layer to restart from the first frame
-    expect(host.querySelector('.chv .chf-clip')).toBeNull()
-    expect(host.querySelector('.chv .chf-sleep.on')).toBeNull()
+    expect(host.querySelector('.chv .coach-mark')).not.toBeNull()
+    expect(host.querySelector('.chv .chf')).toBeNull()
   })
 
   it('after two silences the microphone waits for a tap', { timeout: 30000 }, async () => {
@@ -128,7 +122,7 @@ describe('Chiron by voice', () => {
     expect(host.querySelector('.chv-st').textContent).toBe('Tap the microphone to talk to me.')
     // not listening any more: the microphone is closed, so music on the phone sounds right again
     expect(mocks.released).toBeGreaterThan(0)
-    expect(host.querySelector('.chf').getAttribute('class')).toContain('chf-idle')
+    expect(host.querySelector('.chv-mark').getAttribute('class')).toContain('idle')
     // a tap on the microphone: he listens again
     mocks.heard = ['What should I do next?', '', '']
     act(() => host.querySelector('.chv-b.mic').click())
@@ -141,7 +135,7 @@ describe('Chiron by voice', () => {
     const host = mount(<WorkoutChiron />)
     await wake(host)
     await wait(1500)
-    act(() => host.querySelector('.chv-b[aria-label="Ask Chiron about this workout"]').click())
+    act(() => host.querySelector('.chv-b[aria-label="Ask the Coach about this workout"]').click())
     expect(useUI.getState().sheets).toHaveLength(1)
     const before = mocks.released
     act(() => host.querySelector('.chv-b[aria-label="Let him sleep"]').click())

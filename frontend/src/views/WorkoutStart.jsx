@@ -132,7 +132,7 @@ export default function WorkoutStart() {
       <button className="ws-tile" onClick={newRoutine}><Icon name="clipboard" /><span>{t('New routine')}</span></button>
       <button className="ws-tile" onClick={exploreSheet}><Icon name="magnifier" /><span>{t('Explore routines')}</span></button>
       {planTextReady(user) && <button className="ws-tile wide" onClick={planTextSheet}><Icon name="sparkles" />
-        <span className="grow"><span>{t('Write a workout or a plan')}</span><small>{t('Hercules or Athena turns your text into routines')}</small></span>
+        <span className="grow"><span>{t('Write a workout or a plan')}</span><small>{t('The Coach turns your text into routines')}</small></span>
         <Icon name="chevronRight" /></button>}
     </div>
 

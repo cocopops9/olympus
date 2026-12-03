@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
-// Hercules: the portrait shows on the main screens for a signed-in profile on a server that has
-// him, the chat sends the conversation and shows the answer with the messages left today.
+// The Coach (components/Hercules.jsx): one Coach since Telos, opened as a sheet (from You, Plan and
+// the workout menu); the chat sends the conversation and shows the answer with the messages left today.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
 
 const mocks = vi.hoisted(() => ({ status: { on: true, perDay: 20, left: 20 }, sent: [], coaches: [], answer: null, off: [] }))
 vi.mock('../lib/hercules.js', async orig => ({
@@ -18,7 +17,7 @@ vi.mock('../lib/hercules.js', async orig => ({
 }))
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import HerculesButton, { herculesSheet, resetGreetingForTests } from './Hercules.jsx'
+import { herculesSheet, resetGreetingForTests, setCached } from './Hercules.jsx'
 import { chatsOf } from '../lib/coach-memory.js'
 import { saveChats, putChat, loadChats } from '../lib/hercules.js'
 
@@ -49,37 +48,11 @@ beforeEach(() => {
 afterEach(() => { act(() => { roots.splice(0).forEach(r => r.unmount()) }) })
 
 describe('Hercules', () => {
-  it('shows on Home, not without a server account, not when the server has no key', async () => {
-    let host = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush()
-    expect(host.querySelector('.hc-fab')).not.toBeNull()
-
-    useStore.setState({ user: null })
-    host = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush()
-    expect(host.querySelector('.hc-fab')).toBeNull()
-
-    mocks.status = { on: false, perDay: 20, left: 20 }
-    useStore.setState({ user: { id: 'other', name: 'B' } })
-    host = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush()
-    expect(host.querySelector('.hc-fab')).toBeNull()
-  })
-
-  it('hides during a workout', async () => {
-    useStore.setState(s => ({ S: { ...s.S, active: { entries: [] } } }))
-    const host = mount(<MemoryRouter initialEntries={['/workout']}><HerculesButton /></MemoryRouter>)
-    await flush()
-    expect(host.querySelector('.hc-fab')).toBeNull()
-  })
-
   it('sends a suggestion and shows the answer with its formatting and what is left', async () => {
-    const fab = mount(<MemoryRouter initialEntries={['/profile']}><HerculesButton /></MemoryRouter>)
-    await flush()
-    act(() => fab.querySelector('.hc-fab').click())
+    herculesSheet()
     const chat = renderTopSheet()
     await flush()
-    expect(chat.textContent).toContain('Hi, I am Hercules.')
+    expect(chat.textContent).toContain('Hi, I’m your coach.')
     act(() => chat.querySelector('.hc-sugg .chip').click())
     await flush(); await flush()
     expect(mocks.sent[0].at(-1)).toMatchObject({ role: 'user', content: 'Plan my training for next week' })
@@ -147,7 +120,7 @@ describe('Hercules', () => {
     act(() => menuBtn().click())
     expect(chat.querySelectorAll('.hc-conv')).toHaveLength(1)
     act(() => chat.querySelector('.hc-new').click())
-    expect(chat.textContent).toContain('Hi, I am Hercules.')
+    expect(chat.textContent).toContain('Hi, I’m your coach.')
     type(chat, 'Fix my deadlift'); await flush(); await flush()
     act(() => menuBtn().click())
     const titles = [...chat.querySelectorAll('.hc-conv-t')].map(e => e.textContent)
@@ -171,87 +144,37 @@ describe('Hercules', () => {
     expect(chat.textContent).toContain('Old answer')
   })
 
-  it('says hello from his portrait once a day, and a tap opens the chat', async () => {
-    vi.useFakeTimers()
-    try {
-      const host = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-      await act(async () => { await vi.advanceTimersByTimeAsync(10) })
-      expect(host.querySelector('.hc-fab .hc-ai').textContent).toBe('AI')
-      expect(host.querySelector('.hc-bubble')).toBeNull()
-      await act(async () => { await vi.advanceTimersByTimeAsync(1500) })
-      expect(host.querySelector('.hc-bubble').textContent).toContain('your AI coach')
-      act(() => host.querySelector('.hc-bubble-t').click())
-      expect(useUI.getState().sheets).toHaveLength(1)
-      expect(host.querySelector('.hc-bubble')).toBeNull()
-      // the same day, after a restart: Athena introduces herself, from her own portrait
-      const restart = async () => {
-        act(() => { roots.splice(0).forEach(r => r.unmount()) })
-        useUI.setState({ sheets: [] })
-        resetGreetingForTests()
-        const host = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-        await act(async () => { await vi.advanceTimersByTimeAsync(10) })
-        await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
-        return host
-      }
-      const again = await restart()
-      expect(again.querySelector('.hc-bubble').textContent).toContain('I am Athena')
-      expect(again.querySelector('.hc-fab').getAttribute('aria-label')).toContain('Athena')
-      // and then nobody else that day
-      const third = await restart()
-      expect(third.querySelector('.hc-fab')).not.toBeNull()
-      expect(third.querySelector('.hc-bubble')).toBeNull()
-    } finally { vi.useRealTimers() }
-  })
-
-  it('Hercules and Athena share the conversation: the pills pick who answers', async () => {
+  // Telos: one Coach (docs/dev/TELOS.md). A single pill for it, the App guide after it, the + for one
+  // of your own; an Athena remembered from before the merge opens the Coach, who wears the mark.
+  it('is one Coach: one pill, the guide after it, and an old Athena choice opens the Coach', async () => {
     const uid = useStore.getState().user.id
+    localStorage.setItem('olympus_coach_last_' + uid, 'athena')
     herculesSheet()
     const chat = renderTopSheet()
     await flush(); await flush()
-    // one or the other: no pill for both at once
-    expect([...chat.querySelectorAll('.hc-pill:not(.hc-add):not(.hc-guide)')].map(b => b.textContent)).toEqual(['Hercules', 'Athena'])
-    // Calliope, the guide, has no button of her own: she is listed here, after the coaches
-    expect(chat.querySelector('.hc-pill.hc-guide').textContent).toBe('Calliope')
-    expect(chat.querySelector('.hc-name').textContent).toBe('Hercules')
-    type(chat, 'Question for Hercules'); await flush(); await flush()
-    act(() => [...chat.querySelectorAll('.hc-pill')].find(b => b.textContent === 'Athena').click())
-    await flush()
-    // the same conversation stays open; Athena answers the next message
-    expect(chat.querySelector('.hc-name').textContent).toBe('Athena')
-    expect(chat.querySelector('.hc-m.me').textContent).toBe('Question for Hercules')
-    type(chat, 'And you, Athena?'); await flush(); await flush()
-    expect(mocks.coaches).toEqual(['hercules', 'athena'])
-    // she is sent Hercules's answer as his (lib/hercules.js marks it for her)
-    expect(mocks.sent[1].find(m => m.role === 'assistant')).toMatchObject({ coach: 'hercules' })
-    const one = chatsOf(uid, 'team').chats
-    expect(one).toHaveLength(1)
-    expect(one[0].messages.filter(m => m.role === 'assistant').map(m => m.coach)).toEqual(['hercules', 'athena'])
-    // each answer is shown under the name of who gave it
-    expect([...chat.querySelectorAll('.hc-by')].map(e => e.textContent)).toEqual(['Hercules', 'Athena'])
-    expect(localStorage.getItem('olympus_coach_last_' + uid)).toBe('athena')
-    // the button remembers the coach talked to last
-    act(() => [...chat.querySelectorAll('.hc-pill')].find(b => b.textContent === 'Hercules').click())
-    useUI.setState({ sheets: [] })
-    const fab = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush(); await flush()
-    expect(fab.querySelector('.hc-fab').getAttribute('aria-label')).toContain('Hercules')
-    localStorage.setItem('olympus_coach_last_' + uid, 'athena')
-    const again = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush(); await flush()
-    expect(again.querySelector('.hc-fab').getAttribute('aria-label')).toContain('Athena')
+    expect([...chat.querySelectorAll('.hc-pill:not(.hc-add):not(.hc-guide)')].map(b => b.textContent)).toEqual(['Coach'])
+    expect(chat.querySelector('.hc-pill.hc-guide').textContent).toBe('App guide')
+    expect(chat.querySelector('.hc-name').textContent).toBe('Coach')
+    expect(chat.querySelector('.hc-add').getAttribute('aria-label')).toBe('Add your own AI coach')
+    type(chat, 'Question for the Coach'); await flush(); await flush()
+    expect(mocks.coaches).toEqual(['hercules'])
+    expect(chat.querySelector('.hc-av img')).toBeNull()
+    expect(chat.querySelector('.hc-av .coach-mark')).not.toBeNull()
+    expect([...chat.querySelectorAll('.hc-by')].map(e => e.textContent)).toEqual(['Coach'])
   })
 
-  it('without a second coach on the server there is no pill to switch, only the + for one of your own, and Athena alone fills the button', async () => {
+  it('on a server with only the second model on, that model is the Coach', async () => {
     mocks.off = ['hercules']
-    const fab = mount(<MemoryRouter initialEntries={['/home']}><HerculesButton /></MemoryRouter>)
-    await flush(); await flush()
-    expect(fab.querySelector('.hc-fab').getAttribute('aria-label')).toContain('Athena')
-    act(() => fab.querySelector('.hc-fab').click())
+    const uid = useStore.getState().user.id
+    setCached(uid, 'hercules', { ...mocks.status, on: false })
+    setCached(uid, 'athena', mocks.status)
+    herculesSheet()
     const chat = renderTopSheet()
     await flush(); await flush()
-    expect(chat.querySelector('.hc-name').textContent).toBe('Athena')
-    expect([...chat.querySelectorAll('.hc-pill:not(.hc-add):not(.hc-guide)')].map(b => b.textContent)).toEqual(['Athena'])
-    expect(chat.querySelector('.hc-add').getAttribute('aria-label')).toBe('Add your own AI coach')
+    expect(chat.querySelector('.hc-name').textContent).toBe('Coach')
+    expect([...chat.querySelectorAll('.hc-pill:not(.hc-add):not(.hc-guide)')].map(b => b.textContent)).toEqual(['Coach'])
+    type(chat, 'Question'); await flush(); await flush()
+    expect(mocks.coaches).toEqual(['athena'])
   })
 
   it('opens on the conversation it is given, the one the full screen was showing', async () => {
@@ -296,20 +219,20 @@ describe('Hercules', () => {
       expect(ev.defaultPrevented).toBe(true)
       touch(head, 'touchend', 300)
       await later(20)
-      expect(window.location.hash).toBe('#/ai?c=athena&chat=c1')
+      expect(window.location.hash).toBe('#/ai?c=hercules&chat=c1')   // an old link to Athena opens the Coach
     })
 
     it('from the grab handle, and from a conversation with nothing to scroll', async () => {
       let host = await open()
       touch(host.querySelector('.grab'), 'touchstart', 400); touch(host.querySelector('.grab'), 'touchmove', 330); touch(host.querySelector('.grab'), 'touchend', 330)
       await later(20)
-      expect(window.location.hash).toMatch(/^#\/ai\?c=athena/)
+      expect(window.location.hash).toMatch(/^#\/ai\?c=hercules/)
       window.location.hash = ''
       host = await open()
       const list = host.querySelector('.hc-list')
       touch(list, 'touchstart', 400); touch(list, 'touchmove', 340); touch(list, 'touchmove', 300); touch(list, 'touchend', 300)
       await later(20)
-      expect(window.location.hash).toMatch(/^#\/ai\?c=athena/)
+      expect(window.location.hash).toMatch(/^#\/ai\?c=hercules/)
     })
 
     it('a short slow pull, a pull down, a sideways one, the text box and a scrolling conversation do nothing', async () => {

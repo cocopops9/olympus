@@ -155,7 +155,7 @@ export default function ChironFigure({ state = 'asleep', mouth = 0, size = 150, 
   useEffect(() => { if (!waking) { setPlaying(false); setDone(false) } }, [waking])
   // Ready before he wakes, so the first frames are not waiting for the picture.
   useEffect(() => { if (state === 'asleep') loadSheet() }, [state])
-  return <span className={'chf chf-' + state + ' ' + className} style={{ width: size, height: size, '--talk': open }} role="img" aria-label={t('Chiron')}>
+  return <span className={'chf chf-' + state + ' ' + className} style={{ width: size, height: size, '--talk': open }} role="img" aria-label={t('Coach')}>
     <span className="chf-halo" />
     <span className="chf-ground" />
     {waking && <span className="chf-burst" aria-hidden="true">

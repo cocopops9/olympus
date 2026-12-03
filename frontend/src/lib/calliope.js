@@ -118,7 +118,7 @@ export function tourFor(id, { has = onScreen } = {}) {
 
 // Where to find her afterwards: she has no button of her own on the screens. Her name, said into
 // any microphone of the app, calls her; she is listed next to the coaches, and in Settings.
-const whereText = () => t('I am always here. Say “{0}” into any microphone in the app and ask your question, or find me next to your coaches and in Settings.', t('Calliope'))
+const whereText = () => t('I am always here. Say “{0}” into any microphone in the app and ask your question, or find me next to your coaches and in Settings.', t('App guide'))
 
 /** What she says to a newcomer, before showing the first screen: how she will help from now on. */
 export const introStep = () => ({ id: 'intro', text: t('I won’t show you everything at once. The first time you open each part of the app, I’ll show it in a few bubbles, and when something new happens, I’ll explain it in a few seconds. Let’s start here.') })
@@ -127,11 +127,11 @@ export const introStep = () => ({ id: 'intro', text: t('I won’t show you every
 export const whereStep = () => ({ id: 'where', target: '.hc-fab', text: whereText() })
 
 /** What she says first, before the question of how much help the person wants. */
-export const greeting = () => t('Welcome to Telos! I am Calliope, your guide. One question first: how much help would you like?')
+export const greeting = () => t('Welcome to Telos! I’m your App guide. One question first: how much help would you like?')
 
 // Screens she can send the person to, and their routes (api/hercules.js GUIDE_SCREENS).
 const ROUTES = {
-  home: '/home', workout: '/workout', plan: '/plan', library: '/library', stats: '/stats', history: '/history',
+  home: '/home', club: '/club', workout: '/workout', plan: '/plan', library: '/library', stats: '/stats', history: '/history',
   medals: '/medals', profile: '/profile', body: '/body', settings: '/settings', 'settings/units': '/settings/units',
   'settings/workout': '/settings/workout', 'settings/data': '/settings/data', 'settings/about': '/settings/about', ai: '/ai',
 }

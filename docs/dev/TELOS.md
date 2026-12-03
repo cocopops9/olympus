@@ -111,7 +111,7 @@ What to measure once it ships, with the app's own opt-in usage statistics: the s
 profiles that finish the first run, that start the first workout from it, that log a second
 workout within 7 days, and (for guests) that create an account within 14 days.
 
-## Status (3 December 2026)
+## Status (3 December 2026, updated)
 
 Done: phases 1–3, phase 6 (native shells, README), and the retirements of phase 5 in part:
 
@@ -123,6 +123,17 @@ Done: phases 1–3, phase 6 (native shells, README), and the retirements of phas
 - Kept, on reflection: the four workout layouts (each is real, tested behaviour people rely on,
   and in Pearl the picker is one tidy row in the ⋯ menu), and the Settings hub (already grouped,
   searchable and summarised per row — rebuilding it as one page would not improve it).
-- Open, a product decision: Hercules and Athena are two AI coaches with their own server prompts,
-  conversations, voices and tests, and Chiron and Calliope's guide chat share the voice stack.
-  Merging them into one Coach is a change to the coach itself, not a restyle.
+- Onboarding: done (see above). The first-run Calliope introduction is gone; a new person
+  answers five questions and lands on a plan built for them.
+- One Coach: done. Hercules, Athena and Chiron are now "the Coach", and Calliope is "the App
+  guide". All of them wear the Telos mark (components/CoachMark.jsx), not a portrait. Their ids
+  stay as they are, because conversations, daily quotas, memories and the server's env vars are
+  keyed by them: `hercules` is the Coach; `athena` is the same Coach on another model and takes
+  over only when `hercules` is off (`theCoach()` in lib/hercules.js); `chiron` is the Coach
+  between sets (workout menu → Coach, and voice mode); `calliope` is the App guide. The server
+  prompts (api/hercules.js) say "the Coach inside Telos" and "the App guide inside Telos". The
+  Coach opens from Today (a wide widget under the grid, signed in only), You → AI coach, and the
+  workout menu. The floating button is gone. Your own coaches (own-coach.js) are unchanged.
+- Left for later: retired code that nothing mounts any more (lib/calliope-moments.js, the asleep
+  ChironFigure stage) and locale keys only that code used; a handful of strings that still say
+  "coaches" where your own coaches are included too (CoachGoals, app-guide).

@@ -64,6 +64,7 @@ import WorkoutStart from './WorkoutStart.jsx'
 import { withMeaning, historyAs, dbLoadFor, entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { markSuggested, isSuggested, clearSuggested } from '../lib/suggested.js'
 import { useScreenTour } from '../components/Calliope.jsx'
+import { WorkoutChiron } from '../components/Chiron.jsx'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -2115,8 +2116,9 @@ function ActiveWorkout() {
     {/* The time and the volume, big: the two numbers glanced at between sets. A past workout
         being logged or edited has no running clock. */}
     {!(A.backfill || editing) && <WorkoutStats active={A} unit={S.unit} />}
-    {/* Telos: the workout coach no longer sleeps in the page; his sheet (rest advice, voice mode)
-        opens from the ⋯ menu's Coach row (components/WorkoutMenu.jsx). */}
+    {/* Telos: the workout Coach opens from the ⋯ menu's Coach row (components/WorkoutMenu.jsx);
+        this draws nothing until its voice mode is asked for there, then holds the voice panel. */}
+    {!(A.backfill || editing) && <WorkoutChiron />}
     <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
     {/* In the list the chips ride in the pinned header, so any exercise is one tap away from
         anywhere in a long stack. */}

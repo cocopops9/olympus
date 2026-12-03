@@ -112,12 +112,12 @@ export const TOPICS = [
   {
     id: 'coaches', icon: 'sparkles', tint: 'var(--acc)', route: '/ai', tour: null,
     title: () => t('Your AI coaches'),
-    summary: () => t('Hercules, Athena and Chiron, free.'),
+    summary: () => t('The Coach, free.'),
     steps: () => [
-      { art: 'coaches', text: t('The round face floating on the screen opens Hercules, the motivator, and Athena, the strategist. Ask about training, technique, food or recovery.') },
+      { art: 'coaches', text: t('Open the Coach from You (AI coach) or from Plan. Ask about training, technique, food or recovery.') },
       { art: 'checkCircle', text: t('They know your workouts and can build a routine or set your next weights. Nothing changes until you confirm it with a tap.') },
       { art: 'mic', text: t('Tap the microphone to talk instead of typing. Hold the face and drag it to move it out of the way.') },
-      { art: 'chiron', text: t('During a workout Chiron, the centaur, sleeps at the top. Tap him three times to wake him and ask him anything between sets.') },
+      { art: 'chiron', text: t('During a workout, Coach in the workout menu (the three dots at the top) answers anything between sets.') },
     ],
     ask: () => t('How do I talk to the AI coaches?'),
   },
@@ -145,13 +145,13 @@ export const TOPICS = [
   },
   {
     id: 'calliope', icon: 'chat', tint: 'var(--acc)', route: null, tour: null,
-    title: () => t('Ask Calliope'),
+    title: () => t('Ask the App guide'),
     summary: () => t('Your guide, whenever you are stuck.'),
     steps: () => [
-      { art: 'calliope', text: t('I am Calliope. The first time you open each screen, I show it in a few bubbles. When something less common happens, like a weight that looks like a typo, I appear for a few seconds to explain it.') },
+      { art: 'calliope', text: t('The App guide answers any question about the app, in words or aloud.') },
       { art: 'lightbulb', text: t('Each explanation comes once. Tap it to keep it on screen, or close it. Settings, About & updates turns the tips off or shows them all again.') },
-      { art: 'mic', text: t('Say “{0}” into any microphone of the app and ask your question. I answer aloud and can take you to the right screen.', t('Calliope')) },
-      { art: 'chat', text: t('You also find me in Settings, About & updates, Ask Calliope.') },
+      { art: 'mic', text: t('Say “{0}” into any microphone of the app and ask your question. I answer aloud and can take you to the right screen.', t('App guide')) },
+      { art: 'chat', text: t('You find it in Settings, About & updates, Ask the App guide.') },
     ],
     ask: () => '',
   },

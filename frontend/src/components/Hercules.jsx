@@ -1,6 +1,6 @@
-// Olympus: Hercules and Athena, the free AI coaches. The portrait of the one talked to last sits above
-// the tab bar on the main screens, in a slowly turning gold ring with an "AI" badge; once a day the
-// coach says something from it in a speech bubble (lib/hercules-greeting.js). A tap opens the chat. The server answers
+// Telos: the Coach, the free AI coach (docs/dev/TELOS.md) — one Coach under the ids hercules and
+// athena (lib/hercules.js theCoach), and any coaches of your own. It opens from You, from Plan and
+// from the workout menu as a sheet (herculesSheet) and full screen (views/CoachAI.jsx). The server answers
 // (api/hercules.js) with the person's own training as context (lib/hercules-context.js); every
 // profile has a number of messages a day, shown in the chat's header. The conversations stay on
 // the device (lib/hercules.js) and the menu in the chat lists them.
@@ -9,20 +9,15 @@
 // during a workout or over the sign-in and first-launch screens.
 import { track } from '../lib/telemetry.js'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn, getLang } from '../lib/i18n.js'
 import { socialReady } from '../lib/social.js'
-import { herculesStatus, askHercules, loadChats, saveChats, putChat, dropChat, lastCoach, setLastCoach, COACH_IDS, BOTH, chatBucket } from '../lib/hercules.js'
+import { herculesStatus, askHercules, loadChats, saveChats, putChat, dropChat, lastCoach, setLastCoach, COACH_IDS, BOTH, chatBucket, theCoach } from '../lib/hercules.js'
 import { suggestionsFor } from '../lib/hercules-context.js'
-import { takeGreeting } from '../lib/hercules-greeting.js'
 import { isOwn, ownCoach, askOwnCoach, loadOwnCoaches } from '../lib/own-coach.js'
 import { ownCoachSheet } from './OwnCoach.jsx'
 import { avatarUrl } from '../lib/god-avatars.js'
-import hercules from '../assets/hercules.webp'
-import athena from '../assets/athena.webp'
-import { CHIRON_URL } from './ChironArt.js'
 import { distillMemory } from '../lib/coach-memory.js'
 import Icon from './Icon.jsx'
 import '../hercules.css'
@@ -32,53 +27,39 @@ import CoachActions from './CoachActions.jsx'
 import { splitActions, isShown } from '../lib/coach-actions.js'
 import { MicButton, VoiceModeButton } from './Voice.jsx'
 import { canSpeak } from '../lib/voice.js'
-import { CalliopeFace, calliopeSheet } from './Calliope.jsx'
+import { calliopeSheet } from './Calliope.jsx'
 import ExerciseDemo from './ExerciseDemo.jsx'
 import { demoFor } from '../lib/exercise-ask.js'
 import { richBlocks, inlineRuns } from '../lib/rich-text.js'
 import { splitSpeech } from '../lib/speech-text.js'
 import { useSwipeUpToExpand } from './swipe-sheet.js'
-import calliope from '../assets/calliope.webp'
+import CoachMark from './CoachMark.jsx'
 
-const SHOWN_ON = ['/home', '/today', '/profile', '/workout', '/plan', '/stats', '/history', '/library']
-const GREET_AFTER_MS = 1400
-const GREET_FOR_MS = 9000
 
+// Telos: the built-in coach ids, each the one Coach (or the App guide), none with a portrait.
+// The ids stay: conversations, daily limits and the server's settings are kept under them.
 export const COACHES = {
-  hercules: { name: 'Hercules', portrait: hercules },
-  athena: { name: 'Athena', portrait: athena },
-  // Only in the workout (components/Chiron.jsx), never one of the chat's pills.
-  chiron: { name: 'Chiron', portrait: CHIRON_URL },
-  // The guide (components/Calliope.jsx): not a coach, but she can be picked in the full screen.
-  calliope: { name: 'Calliope', portrait: calliope },
+  hercules: { name: 'Coach', portrait: null },
+  athena: { name: 'Coach', portrait: null },
+  chiron: { name: 'Coach', portrait: null },
+  calliope: { name: 'App guide', portrait: null },
 }
 // A coach of your own (lib/own-coach.js): its name and portrait, read from this device.
 const ownOf = id => (isOwn(id) ? ownCoach(useStore.getState().user?.id, id) : null)
 // Chiron's name follows the language (Chirone, Quirón…); Hercules and Athena are kept as they are.
-export const coachName = id => (id === BOTH ? 'Hercules & Athena' : isOwn(id) ? ownOf(id)?.name || 'Coach' : id === 'chiron' ? t('Chiron') : id === 'calliope' ? t('Calliope') : (COACHES[id] || COACHES.hercules).name)
-export const coachPortrait = id => (isOwn(id) ? avatarUrl(ownOf(id)?.avatar) : (COACHES[id] || COACHES.hercules).portrait)
+// Telos: one Coach (docs/dev/TELOS.md). Every built-in id is the Coach, except the guide; a coach
+// of your own keeps its own name and picture.
+export const coachName = id => (isOwn(id) ? ownOf(id)?.name || t('Coach') : id === 'calliope' ? t('App guide') : t('Coach'))
+export const coachPortrait = id => (isOwn(id) ? avatarUrl(ownOf(id)?.avatar) : null)
 
 // The status of each coach is asked once per profile and session, and again after each answer.
 let cached = { uid: null, status: {} }
 export const statusOf = (uid, coach) => (cached.uid === uid ? cached.status[coach] || null : null)
 export const setCached = (uid, coach, status) => { cached = { uid, status: { ...(cached.uid === uid ? cached.status : {}), [coach]: status } } }
-// The floating button can be put away (dragged onto the X) and brought back from the full-screen
-// coach (views/CoachAI.jsx); where it was dragged to is kept too. Both per device.
-const FAB_KEY = 'olympus_coach_fab'
-const readFab = () => { try { return JSON.parse(localStorage.getItem(FAB_KEY) || '{}') || {} } catch { return {} } }
-const writeFab = v => { try { localStorage.setItem(FAB_KEY, JSON.stringify({ ...readFab(), ...v })) } catch { /* a convenience */ } window.dispatchEvent(new Event('olympus:fab')) }
-export const fabHidden = () => readFab().hidden === true
-export const setFabHidden = on => writeFab({ hidden: !!on })
-// The speech bubble is considered once per app start and profile.
-let greetedFor = null
-export const resetGreetingForTests = () => { greetedFor = null; cached = { uid: null, status: {} } }
-
-// Where the eyes are on each portrait (192 px square), for the blink: centre and half sizes of
-// the open eye, the colour of the skin around it. A coach of your own has no lids, only breath.
-const LIDS = {
-  hercules: { skin: '#fcf3e3', eyes: [[88, 104.6, 8.6, 4], [54, 106.3, 5.4, 2.8]] },
-  athena: { skin: '#fbf4e4', eyes: [[90.5, 129.6, 10.6, 4.2], [120.5, 137.2, 4.8, 2.6]] },  // both eyes: one lid alone reads as a wink
-}
+// Tests start from an empty status cache.
+export const resetGreetingForTests = () => { cached = { uid: null, status: {} } }
+// A coach of your own has no lids, only breath (the built-in Coach wears the mark).
+const LIDS = {}
 
 /**
  * The coach's portrait in the gold ring, with the AI badge, alive: it breathes, sways a little
@@ -86,9 +67,10 @@ const LIDS = {
  * `size` is 'xs', 'sm', 'md', 'lg' or 'xl'.
  */
 export function Avatar({ size = 'md', live = false, badge = true, coach = 'hercules' }) {
-  // Both coaches answering: the two portraits side by side.
-  if (coach === BOTH) return <span className={'hc-pair hc-pair-' + size} aria-hidden="true">
-    <Avatar size={size} live={live} badge={false} coach="hercules" /><Avatar size={size} live={live} badge={badge} coach="athena" />
+  // Telos: the built-in coaches (and the old "both") wear the Telos mark, not a portrait.
+  // No gold ring and no "AI" badge on it: the chat's header and its note say it is an AI.
+  if (!isOwn(coach)) return <span className={'hc-av hc-av-mark hc-av-' + size + (live ? ' live' : '')} aria-hidden="true">
+    <span className="hc-face hc-face-mark"><CoachMark /></span>
   </span>
   const src = coachPortrait(coach)
   const lids = !isOwn(coach) && LIDS[coach]
@@ -190,7 +172,7 @@ export function GoalsLine() {
     <Icon name="brain" />
     <span className="grow">{said
       ? <><b>{t('Training for')}:</b> {parts.join(' · ') || p.goals.slice(0, 60) + (p.goals.length > 60 ? '…' : '')}</>
-      : t('Tell your coaches what you train for: style, phase, goals, what is coming up.')}</span>
+      : t('Tell your coach what you train for: style, phase, goals, what is coming up.')}</span>
     <Icon name="chevronRight" />
   </button>
 }
@@ -199,7 +181,8 @@ export function GoalsLine() {
 // Who answers the next message: Hercules or Athena (the same conversation either way), or a
 // coach of your own (its own conversations).
 function Switch({ coach, ons, pick, own, onAdd, onGuide }) {
-  const team = COACH_IDS.filter(id => ons[id])
+  // Telos: the Coach (lib/hercules.js theCoach), and any coaches of your own.
+  const team = [theCoach(ons)].filter(id => ons[id])
   const ids = [...team, ...own.map(c => c.id)]
   return <div className="hc-switch" role="tablist" aria-label={t('Who answers')}>
     {ids.map(id => <button key={id} role="tab" aria-selected={id === coach} className={'hc-pill' + (id === coach ? ' on' : '') + (id === BOTH ? ' hc-both' : '')}
@@ -207,7 +190,7 @@ function Switch({ coach, ons, pick, own, onAdd, onGuide }) {
       <Avatar size="xs" badge={false} coach={id} />{id === BOTH ? t('Both') : coachName(id)}
     </button>)}
     {/* Calliope, the guide: not a coach, but this is where people look for someone to ask. */}
-    <button className="hc-pill hc-guide" onClick={onGuide} title={t('Your guide: how anything in the app works')}><CalliopeFace size={22} />{t('Calliope')}</button>
+    <button className="hc-pill hc-guide" onClick={onGuide} title={t('Your guide: how anything in the app works')}><CoachMark size={22} />{t('App guide')}</button>
     <button className="hc-pill hc-add" onClick={onAdd} aria-label={t('Add your own AI coach')} title={t('Add your own AI coach')}><Icon name="plus" /></button>
   </div>
 }
@@ -361,7 +344,8 @@ function Chat({ close, ask, chatId, coach, ons, pick, own }) {
   const modelOf = id => statusOf(c.uid, id)?.model || ''
   const sub = coach === BOTH
     ? COACH_IDS.map(id => coachName(id) + (c.lefts?.[id] != null ? ' ' + c.lefts[id] : '')).join(' · ')
-    : [t('Online'), modelOf(coach), left == null ? '' : tn('{0} message left today', '{0} messages left today', left)].filter(Boolean).join(' · ')
+    // Telos: the green dot already says it is online; the line keeps the model and what is left.
+    : [modelOf(coach), left == null ? '' : tn('{0} message left today', '{0} messages left today', left)].filter(Boolean).join(' · ')
   const addOwn = () => ownCoachSheet(null, saved => { if (saved) pick(saved.id) })
   const editOwn = () => ownCoachSheet(ownCoach(useStore.getState().user?.id, coach), saved => pick(saved ? saved.id : 'hercules'))
 
@@ -384,9 +368,9 @@ function Chat({ close, ask, chatId, coach, ons, pick, own }) {
       : <div className="hc-list" data-nodrag>
         {!list.length && <div className="hc-hi">
           <Avatar size="xl" coach={coach} />
-          <div className="hc-role">{isOwn(coach) ? t('Your own AI coach') : coach === BOTH ? t('Both answer each message: Hercules first, then Athena builds on it.') : coach === 'athena' ? t('Your strategist: the data, the plan and the why.') : t('Your motivator: training, technique and nutrition.')}</div>
+          <div className="hc-role">{isOwn(coach) ? t('Your own AI coach') : t('Your coach: training, technique, nutrition and your plan.')}</div>
           <div className="hc-m him hc-hello">
-            <strong>{coach === BOTH ? t('Hi, we are Hercules and Athena.') : t('Hi, I am {0}.', name)}</strong>{' '}
+            <strong>{isOwn(coach) ? t('Hi, I am {0}.', name) : t('Hi, I’m your coach.')}</strong>{' '}
             {t('Ask me anything about training, technique, nutrition or recovery. I know your workouts and your plan.')}
           </div>
           <div className="hc-sugg">
@@ -449,171 +433,9 @@ function CoachSheet({ close, ask, chat, first, ons: initial }) {
 /** Opens the chat on `coach` (the one talked to last by default), on conversation `chat` if given. */
 export const herculesSheet = ({ ask, coach, chat } = {}) => {
   const uid = useStore.getState().user?.id
-  const first = COACH_IDS.includes(coach) || coach === BOTH ? coach : (lastCoach(uid) || 'hercules')
   const ons = Object.fromEntries(COACH_IDS.map(id => [id, statusOf(uid, id)?.on]).filter(([, v]) => v !== undefined && v !== null))
+  // Telos: one Coach — an Athena or "both" asked for (an older link, a remembered choice) is the Coach.
+  const want = COACH_IDS.includes(coach) || coach === BOTH ? coach : (lastCoach(uid) || 'hercules')
+  const first = COACH_IDS.includes(want) || want === BOTH ? theCoach(ons) : want
   return useUI.getState().openSheet(close => <CoachSheet close={close} ask={ask} chat={chat} first={first} ons={ons} />)
-}
-
-/**
- * The coach in the workout header (Olympus): between sets Hercules or Athena is one tap away, and
- * knows the workout as it stands (lib/coach-profile.js liveWorkoutLines). Hidden only for a past
- * workout being logged or edited. The free daily messages are the same as anywhere else.
- */
-export function WorkoutCoachButton() {
-  const user = useStore(s => s.user)
-  const ready = useStore(s => s.ready)
-  const allowed = useStore(s => !!s.S.active && !s.S.active.backfill && !s.S.active.editingWorkoutId)
-  const can = socialReady(user) && ready
-  const [ons, setOns] = useState(() => Object.fromEntries(COACH_IDS.map(id => [id, !!statusOf(user?.id, id)?.on])))
-  useEffect(() => {
-    if (!can) return
-    let gone = false
-    for (const id of COACH_IDS) {
-      if (statusOf(user.id, id)) continue
-      herculesStatus(id).then(st => { setCached(user.id, id, st); if (!gone) setOns(o => ({ ...o, [id]: !!st.on })) }, () => {})
-    }
-    return () => { gone = true }
-  }, [can, user?.id])
-  if (!can || !allowed || !COACH_IDS.some(id => ons[id])) return null
-  const last = lastCoach(user?.id)
-  const coach = last && (ons[last] || (isOwn(last) && ownCoach(user?.id, last))) ? last : COACH_IDS.find(id => ons[id])
-  return <button className="whdr-coach" onClick={() => herculesSheet({ coach })} aria-label={t('Ask {0}, your coach', coachName(coach))} title={coachName(coach)}>
-    <Avatar size="sm" coach={coach} />
-  </button>
-}
-
-export default function HerculesButton() {
-  const loc = useLocation()
-  const user = useStore(s => s.user)
-  const ready = useStore(s => s.ready)
-  const active = useStore(s => !!s.S.active)
-  const sheets = useUI(s => s.sheets.length)
-  const [ons, setOns] = useState(() => Object.fromEntries(COACH_IDS.map(id => [id, !!statusOf(user?.id, id)?.on])))
-  const [greet, setGreet] = useState(null)
-  const can = socialReady(user) && ready
-  const [hidden, setHidden] = useState(() => fabHidden())
-  const [pos, setPos] = useState(() => readFab().pos || null)
-  useEffect(() => {
-    const sync = () => { setHidden(fabHidden()); setPos(readFab().pos || null) }
-    window.addEventListener('olympus:fab', sync)
-    return () => window.removeEventListener('olympus:fab', sync)
-  }, [])
-  const [, relayout] = useState(0)
-  useEffect(() => { const r = () => relayout(n => n + 1); window.addEventListener('resize', r); return () => window.removeEventListener('resize', r) }, [])
-  const { drag, dragged, handlers: dragHandlers } = useFabDrag({
-    onHide: () => { setGreet(null); setFabHidden(true); useUI.getState().toast(t('Coach hidden. Turn it back on in Profile, AI coach.')) },
-    onMove: p => { setPos(p); writeFab({ pos: p }) },
-  })
-  // Read when the bubble is due: the second coach's state may arrive after the first's.
-  const onsRef = useRef(ons)
-  onsRef.current = ons
-
-  useEffect(() => {
-    if (!can) { setOns({}); return }
-    let gone = false
-    for (const id of COACH_IDS) {
-      const known = statusOf(user.id, id)
-      if (known) { setOns(o => ({ ...o, [id]: !!known.on })); continue }
-      herculesStatus(id).then(s => { setCached(user.id, id, s); if (!gone) setOns(o => ({ ...o, [id]: !!s.on })) }, () => {})
-    }
-    return () => { gone = true }
-  }, [can, user?.id])
-
-  // The one on the button: the one talked to last, when it is on.
-  const last = lastCoach(user?.id)
-  const coach = last && (ons[last] || (isOwn(last) && ownCoach(user?.id, last))) ? last : COACH_IDS.find(id => ons[id]) || 'hercules'
-  const on = COACH_IDS.some(id => ons[id])
-  const here = SHOWN_ON.includes(loc.pathname) && !(loc.pathname === '/workout' && active)
-  const visible = on && here && sheets === 0
-
-  // The speech bubble: a moment after the coach first appears, once a day, then gone by itself.
-  useEffect(() => {
-    if (!visible || greetedFor === user?.id) return
-    const show = setTimeout(() => {
-      greetedFor = user?.id
-      const coaches = COACH_IDS.filter(id => onsRef.current[id])
-      const g = takeGreeting(user?.id, useStore.getState().S, undefined, { coaches, names: Object.fromEntries(coaches.map(id => [id, coachName(id)])) })
-      if (g) setGreet(g)
-    }, GREET_AFTER_MS)
-    return () => clearTimeout(show)
-  }, [visible, user?.id])
-  useEffect(() => {
-    if (!greet) return
-    const hide = setTimeout(() => setGreet(null), GREET_FOR_MS)
-    return () => clearTimeout(hide)
-  }, [greet])
-
-  if (!visible || hidden) return null
-  const openChat = (ask, c) => { setGreet(null); herculesSheet({ ask, coach: c || coach }) }
-  const shown = greet?.coach || coach
-  // Where the button is: dragged somewhere, or the corner above the tab bar.
-  const place = drag ? { left: drag.x - FAB / 2, top: drag.y - FAB / 2 } : pos ? fabPlace(pos) : null
-  const left = place ? place.left + FAB / 2 < window.innerWidth / 2 : false
-  const bubbleAt = place ? { bottom: window.innerHeight - place.top + 14, ...(left ? { left: 12, right: 'auto' } : { right: 12, left: 'auto' }) } : null
-  return <>
-    {greet && !drag && <div className={'hc-bubble' + (left ? ' at-left' : '')} role="status" style={bubbleAt || undefined}>
-      <button className="hc-bubble-t" onClick={() => openChat(greet.ask, greet.coach)}>{greet.text}</button>
-      <button className="hc-bubble-x" onClick={() => setGreet(null)} aria-label={t('Close')}><Icon name="xmark" /></button>
-    </div>}
-    {drag && <div className={'hc-drop' + (drag.over ? ' on' : '')} aria-hidden="true"><Icon name="xmark" /></div>}
-    <button className={'hc-fab' + (drag ? ' dragging' : '') + (drag?.over ? ' over' : '')} {...dragHandlers} onDragStart={e => e.preventDefault()}
-      style={place ? { left: place.left, top: place.top, right: 'auto', bottom: 'auto' } : undefined}
-      onClick={() => { if (dragged.current) { dragged.current = false; return } openChat(greet?.ask, greet?.coach) }}
-      aria-label={t('Ask {0}, your coach', coachName(shown)) + '. ' + t('Hold and drag to move it, or onto the X to hide it.')}>
-      <Avatar size="lg" coach={shown} />
-    </button>
-  </>
-}
-
-const FAB = 62
-const EDGE = 12
-// The button's spot from what was kept ({ side, fy }: the side it sits on, and how far down the
-// screen, as a fraction), so it lands in the same place after a rotation.
-function fabPlace(pos) {
-  const w = window.innerWidth, h = window.innerHeight
-  const top = Math.max(70, Math.min(h - FAB - 90, pos.fy * h))
-  return { left: pos.side === 'left' ? EDGE : w - FAB - EDGE, top }
-}
-// The X to drop the button on, a little above the tab bar in the middle.
-const dropCenter = () => ({ x: window.innerWidth / 2, y: window.innerHeight - 140 })
-const DROP_R = 56
-const HOLD = 280
-
-/** Press, hold (or just move) and drag the button; let go on the X to put it away. */
-function useFabDrag({ onHide, onMove }) {
-  const [drag, setDrag] = useState(null)
-  const dragged = useRef(false)
-  const st = useRef(null)
-  const begin = (x, y) => { dragged.current = true; try { navigator.vibrate?.(15) } catch { /* no haptics */ } setDrag({ x, y, over: false }) }
-  const handlers = {
-    onPointerDown: e => {
-      dragged.current = false
-      st.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }
-      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* old browsers */ }
-      clearTimeout(st.current.tm)
-      st.current.tm = setTimeout(() => { if (st.current && !st.current.on) { st.current.on = true; begin(st.current.x, st.current.y) } }, HOLD)
-    },
-    onPointerMove: e => {
-      const s0 = st.current
-      if (!s0) return
-      if (!s0.on && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) > 6) { s0.on = true; clearTimeout(s0.tm); begin(e.clientX, e.clientY) }
-      if (!s0.on) { s0.x = e.clientX; s0.y = e.clientY; return }
-      const d = dropCenter()
-      setDrag({ x: e.clientX, y: e.clientY, over: Math.hypot(e.clientX - d.x, e.clientY - d.y) < DROP_R })
-    },
-    onPointerUp: e => {
-      const s0 = st.current
-      st.current = null
-      if (!s0) return
-      clearTimeout(s0.tm)
-      if (!s0.on) return
-      const d = dropCenter()
-      const over = Math.hypot(e.clientX - d.x, e.clientY - d.y) < DROP_R
-      setDrag(null)
-      if (over) onHide()
-      else onMove({ side: e.clientX < window.innerWidth / 2 ? 'left' : 'right', fy: (e.clientY - FAB / 2) / window.innerHeight })
-    },
-  }
-  handlers.onPointerCancel = () => { if (st.current) clearTimeout(st.current.tm); st.current = null; setDrag(null) }
-  return { drag, dragged, handlers }
 }

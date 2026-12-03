@@ -18,11 +18,14 @@ import { fatigueOf, LB_TO_KG } from '../lib/recovery.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
 import { dayNoteOf } from '../lib/day-notes.js'
 import YouButton from '../components/YouButton.jsx'
+import CoachMark from '../components/CoachMark.jsx'
+import { herculesSheet } from '../components/Hercules.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
@@ -216,6 +219,15 @@ export default function Home() {
         <div className="w-mid">{t('Check in')}</div>
       </div>}
     </div>
+    {/* Telos: the Coach, one tap from Today (it was a floating button on every screen). */}
+    {user && <div className="card widget w-wide w-coach tappable" {...tappable(() => herculesSheet())}>
+      <CoachMark size={40} />
+      <div className="grow" style={{ minWidth: 0 }}>
+        <div className="w-mid">{t('Coach')}</div>
+        <div className="muted small">{t('Your coach: training, technique, nutrition and your plan.')}</div>
+      </div>
+      <Icon name="chevronRight" className="chev" />
+    </div>}
   </div>
 }
 

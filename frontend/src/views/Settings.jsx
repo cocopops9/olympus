@@ -869,7 +869,7 @@ export default function Settings({ page = null, find = null, via = null }) {
           ]}
           onChange={level => update(s => { s.hints = withGuideLevel(s.hints, level) })} />
         <Row icon="help" iconTint="var(--acc)" title={t('App guide')} subtitle={t('Every feature, step by step, with things to try')} accessory="chevron" onClick={() => open('guide')} />
-        <Row icon="chat" iconTint="var(--acc)" title={t('Ask Calliope')} subtitle={t('Your guide: how anything in the app works')} accessory="chevron" onClick={() => calliopeSheet()} />
+        <Row icon="chat" iconTint="var(--acc)" title={t('Ask the App guide')} subtitle={t('Your guide: how anything in the app works')} accessory="chevron" onClick={() => calliopeSheet()} />
         <Row icon="reset" iconTint="var(--grey)" title={t('Show the tips again')} onClick={() => {
           update(s => { s.hints = withTipsReset(s.hints) })
           useUI.getState().toast(t('The tips will show again.'))

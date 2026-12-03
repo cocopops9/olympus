@@ -17,7 +17,7 @@ vi.mock('../lib/voice.js', async orig => ({ ...(await orig()), canListen: async 
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { EXDB } from '../lib/exercises-data.js'
-import { WorkoutChiron } from './Chiron.jsx'
+import { WorkoutChiron, chironSheet, useChiron } from './Chiron.jsx'
 
 const squat = EXDB.find(e => e.n === 'barbell full squat') || EXDB.find(e => (e.sm || []).length >= 2)
 const roots = []
@@ -47,21 +47,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); act(() => { roots.splice(0).forEach(r => r.unmount()) }); vi.useRealTimers() })
 
 describe('Chiron', () => {
-  it('sleeps until tapped three times in a row', async () => {
+  // Telos: the workout Coach opens from the Coach row of the workout menu (chironSheet); the page
+  // holds nothing of it until voice mode is asked for (docs/dev/TELOS.md).
+  it('draws nothing in the page until voice mode, and opens as a sheet from the menu', async () => {
     const host = mount(<WorkoutChiron />)
-    const btn = host.querySelector('.whdr-chiron')
-    expect(btn.getAttribute('aria-label')).toMatch(/asleep/)
-    act(() => btn.click()); act(() => btn.click())
-    expect(useUI.getState().sheets).toHaveLength(0)
-    expect(host.querySelectorAll('.chiron-taps i.on')).toHaveLength(2)
-    act(() => btn.click())
+    expect(host.innerHTML).toBe('')
+    act(() => chironSheet())
     expect(useUI.getState().sheets).toHaveLength(1)
   })
 
   it('wakes up with the rest and the next set, no question asked', async () => {
-    const host = mount(<WorkoutChiron />)
-    const btn = host.querySelector('.whdr-chiron')
-    act(() => { btn.click(); btn.click(); btn.click() })
+    act(() => chironSheet())
     const sheet = topSheet()
     await flush()
     // 5 reps on a squat: the strength range, 3 to 5 minutes.
@@ -76,9 +72,7 @@ describe('Chiron', () => {
   })
 
   it('answers a one-tap question as the chiron coach, kept in the shared memory', async () => {
-    const host = mount(<WorkoutChiron />)
-    const btn = host.querySelector('.whdr-chiron')
-    act(() => { btn.click(); btn.click(); btn.click() })
+    act(() => chironSheet())
     const sheet = topSheet()
     await flush()
     act(() => [...sheet.querySelectorAll('.chs-q .chip')].find(b => b.textContent === 'How much weight on the next set?').click())
@@ -90,10 +84,12 @@ describe('Chiron', () => {
     expect(mocks.spoken).toEqual([])
   })
 
-  it('stays even for someone who once switched the old coach toggle off, but not for a past workout', () => {
+  it('holds the voice panel in voice mode, even for someone who once switched the old coach toggle off, but never for a past workout', () => {
     useStore.setState(st => ({ S: { ...st.S, coachInWorkout: false } }))
-    expect(mount(<WorkoutChiron />).querySelector('.whdr-chiron')).not.toBeNull()
+    act(() => useChiron.setState({ awake: true }))
+    expect(mount(<WorkoutChiron />).querySelector('.chv')).not.toBeNull()
     useStore.setState(st => ({ S: { ...st.S, active: { ...st.S.active, backfill: true } } }))
-    expect(mount(<WorkoutChiron />).querySelector('.whdr-chiron')).toBeNull()
+    expect(mount(<WorkoutChiron />).querySelector('.chv')).toBeNull()
+    act(() => useChiron.setState({ awake: false }))
   })
 })

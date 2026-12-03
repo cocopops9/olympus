@@ -21,6 +21,11 @@ export const COACH_IDS = ['hercules', 'athena']
 // message, one of them or both in turn (BOTH), and each answer keeps the coach who gave it.
 export { TEAM }
 export const BOTH = 'both'
+/**
+ * Telos: the one Coach (docs/dev/TELOS.md) — the hercules model, or the athena one when it is the
+ * only one on (`ons`: { id: on }). An Athena or "both" chosen before the merge is the Coach.
+ */
+export const theCoach = (ons = {}) => (ons.hercules === false && ons.athena ? 'athena' : 'hercules')
 /** The list a coach's conversations are kept in: the shared one for Hercules and Athena. */
 export const chatBucket = coach => (COACH_IDS.includes(coach) || coach === BOTH || coach === TEAM ? TEAM : coachOf(coach))
 // Chiron only coaches during a workout (components/Chiron.jsx): not one of the chat's coaches.
@@ -32,7 +37,8 @@ const lastKeyOf = uid => 'olympus_coach_last_' + (uid || 'local')
 
 /** The coach this profile talked to last (the one on the button), or null. */
 export function lastCoach(uid) {
-  try { const v = localStorage.getItem(lastKeyOf(uid)); return v === BOTH ? 'hercules' : v && v !== WORKOUT_COACH && coachOf(v) === v ? v : null } catch { return null }
+  // Telos: Athena and "both" are the one Coach now (docs/dev/TELOS.md)
+  try { const v = localStorage.getItem(lastKeyOf(uid)); return v === BOTH || v === 'athena' ? 'hercules' : v && v !== WORKOUT_COACH && coachOf(v) === v ? v : null } catch { return null }
 }
 export function setLastCoach(uid, coach) {
   if (coach === WORKOUT_COACH) return

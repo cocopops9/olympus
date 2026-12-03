@@ -22,7 +22,7 @@ function Goals({ close, focus }) {
   }
   return <div className="cg">
     <h3 style={{ marginBottom: 4 }}>{t('What you train for')}</h3>
-    <p className="small muted" style={{ marginTop: 0 }}>{t('Hercules, Athena and your own coaches read this before every answer, during workouts too.')}</p>
+    <p className="small muted" style={{ marginTop: 0 }}>{t('The Coach and your own coaches read this before every answer, during workouts too.')}</p>
 
     <div className="cg-l">{t('How you train')}</div>
     <div className="cg-grid">
@@ -62,7 +62,7 @@ function Memory({ focus = false }) {
   const add = () => { if (!draft.trim()) return; setNotes(addNote(uid, draft)); setDraft('') }
   return <div className="cg-mem" ref={me}>
     <div className="cg-l"><Icon name="brain" /> {t('Your memory')}</div>
-    <p className="small muted" style={{ margin: '0 2px 8px' }}>{t('What you told your coaches about yourself. Every coach reads it, Chiron too. Correct it or delete what is no longer true.')}</p>
+    <p className="small muted" style={{ margin: '0 2px 8px' }}>{t('What you told the Coach about yourself. Every coach reads it, during workouts too. Correct it or delete what is no longer true.')}</p>
     {notes.length === 0 && <p className="small dim" style={{ margin: '0 2px 8px' }}>{t('Nothing yet: tell a coach about your goals and it will appear here.')}</p>}
     <ul className="cg-notes">
       {notes.map(n => <li key={n.id}>

@@ -45,7 +45,9 @@ test('the conversation is bounded and ends with the person', () => {
 
 test('the instructions carry the language, the name and the training data', () => {
   const p = systemPrompt({ name: 'Chaos', lang: 'it', context: 'Workouts: 2026-10-24 Push day' });
-  assert.match(p, /Hercules/);
+  // Telos: one Coach, with no persona of its own (docs/dev/TELOS.md)
+  assert.match(p, /You are the Coach inside Telos/);
+  assert.doesNotMatch(p, /You are (Hercules|Athena|Chiron|Calliope)/);
   assert.match(p, /Italian/);
   assert.match(p, /Chaos/);
   assert.match(p, /Push day/);
@@ -117,10 +119,11 @@ test('Athena is another coach: her own model, allowance and voice, on Hercules\'
   assert.equal(herculesConfig({ ...env, ATHENA_API_KEY: 'k2' }, 'athena').baseUrl, DEFAULTS.baseUrl);
   // Hercules does not read Athena's settings
   assert.equal(herculesConfig({ ...env, ATHENA_MODEL: 'x', ATHENA_PER_DAY: '3' }).model, DEFAULTS.model);
-  assert.match(systemPrompt({ coach: 'athena' }), /You are Athena/);
-  assert.doesNotMatch(systemPrompt({ coach: 'athena' }), /You are Hercules/);
+  // Telos: the athena id is the same Coach on another model, for an app from before the merge
+  assert.match(systemPrompt({ coach: 'athena' }), /You are the Coach inside Telos/);
+  assert.doesNotMatch(systemPrompt({ coach: 'athena' }), /You are (Hercules|Athena)/);
   assert.match(systemPrompt({ coach: 'athena' }), /not a doctor/);
-  assert.match(systemPrompt({}), /You are Hercules/);
+  assert.match(systemPrompt({}), /You are the Coach inside Telos/);
 });
 
 test('what a reasoning model thought is cut from its answer, and a refused parameter is dropped', async () => {
@@ -158,7 +161,7 @@ test('both servers\' routes: Athena has her own count, and her own model answers
   assert.equal(a.body.reply, 'Athena here.'); assert.equal(a.body.left, 19);
   assert.equal(seen[0].model, DEFAULTS.model);
   assert.equal(seen[1].model, ATHENA_DEFAULTS.model);
-  assert.match(seen[1].messages[0].content, /You are Athena/);
+  assert.match(seen[1].messages[0].content, /You are the Coach inside Telos/);
   assert.equal((await call('GET', '/api/hercules', null, token)).body.left, 19);
 });
 
@@ -171,7 +174,8 @@ test('Chiron coaches in the workout: brief, on Hercules\'s key, 30 messages a da
   assert.equal(herculesConfig({ ...env, CHIRON_PER_DAY: '9', CHIRON_MODEL: 'm' }, 'chiron').perDay, 9);
   assert.equal(herculesConfig({ ...env, CHIRON_MODEL: 'm' }, 'chiron').model, 'm');
   const p = systemPrompt({ coach: 'chiron', lang: 'it', context: 'WORKOUT IN PROGRESS' });
-  assert.match(p, /You are Chiron/);
+  assert.match(p, /You are the Coach inside Telos/);
+  assert.match(p, /in the middle of a workout/);
   assert.match(p, /40 to 110 words/);
   assert.match(p, /only help with training/);
   assert.match(p, /not a doctor/);
@@ -198,7 +202,7 @@ test('Chiron coaches in the workout: brief, on Hercules\'s key, 30 messages a da
   assert.equal(r.body.reply, 'Rest 2:30.');
   assert.equal(r.body.left, CHIRON_DEFAULTS.perDay - 1);
   assert.equal(seen[0].max_tokens, CHIRON_DEFAULTS.replyTokens);
-  assert.match(seen[0].messages[0].content, /You are Chiron/);
+  assert.match(seen[0].messages[0].content, /You are the Coach inside Telos/);
   assert.equal((await call('GET', '/api/hercules', null, token)).body.left, LIMITS.perDay);
 });
 
@@ -225,7 +229,7 @@ test('the coaches\' memory: notes they can edit and insights they do not see, di
   const r = await call('POST', '/api/coach/memory', { messages: [{ coach: 'hercules', content: 'I can only train Mondays and Thursdays, I have lifted for three years' }], notes: ['Has a home gym'], athlete: { trainingYears: 2 }, lang: 'it' }, token);
   assert.deepEqual(r.body, { notes: ['Trains Mondays and Thursdays'], insights: ['Prefers short, numeric advice'], athlete: { trainingYears: 3 }, left: MEMORY.perDay - 1 });
   assert.match(seen[0].messages[1].content, /"trainingYears":2/);
-  assert.match(seen[0].messages[0].content, /keep the memory of the coaches/);
+  assert.match(seen[0].messages[0].content, /keep the memory of the Coach/);
   assert.match(seen[0].messages[1].content, /Has a home gym/);
   assert.match(seen[0].messages[1].content, /Italian/);
   // An answer that is not the JSON asked for changes nothing and costs nothing.
@@ -253,12 +257,13 @@ test('Calliope, the guide, answers about the app from its manual, briefly, and s
   assert.equal(c.perDay, CALLIOPE_DEFAULTS.perDay); assert.equal(c.replyTokens, CALLIOPE_DEFAULTS.replyTokens);
   assert.equal(herculesConfig({ ...env, CALLIOPE_PER_DAY: '7' }, 'calliope').perDay, 7);
   const p = systemPrompt({ coach: 'calliope', lang: 'it', name: 'Ada', context: 'Screen open now: Plan. No routine yet.' });
-  assert.match(p, /You are Calliope/);
+  assert.match(p, /You are the App guide inside Telos/);
   assert.match(p, /Answer in Italian/);
   assert.ok(p.includes(APP_GUIDE), 'the manual of the app is in her instructions');
   assert.match(p, /Screen open now: Plan/);
   assert.match(p, /Never invent a button/);
-  assert.match(p, /Hercules and Athena/);
+  assert.match(p, /are for the Coach/);
+  assert.doesNotMatch(APP_GUIDE, /Hercules|Athena|Chiron|Calliope|Olympus/);
   assert.match(p, /GO: /);
   for (const screen of GUIDE_SCREENS) assert.ok(p.includes(screen));
   // Not a coach: none of the training instructions, and nothing about workout cards.
@@ -279,7 +284,7 @@ test('Calliope, the guide, answers about the app from its manual, briefly, and s
   const r = await call('POST', '/api/calliope', { messages: [{ role: 'user', content: 'How do I plan my week?' }], lang: 'en', context: 'Screen open now: Home (the feed).' }, token);
   assert.equal(r.body.reply, 'Open Profile, then Plan.\nGO: plan');
   assert.equal(r.body.left, CALLIOPE_DEFAULTS.perDay - 1);
-  assert.match(seen[0].messages[0].content, /You are Calliope/);
+  assert.match(seen[0].messages[0].content, /You are the App guide inside Telos/);
   assert.match(seen[0].messages[0].content, /Screen open now: Home/);
   // Her count is her own: the coaches' messages are untouched.
   assert.equal((await call('GET', '/api/hercules', null, token)).body.left, LIMITS.perDay);

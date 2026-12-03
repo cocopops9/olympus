@@ -41,12 +41,12 @@ function VoiceSetupSheet({ close, voiceKeyOf, auto }) {
     <div className="vsetup-i"><Icon name="mic" /></div>
     <h3>{own ? t('The coaches’ own voices') : natural ? t('More natural voices') : t('The coach’s voice')}</h3>
     <p className="muted small">{own
-      ? t('Hercules, Athena and Calliope can each speak {0} with a voice of their own, where a free one is good enough. They work offline, with no daily limit ({1} MB, Wi-Fi recommended).', langName(), mb(v?.bytes))
+      ? t('The Coach and the App guide can speak {0} with a voice of their own, where a free one is good enough. They work offline, with no daily limit ({1} MB, Wi-Fi recommended).', langName(), mb(v?.bytes))
       : natural
-      ? t('Chiron, Hercules, Athena and Calliope can speak {0} with more natural voices, each their own. They work offline, with no daily limit ({1} MB, Wi-Fi recommended).', langName(), mb(v?.bytes))
+      ? t('The Coach and the App guide can speak {0} with more natural voices. They work offline, with no daily limit ({1} MB, Wi-Fi recommended).', langName(), mb(v?.bytes))
       : state === 'ask'
-        ? t('Install the voice Chiron and Hercules use for {0}? It works offline, with no daily limit ({1} MB).', langName(), mb(v?.bytes))
-        : t('Downloading the voice Chiron and Hercules use for {0}. It works offline, with no daily limit ({1} MB).', langName(), mb(v?.bytes))}</p>
+        ? t('Install the voice the Coach uses for {0}? It works offline, with no daily limit ({1} MB).', langName(), mb(v?.bytes))
+        : t('Downloading the voice the Coach uses for {0}. It works offline, with no daily limit ({1} MB).', langName(), mb(v?.bytes))}</p>
     {(state === 'loading' || state === 'done') && <>
       <div className="vsetup-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: (state === 'done' ? 100 : pct) + '%' }} /></div>
       <div className="small dim vsetup-n">{state === 'done' ? t('Done') : t('{0} of {1} MB', mb(got), mb(total))}</div>
@@ -64,7 +64,7 @@ function VoiceSetupSheet({ close, voiceKeyOf, auto }) {
       <div style={{ height: 8 }} />
       <Button variant="ghost" onClick={close}>{t('Not now')}</Button>
     </>}
-    {!natural && <p className="small dim vsetup-foot">{t('Until then, and for Athena, the phone’s own voice is used.')}</p>}
+    {!natural && <p className="small dim vsetup-foot">{t('Until then, the phone’s own voice is used.')}</p>}
   </div>
 }
 

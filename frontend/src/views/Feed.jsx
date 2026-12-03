@@ -31,7 +31,7 @@ function NoServer() {
       <div style={{ height: 8 }} />
       <Button icon="key" onClick={() => openAccountSheet('login')}>{t('Sign in')}</Button>
     </> : <>
-      <p>{t('The feed, people search and posts live on an Telos server. Sign in to your server, or connect this phone to one, to follow friends and share your workouts.')}</p>
+      <p>{t('The feed, people search and posts live on a Telos server. Sign in to your server, or connect this phone to one, to follow friends and share your workouts.')}</p>
       <Button variant="primary" icon="cloud" onClick={() => nav('/settings')}>{t('Connect to a server')}</Button>
     </>}
     <div style={{ height: 8 }} />

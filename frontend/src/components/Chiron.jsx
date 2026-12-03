@@ -28,14 +28,14 @@ import ChironFigure, { WAKE_SECONDS } from './ChironFigure.jsx'
 import { create } from 'zustand'
 import '../chiron.css'
 import '../chiron-figure.css'
+import CoachMark from './CoachMark.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(Math.round(sec % 60)).padStart(2, '0')
 
 /** His portrait: asleep (eyes shut, the z's drifting up), stirring as he is tapped, or awake. */
 export function ChironFace({ awake = false, stir = 0, size = 40 }) {
-  return <span className={'chiron-face' + (stir ? ' stir' + Math.min(stir, 2) : '')} aria-hidden="true">
-    <ChironFigure state={awake ? 'idle' : 'asleep'} size={size} />
-  </span>
+  // Telos: the Coach between sets wears the mark, like the Coach everywhere (components/CoachMark.jsx).
+  return <CoachMark size={size} className={'chiron-face' + (awake ? '' : ' asleep')} />
 }
 
 // The sheet he is awake in, if it is open: the header figure opens its eyes while it is.
@@ -99,7 +99,7 @@ function ChironSheet({ close }) {
     <div className="chs-h">
       <ChironFace awake size={58} />
       <div className="grow">
-        <div className="chs-n">{t('Chiron')}</div>
+        <div className="chs-n">{t('Coach')}</div>
         <div className="chs-s">{t('Your coach between sets')}</div>
       </div>
       <button className="btn ghost sm chs-voice" onClick={() => startVoiceMode({ closeSheet: close })} title={t('Voice mode')}><Icon name="mic" />{t('Voice mode')}</button>
@@ -140,13 +140,13 @@ function ChironSheet({ close }) {
         {QUESTIONS().map(q => <button key={q} className="chip nocap" onClick={() => ask(q)}>{q}</button>)}
       </div>}
       <form className="chs-in" onSubmit={e => { e.preventDefault(); ask(c.draft) }}>
-        <input ref={c.input} className="field" value={heard || c.draft} maxLength={600} placeholder={t('Ask Chiron about this workout')}
-          aria-label={t('Ask Chiron about this workout')} onChange={e => { setHeard(''); c.setDraft(e.target.value) }} />
+        <input ref={c.input} className="field" value={heard || c.draft} maxLength={600} placeholder={t('Ask the Coach about this workout')}
+          aria-label={t('Ask the Coach about this workout')} onChange={e => { setHeard(''); c.setDraft(e.target.value) }} />
         <MicButton control={mic} disabled={c.busy} onText={setHeard} onFinal={text => ask(text, true)} />
         <button type="submit" className="iconbtn chs-send" disabled={c.busy || !(heard || c.draft).trim()} aria-label={t('Send')}><Icon name="arrowUp" /></button>
       </form>
       {c.left != null && <div className="chs-left small muted">{tn('{0} message left today', '{0} messages left today', c.left)}</div>}
-    </> : <p className="small muted chs-off">{t('Questions to Chiron need an Telos account and a connection. The advice above works anywhere.')}</p>}
+    </> : <p className="small muted chs-off">{t('Questions to the Coach need a Telos account and a connection. The advice above works anywhere.')}</p>}
   </div>
 }
 
@@ -318,20 +318,21 @@ function ChironVoice({ tips, unit, online }) {
     halt(); run(false)
   }
   const keyboard = () => { halt(); setPose('idle'); setPaused(true); chironSheet() }
-  const status = pose === 'listening' ? t('I am listening…') : pose === 'writing' ? t('Writing out what you said…') : pose === 'thinking' ? t('Let me think…') : pose === 'speaking' ? t('Chiron is speaking') : paused ? t('Tap the microphone to talk to me.') : t('Your coach between sets')
+  const status = pose === 'listening' ? t('I am listening…') : pose === 'writing' ? t('Writing out what you said…') : pose === 'thinking' ? t('Let me think…') : pose === 'speaking' ? t('The Coach is speaking') : paused ? t('Tap the microphone to talk to me.') : t('Your coach between sets')
   const lastAnswer = c.list[c.list.length - 1]?.role === 'assistant' ? c.list[c.list.length - 1] : null
-  return <div className="chv-wrap" role="group" aria-label={t('Chiron')}>
+  return <div className="chv-wrap" role="group" aria-label={t('Coach')}>
   <div className="chv">
-    <button className="chv-fig" onClick={toggleMic} aria-label={pose === 'listening' ? t('Stop listening') : t('Talk to Chiron')}>
-      <ChironFigure state={pose === 'writing' ? 'thinking' : pose} mouth={mouth} size={140} />
+    <button className="chv-fig" onClick={toggleMic} aria-label={pose === 'listening' ? t('Stop listening') : t('Talk to the Coach')}>
+      {/* Telos: the mark, breathing while it listens, thinks or speaks */}
+      <CoachMark size={96} className={'chv-mark ' + pose} />
     </button>
     <div className="chv-side">
-      <div className="chv-n"><b>{t('Chiron')}</b><span className={'chv-st ' + pose} aria-live="polite">{status}</span></div>
+      <div className="chv-n"><b>{t('Coach')}</b><span className={'chv-st ' + pose} aria-live="polite">{status}</span></div>
       {heard && pose !== 'speaking' && <p className="chv-heard">“{heard}”</p>}
       <div className="chv-ctl">
         <button className={'chv-b mic' + (pose === 'listening' ? ' on' : '')} onClick={toggleMic} disabled={!online}
-          aria-label={pose === 'listening' ? t('Stop listening') : t('Talk to Chiron')}><Icon name="mic" /></button>
-        <button className="chv-b" onClick={keyboard} aria-label={t('Ask Chiron about this workout')}><Icon name="chat" /></button>
+          aria-label={pose === 'listening' ? t('Stop listening') : t('Talk to the Coach')}><Icon name="mic" /></button>
+        <button className="chv-b" onClick={keyboard} aria-label={t('Ask the Coach about this workout')}><Icon name="chat" /></button>
         <button className="chv-b" onClick={() => { halt(); sleepNow() }} aria-label={t('Let him sleep')}><Icon name="moon" /></button>
       </div>
     </div>
@@ -422,20 +423,7 @@ export function WorkoutChiron() {
   if (voiceAwake) return <div className="chiron-stage chiron-live">
     <ChironVoice tips={tips} unit={S.unit} online={online} />
   </div>
-  const left = WAKE_TAPS - (tap?.taps || 0)
-  const pose = waking ? 'waking' : awake ? 'idle' : 'asleep'
-  return <div className="chs-wrap">
-    <button className={'chiron-stage whdr-chiron ' + (settling ? 'settling' : pose) + (tap ? ' tapped stir' + Math.min(tap.taps, 2) : '')} onClick={press}
-      aria-label={awake ? t('Chiron') : t('Chiron is asleep. Tap him three times to wake him.')} title={t('Chiron')}>
-      <ChironFigure state={pose} size={150} className="chs-fig" />
-      <span className="chs-bubble">
-        <b>{t('Chiron')}</b>
-        <span>{awake || waking ? t('Your coach between sets') : t('Chiron is asleep. Tap him three times to wake him.')}</span>
-      </span>
-      {tap && !awake && <span className="chiron-taps" aria-hidden="true">{Array.from({ length: WAKE_TAPS }, (_, i) => <i key={i} className={i < WAKE_TAPS - left ? 'on' : ''} />)}</span>}
-    </button>
-    {!awake && <button className="chs-voice-go" onClick={() => { if (!waking) startVoiceMode({ wake: wakeToVoice }) }} aria-label={t('Voice mode')} title={t('Voice mode')}>
-      <Icon name="mic" /><span>{t('Voice mode')}</span>
-    </button>}
-  </div>
+  // Telos: nothing in the page until voice mode is asked for, from the Coach row of the workout
+  // menu (ChironSheet, startVoiceMode): no sleeping figure to tap awake (docs/dev/TELOS.md).
+  return null
 }

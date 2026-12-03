@@ -100,7 +100,9 @@ function PlanText({ close }) {
       herculesStatus(id).then(st => { setCached(uidOf, id, st); if (!gone.current) setOns(o => ({ ...o, [id]: st })) }, () => {})
     }
   }, [uidOf])
-  const available = COACH_IDS.filter(id => ons[id]?.on)
+  // Telos: one Coach reads it. The athena id is the same Coach on another model, used only when the
+  // main one is off on this server — never offered as a second choice.
+  const available = COACH_IDS.filter(id => ons[id]?.on).slice(0, 1)
   useEffect(() => { if (available.length && !available.includes(coach)) setCoach(available[0]) }, [available.join(), coach])
   const status = ons[coach]
   const checking = COACH_IDS.some(id => !ons[id])
@@ -235,7 +237,7 @@ function PlanText({ close }) {
   return <div className="pt">
     <h3>{t('Write a workout or a plan')}</h3>
     <p className="small muted" style={{ marginTop: -4 }}>{t('Write or paste it the way you would in a note, in any language. Your coach turns it into routines you can check before saving.')}</p>
-    {available.length > 0 && <div className="pt-coaches" role="radiogroup" aria-label={t('Who reads it')}>
+    {available.length > 1 && <div className="pt-coaches" role="radiogroup" aria-label={t('Who reads it')}>
       {available.map(id => <button key={id} type="button" role="radio" aria-checked={coach === id} className={'pt-coach' + (coach === id ? ' on' : '')} onClick={() => setCoach(id)}>
         <Avatar size="sm" coach={id} badge={false} /><span>{coachName(id)}</span>
       </button>)}
@@ -245,7 +247,7 @@ function PlanText({ close }) {
       placeholder={t('Push day|Bench press 4x6-8 80 kg|Incline dumbbell press 3x10|Lateral raises 3x15, superset with triceps pushdown 3x12||Pull day (Thursday)|Pull-ups 4x8|...').split('|').join('\n')}
       onChange={e => { setText(e.target.value); setErr('') }} />
     {err && <p className="pt-err" role="alert">{err}</p>}
-    {!checking && !available.length && <p className="pt-err">{t('Hercules and Athena are not available on this server.')}</p>}
+    {!checking && !available.length && <p className="pt-err">{t('The Coach is not available on this server.')}</p>}
     <div className="pt-actions">
       <Button variant="primary" icon="sparkles" disabled={busy || !text.trim() || !available.length} onClick={read}>
         {busy ? t('{0} is reading…', coachName(coach)) : t('Turn it into routines')}
@@ -260,6 +262,6 @@ export const planTextReady = user => socialReady(user) && !COACH_IDS.every(id =>
 
 export const planTextSheet = () => {
   const user = useStore.getState().user
-  if (!planTextReady(user)) { useUI.getState().toast(t('Sign in to an Telos account to have your coach read it.')); return }
+  if (!planTextReady(user)) { useUI.getState().toast(t('Sign in to a Telos account to have your coach read it.')); return }
   useUI.getState().openSheet(close => <PlanText close={close} />)
 }

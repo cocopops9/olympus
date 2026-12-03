@@ -14,9 +14,7 @@ import { withTourSeen } from '../lib/guide.js'
 import { Button, Row, SearchField, Section, Segmented } from './ui.jsx'
 import Icon from './Icon.jsx'
 import { CalliopeFace, calliopeSheet, startScreenTour, useCalliopeVoice } from './Calliope.jsx'
-import hercules from '../assets/hercules.webp'
-import athena from '../assets/athena.webp'
-import chiron from '../assets/chiron-asleep.webp'
+import CoachMark from './CoachMark.jsx'
 import '../guide.css'
 
 /** The page. */
@@ -55,9 +53,9 @@ export default function AppGuide() {
           {read && <span className="ag-topic-ok" aria-label={t('Explored')}><Icon name="check" /></span>}
         </button>
       })}
-    </div> : <div className="sp-empty">{t('Nothing in the guide matches “{0}”. Ask Calliope instead.', q.trim())}</div>}
-    <Section footer={t('Calliope answers any question about the app, in words or aloud.')}>
-      <Row icon="chat" iconTint="var(--acc)" title={t('Ask Calliope')} subtitle={q.trim() ? q.trim() : t('Your guide: how anything in the app works')}
+    </div> : <div className="sp-empty">{t('Nothing in the guide matches “{0}”. Ask the App guide instead.', q.trim())}</div>}
+    <Section footer={t('The App guide answers any question about the app, in words or aloud.')}>
+      <Row icon="chat" iconTint="var(--acc)" title={t('Ask the App guide')} subtitle={q.trim() ? q.trim() : t('Your guide: how anything in the app works')}
         accessory="chevron" onClick={() => calliopeSheet(q.trim())} />
       {done > 0 && <Row icon="reset" iconTint="var(--grey)" title={t('Mark every topic as new')}
         onClick={() => update(s => { s.hints = withGuideUnread(s.hints) })} />}
@@ -127,7 +125,7 @@ function TopicSheet({ id, close }) {
     </div>
     {last && <div className="ag-end">
       {topic.route && <Button variant="primary" icon="play" onClick={() => { close(); showMe(topic) }}>{t('Show me in the app')}</Button>}
-      {topic.ask() && <Button variant="tinted" icon="chat" onClick={() => { close(); calliopeSheet(topic.ask()) }}>{t('Ask Calliope about this')}</Button>}
+      {topic.ask() && <Button variant="tinted" icon="chat" onClick={() => { close(); calliopeSheet(topic.ask()) }}>{t('Ask the App guide about this')}</Button>}
       {following && <Button variant="ghost" trailingIcon="chevronRight" onClick={() => { voice.hush(); setTopicId(following.id); setAt(0) }}>{t('Next topic: {0}', following.title())}</Button>}
     </div>}
     <div className="guide-welcome-a">
@@ -141,8 +139,8 @@ function TopicSheet({ id, close }) {
 /* ---------------- the pictures ---------------- */
 
 function Art({ kind, tint }) {
-  if (kind === 'coaches') return <div className="ag-art ag-faces"><img src={hercules} alt="Hercules" /><img src={athena} alt="Athena" /></div>
-  if (kind === 'chiron') return <div className="ag-art ag-faces"><img src={chiron} alt={t('Chiron')} /></div>
+  // Telos: the Coach is one, and wears the mark (components/CoachMark.jsx)
+  if (kind === 'coaches' || kind === 'chiron') return <div className="ag-art"><CoachMark size={96} /></div>
   if (kind === 'calliope') return <div className="ag-art"><CalliopeFace size={96} /></div>
   return <div className="ag-art"><span className="ag-art-i" style={{ '--c': tint }}><Icon name={kind || 'info'} /></span></div>
 }

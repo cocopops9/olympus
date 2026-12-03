@@ -38,7 +38,7 @@
 
 .cai-hi{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:7vh 0 10px}
 .cai-hi .hc-av-xl{filter:drop-shadow(0 12px 28px color-mix(in srgb,var(--acc) 45%,transparent));margin-bottom:8px}
-.cai-hi h2{margin:4px 0 0;font-family:Georgia,'Iowan Old Style','Times New Roman',serif;font-weight:500;font-size:30px;letter-spacing:-.01em}
+.cai-hi h2{margin:4px 0 0;font-weight:700;font-size:28px;letter-spacing:-.025em}
 .cai-hi p{margin:0 0 14px}
 .cai-sugg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;width:100%}
 .cai-card{display:flex;align-items:flex-start;gap:10px;text-align:start;padding:13px 14px;border-radius:16px;border:1px solid var(--sep);

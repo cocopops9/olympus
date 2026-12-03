@@ -43,7 +43,7 @@ function TipCard({ id, title, children }) {
     <div className="small guide-tip-b">{children}</div>
     <div className="guide-tip-a">
       <Button size="sm" variant="tinted" onClick={seen}>{t('Got it')}</Button>
-      <Button size="sm" variant="ghost" icon="chat" onClick={() => calliopeSheet()}>{t('Ask Calliope')}</Button>
+      <Button size="sm" variant="ghost" icon="chat" onClick={() => calliopeSheet()}>{t('Ask the App guide')}</Button>
       <Button size="sm" variant="ghost" className="dim" onClick={off}>{t('No more tips')}</Button>
     </div>
   </div>

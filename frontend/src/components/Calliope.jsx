@@ -18,7 +18,7 @@ import { GUIDE, SCREEN_TOURS, setGuideOpener, calledByName, askCalliope, askErro
 import { MicButton } from './Voice.jsx'
 import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
-import portrait from '../assets/calliope.webp'
+import CoachMark from './CoachMark.jsx'
 import figure from '../assets/calliope-full.webp'
 import mouth from '../assets/calliope-mouth.webp'
 import '../calliope.css'
@@ -83,7 +83,8 @@ const calm = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pref
 
 /** Her portrait, round. */
 export function CalliopeFace({ size = 32, className = '' }) {
-  return <span className={'cal-face ' + className} style={{ width: size, height: size }} aria-hidden="true"><img src={portrait} alt="" draggable="false" /></span>
+  // Telos: the App guide wears the Telos mark, like the Coach (components/CoachMark.jsx).
+  return <CoachMark size={size} className={'cal-face ' + className} />
 }
 
 /**
@@ -161,8 +162,8 @@ export function useCalliopeVoice() {
 /** The switch for her voice, in a corner of the bubble. */
 function VoiceToggle({ voice }) {
   return <button type="button" className={'cal-voice' + (voice.on ? '' : ' off')} onClick={voice.toggle}
-    aria-pressed={voice.on} aria-label={voice.on ? t('Turn Calliope’s voice off') : t('Turn Calliope’s voice on')}
-    title={voice.on ? t('Turn Calliope’s voice off') : t('Turn Calliope’s voice on')}>
+    aria-pressed={voice.on} aria-label={voice.on ? t('Turn the guide’s voice off') : t('Turn the guide’s voice on')}
+    title={voice.on ? t('Turn the guide’s voice off') : t('Turn the guide’s voice on')}>
     <Icon name="speaker" />
   </button>
 }
@@ -255,7 +256,7 @@ function Tour({ tour }) {
   const last = !!steps && at === steps.length - 1
   const next = () => { if (!typed) { finishTyping(); return } if (last) end(); else setAt(at + 1) }
 
-  return <div className="cal-tour" role="dialog" aria-modal="true" aria-label={t('Calliope, your guide')} data-step={step ? step.id : 'ask'} data-tour-of={tour.id}>
+  return <div className="cal-tour" role="dialog" aria-modal="true" aria-label={t('App guide')} data-step={step ? step.id : 'ask'} data-tour-of={tour.id}>
     {spot
       ? <div className="cal-spot" style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }} />
       : <div className="cal-dim" />}
@@ -263,7 +264,7 @@ function Tour({ tour }) {
       <div className="cal-bubble">
         <div className="cal-bubble-h">
           {top && <CalliopeFace size={28} className={voice.talking ? 'talking' : ''} />}
-          <b>{t('Calliope')}</b>
+          <b>{t('App guide')}</b>
           <VoiceToggle voice={voice} />
           <span className="cal-gap" />
           {steps && !last && <button type="button" className="cal-skip" onClick={end}>{t('Skip the tour')}</button>}
@@ -336,7 +337,7 @@ function useGuideConversation() {
   return { voice, log, draft, setDraft, busy, err, send }
 }
 
-const helloText = () => t('Ask me how anything in the app works. For training itself, ask Hercules and Athena.')
+const helloText = () => t('Ask me how anything in the app works. For training itself, ask the Coach.')
 
 // The small window made full screen (views/CoachAI.jsx, ?c=calliope).
 const openFull = close => { close(); setTimeout(() => { window.location.hash = '#/ai?c=' + GUIDE }, 0) }
@@ -358,7 +359,7 @@ function AskSheet({ close, question }) {
   return <div className="cal-ask" ref={root}>
     <div className="cal-ask-h">
       <CalliopeFace size={46} className={voice.talking ? 'talking' : ''} />
-      <div className="grow"><b>{t('Calliope')}</b><div className="small muted">{t('Your guide to the app')}</div></div>
+      <div className="grow"><b>{t('App guide')}</b><div className="small muted">{t('Your guide to the app')}</div></div>
       <VoiceToggle voice={voice} />
       <button type="button" className="iconbtn" onClick={expand} aria-label={t('Full screen')}><Icon name="expand" /></button>
     </div>
@@ -368,7 +369,7 @@ function AskSheet({ close, question }) {
         {m.content}
         {m.go && <div className="cal-m-go"><Button size="sm" variant="tinted" trailingIcon="chevronRight" onClick={() => go(m.go)}>{t('Take me there')}</Button></div>}
       </div>)}
-      {busy && <div className="cal-m her cal-typing" aria-label={t('Calliope is thinking')}><i /><i /><i /></div>}
+      {busy && <div className="cal-m her cal-typing" aria-label={t('Thinking…')}><i /><i /><i /></div>}
       {err && <div className="cal-m her cal-err" role="alert">{err}</div>}
       <div ref={end} />
     </div>
@@ -400,7 +401,7 @@ export function CalliopeConversation({ leave }) {
       <div className="cai-col">
         {!log.length && <div className="cai-hi">
           <CalliopeFace size={96} className={voice.talking ? 'talking' : ''} />
-          <h2>{t('Calliope')}</h2>
+          <h2>{t('App guide')}</h2>
           <p className="muted">{helloText()}</p>
           {!busy && <div className="cai-sugg">
             {starterQuestions().map(q => <button key={q} className="cai-card" onClick={() => send(q)}><Icon name="sparkles" /><span>{q}</span></button>)}
@@ -410,13 +411,13 @@ export function CalliopeConversation({ leave }) {
         {log.map((m, i) => m.role === 'user'
           ? <div key={i} className="cai-me">{m.content}</div>
           : <div key={i} className="cai-him">
-            {log[i - 1]?.role !== 'assistant' && <div className="cai-who"><CalliopeFace size={24} />{t('Calliope')}</div>}
+            {log[i - 1]?.role !== 'assistant' && <div className="cai-who"><CalliopeFace size={24} />{t('App guide')}</div>}
             <div className="cai-text"><p>{m.content}</p>
               {m.go && <div className="cal-m-go"><Button size="sm" variant="tinted" trailingIcon="chevronRight" onClick={() => go(m.go)}>{t('Take me there')}</Button></div>}
             </div>
           </div>)}
-        {busy && <div className="cai-him"><div className="cai-who"><CalliopeFace size={24} className="talking" />{t('Calliope')}</div>
-          <div className="hc-typing" aria-label={t('Calliope is thinking')}><i /><i /><i /></div></div>}
+        {busy && <div className="cai-him"><div className="cai-who"><CalliopeFace size={24} className="talking" />{t('App guide')}</div>
+          <div className="hc-typing" aria-label={t('Thinking…')}><i /><i /><i /></div></div>}
         {err && <div className="hc-err" role="alert">{err}</div>}
         <div ref={end} />
       </div>

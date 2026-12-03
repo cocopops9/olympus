@@ -14,7 +14,7 @@ vi.mock('../lib/hercules.js', async orig => ({
 }))
 import { useStore, DEF } from '../store/useStore.js'
 import CoachAI from './CoachAI.jsx'
-import { fabHidden, setFabHidden, resetGreetingForTests } from '../components/Hercules.jsx'
+import { resetGreetingForTests } from '../components/Hercules.jsx'
 import { useUI } from '../store/useUI.js'
 
 let root, host
@@ -35,25 +35,16 @@ const type = text => {
 }
 
 describe('AI coach, full screen', () => {
-  it('greets by name; switching Hercules to Athena keeps the conversation, and the drawer lists it once', async () => {
+  // Telos: one Coach (docs/dev/TELOS.md); the App guide is listed after it.
+  it('greets by name; the Coach answers, and the drawer lists each conversation once', async () => {
     act(() => root.render(<MemoryRouter initialEntries={['/ai']}><CoachAI /></MemoryRouter>))
     await flush()
     expect(host.textContent).toMatch(/Giuseppe/)
-    expect(host.querySelector('.cai-pick').textContent).toContain('Hercules')
+    expect(host.querySelector('.cai-pick').textContent).toContain('Coach')
     type('Squat tips'); await flush(); await flush()
     expect(host.textContent).toContain('Answer from hercules')
-    act(() => host.querySelector('.cai-pick').click())
-    act(() => [...host.querySelectorAll('.cai-model')].find(b => b.textContent.includes('Athena') && !b.textContent.includes('Hercules')).click())
-    await flush()
-    expect(host.querySelector('.cai-pick').textContent).toContain('Athena')
-    // the same conversation: Hercules's answer is still on screen, Athena answers the next one
-    expect(host.querySelector('.cai-me').textContent).toBe('Squat tips')
-    type('Deload plan'); await flush(); await flush()
-    expect(mocks.coaches).toEqual(['hercules', 'athena'])
-    expect([...host.querySelectorAll('.cai-who')].map(e => e.textContent)).toEqual(['Hercules', 'Athena'])
-    const titles = [...host.querySelectorAll('.cai-dt')].map(e => e.textContent)
-    expect(titles).toEqual(['Squat tips'])
-    // a new conversation, then the first one again: it opens with Athena still answering
+    expect([...host.querySelectorAll('.cai-who')].map(e => e.textContent)).toEqual(['Coach'])
+    expect([...host.querySelectorAll('.cai-dt')].map(e => e.textContent)).toEqual(['Squat tips'])
     act(() => host.querySelector('.cai-new').click())
     await flush()
     type('Mobility'); await flush(); await flush()
@@ -61,36 +52,36 @@ describe('AI coach, full screen', () => {
     act(() => host.querySelectorAll('.cai-dopen')[1].click())
     await flush()
     expect(host.querySelector('.cai-me').textContent).toBe('Squat tips')
+    expect(mocks.coaches).toEqual(['hercules', 'hercules'])
   })
 
-  it('lists Calliope in the coach menu and opens her full screen', async () => {
+  it('lists the Coach and the App guide in the menu, nothing else built in, and opens the guide full screen', async () => {
     act(() => root.render(<MemoryRouter initialEntries={['/ai']}><CoachAI /></MemoryRouter>))
     await flush()
     act(() => host.querySelector('.cai-pick').click())
     const names = [...host.querySelectorAll('.cai-model b')].map(b => b.textContent)
-    expect(names).toEqual(expect.arrayContaining(['Hercules', 'Athena', 'Calliope']))
-    act(() => [...host.querySelectorAll('.cai-model')].find(b => b.textContent.includes('Calliope')).click())
+    expect(names).toEqual(['Coach', 'App guide', 'Add your own AI coach'])
+    act(() => [...host.querySelectorAll('.cai-model')].find(b => b.textContent.includes('App guide')).click())
     await flush()
-    expect(host.querySelector('.cai-pick').textContent).toContain('Calliope')
+    expect(host.querySelector('.cai-pick').textContent).toContain('App guide')
     expect(host.querySelector('.cai-box textarea').placeholder).toBe('Ask about the app…')
-    // her own conversation: the coaches' voice mode and memory are not hers
+    // its own conversation: the Coach's voice mode and memory are not its
     expect(host.querySelector('.cai-top button[aria-label="Your memory"]')).toBeNull()
   })
 
-  it('opens straight on Calliope from ?c=calliope', async () => {
+  it('opens straight on the App guide from ?c=calliope', async () => {
     act(() => root.render(<MemoryRouter initialEntries={['/ai?c=calliope']}><CoachAI /></MemoryRouter>))
     await flush()
-    expect(host.querySelector('.cai-pick').textContent).toContain('Calliope')
+    expect(host.querySelector('.cai-pick').textContent).toContain('App guide')
     expect(host.querySelectorAll('.cai-card').length).toBe(4)
   })
 
-  it('brings the floating coach back', async () => {
-    setFabHidden(true)
+  it('opens the Coach from an old link to Athena, and the Coach answers', async () => {
     act(() => root.render(<MemoryRouter initialEntries={['/ai?c=athena']}><CoachAI /></MemoryRouter>))
     await flush()
-    expect(host.querySelector('.cai-pick').textContent).toContain('Athena')
-    act(() => host.querySelector('.cai-dfoot button, .cai-dfoot input').click())
-    expect(fabHidden()).toBe(false)
+    expect(host.querySelector('.cai-pick').textContent).toContain('Coach')
+    type('Deload plan'); await flush(); await flush()
+    expect(mocks.coaches).toEqual(['hercules'])
   })
 
   it('has the memory in the top bar instead of the new-conversation pencil', async () => {
@@ -173,7 +164,7 @@ describe('AI coach, drag down to minimise', () => {
     expect(openSheet).not.toHaveBeenCalled()
   })
 
-  it('halfway down hands Calliope over to her small window', async () => {
+  it('halfway down hands the App guide over to its small window', async () => {
     act(() => root.render(
       <MemoryRouter initialEntries={['/ai?c=calliope']}><Routes>
         <Route path="/ai" element={<CoachAI />} />

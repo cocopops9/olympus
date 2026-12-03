@@ -58,7 +58,8 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(r => r.unmount()) }) })
 
 describe('a plan written as text', () => {
-  it('goes to the chosen coach, and comes back as routines to check', async () => {
+  // Telos: one Coach reads it — no choice of coach is offered, and it goes to the Coach.
+  it('goes to the Coach, with no coach to choose, and comes back as routines to check', async () => {
     mocks.plan = { kind: 'plan', name: 'PPL', comment: 'Weights guessed.', routines: [
       { name: 'Push', days: [1, 4], exercises: [ex('barbell bench press', { sets: 4, reps: 8, weight: 80 }), ex('qqqqzzzz xxyyww')] },
       { name: 'Pull', days: [2], exercises: [ex('pull-up', { sets: 4, reps: 8 })] },
@@ -66,11 +67,11 @@ describe('a plan written as text', () => {
     const host = render()
     act(() => planTextSheet())
     await flush()
-    act(() => button(host, 'Athena').click())
+    expect(host.querySelector('.pt-coaches')).toBeNull()
     type(host.querySelector('textarea'), 'Push lunedì e giovedì: panca 4x8 80 kg...')
     await act(async () => { button(host, 'Turn it into routines').click() })
     await flush()
-    const ask = mocks.calls.find(c => c.path === '/api/athena/plan')
+    const ask = mocks.calls.find(c => c.path === '/api/hercules/plan')
     expect(ask.body).toMatchObject({ text: 'Push lunedì e giovedì: panca 4x8 80 kg...', unit: 'kg' })
     expect(host.textContent).toContain('Your plan')
     expect(host.textContent).toContain('Weights guessed.')
@@ -145,7 +146,7 @@ describe('a plan written as text', () => {
       expect(host.querySelectorAll('.pt-restday')).toHaveLength(1)
       expect(host.querySelectorAll('.pt-date')).toHaveLength(2)
       expect(host.textContent).toContain('Lines left out: 1')
-      expect(host.textContent).toContain('Left out by Hercules')
+      expect(host.textContent).toContain('Left out by Coach')
       expect(host.textContent).toContain('1:30 rest')
       expect(host.textContent).toContain('2 warm-up sets')
       expect(host.textContent).toContain('Put it on its dates')

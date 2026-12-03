@@ -10,7 +10,7 @@ import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
 import { socialReady } from '../lib/social.js'
 import { herculesStatus, loadChats, saveChats, dropChat, setLastCoach, lastCoach, COACH_IDS, BOTH, chatBucket, TEAM } from '../lib/hercules.js'
-import { Avatar, Rich, herculesSheet, useCoachChat, coachName, statusOf, setCached, whenOf, fabHidden, setFabHidden, useOwnCoaches, GoalsLine, Reply } from '../components/Hercules.jsx'
+import { Avatar, Rich, herculesSheet, useCoachChat, coachName, statusOf, setCached, whenOf, useOwnCoaches, GoalsLine, Reply } from '../components/Hercules.jsx'
 import { ownCoachSheet } from '../components/OwnCoach.jsx'
 import { coachGoalsSheet } from '../components/CoachGoals.jsx'
 import { isOwn, ownCoach, providerOf } from '../lib/own-coach.js'
@@ -25,11 +25,9 @@ import { CalliopeConversation, CalliopeFace, CalliopeVoiceToggle, calliopeSheet 
 import { GUIDE } from '../lib/calliope.js'
 import { pullOutcome, pullOpacity } from '../lib/pull-sheet.js'
 
-const ROLE = {
-  hercules: () => t('Your motivator: training, technique and nutrition.'),
-  athena: () => t('Your strategist: the data, the plan and the why.'),
-  both: () => t('Both answer each message: Hercules first, then Athena builds on it.'),
-}
+// Telos: one Coach (docs/dev/TELOS.md). An Athena or "both" chosen before the merge is the Coach.
+const ROLE = { hercules: () => t('Your coach: training, technique, nutrition and your plan.') }
+const asCoach = id => (id === 'athena' || id === BOTH ? 'hercules' : id)   // ons unknown yet: the main model
 
 const hello = name => {
   const h = new Date().getHours()
@@ -39,7 +37,7 @@ const hello = name => {
 function ModelMenu({ coach, ons, pick, close, own }) {
   const uid = useStore.getState().user?.id
   return <div className="cai-models" role="menu">
-    {COACH_IDS.map(id => {
+    {COACH_IDS.filter(id => id === 'hercules').map(id => {
       const st = id === BOTH ? null : statusOf(uid, id)
       const on = id === BOTH ? COACH_IDS.every(x => ons[x]) : ons[id]
       return <button key={id} role="menuitem" className={'cai-model' + (id === coach ? ' on' : '')} disabled={!on}
@@ -57,7 +55,7 @@ function ModelMenu({ coach, ons, pick, close, own }) {
     <button role="menuitem" className={'cai-model' + (coach === GUIDE ? ' on' : '')} onClick={() => { close(); pick(GUIDE) }}>
       <CalliopeFace size={44} />
       <span className="grow">
-        <b>{t('Calliope')}</b>
+        <b>{t('App guide')}</b>
         <span className="small muted">{t('Your guide: how anything in the app works')}</span>
       </span>
       {coach === GUIDE && <Icon name="check" />}
@@ -79,7 +77,6 @@ function ModelMenu({ coach, ons, pick, close, own }) {
 
 function Drawer({ coach, current, open, onOpen, onNew, onClose, version, bump, own }) {
   const uid = useStore(s => s.user?.id)
-  const [hidden, setHidden] = useState(() => fabHidden())
   // Both coaches' conversations, read again whenever one changes (`version`).
   // Hercules and Athena share one list (lib/hercules.js TEAM); each coach of your own has its own.
   const lists = useMemo(() => [TEAM, ...own.map(c => c.id)].map(id => [id, loadChats(uid, id).chats]), [uid, version, open, own])
@@ -93,7 +90,7 @@ function Drawer({ coach, current, open, onOpen, onNew, onClose, version, bump, o
     <div className={'cai-scrim' + (open ? ' on' : '')} onClick={onClose} />
     <aside className={'cai-drawer' + (open ? ' on' : '')} aria-label={t('Conversations')}>
       <div className="cai-dh">
-        <span className="cai-brand"><Avatar size="xs" badge={false} coach="hercules" /><Avatar size="xs" badge={false} coach="athena" />{t('AI coach')}</span>
+        <span className="cai-brand"><Avatar size="xs" badge={false} coach="hercules" />{t('AI coach')}</span>
         <button className="iconbtn cai-only-narrow" onClick={onClose} aria-label={t('Close')}><Icon name="xmark" /></button>
       </div>
       <button className="cai-new" onClick={onNew}><Icon name="plusCircle" /><span>{t('New conversation')}</span></button>
@@ -109,10 +106,6 @@ function Drawer({ coach, current, open, onOpen, onNew, onClose, version, bump, o
             <button className="iconbtn" onClick={() => remove(id, c.id)} aria-label={t('Delete conversation')}><Icon name="trash" /></button>
           </div>)}
         </div>)}
-      </div>
-      <div className="cai-dfoot">
-        <span className="grow small">{t('Floating coach on the screens')}</span>
-        <Switch checked={!hidden} onChange={on => { setHidden(!on); setFabHidden(!on) }} aria-label={t('Floating coach on the screens')} />
       </div>
     </aside>
   </>
@@ -195,7 +188,7 @@ function Conversation({ coach, chatId, onChange, voice = false, onVoiceOff, onVo
       <div className="cai-col">
         {!list.length && <div className="cai-hi">
           <Avatar size="xl" coach={coach} />
-          <h2>{first ? hello(first) : coach === BOTH ? t('Hi, we are Hercules and Athena.') : t('Hi, I am {0}.', name)}</h2>
+          <h2>{first ? hello(first) : isOwn(coach) ? t('Hi, I am {0}.', name) : t('Hi, I’m your coach.')}</h2>
           <p className="muted">{ROLE[coach] ? ROLE[coach]() : t('Your own AI coach')}</p>
           <div className="cai-sugg">
             {suggestions.map(s => <button key={s} className="cai-card" onClick={() => send(s)}><Icon name="sparkles" /><span>{s}</span></button>)}
@@ -312,7 +305,7 @@ export default function CoachAI() {
   const user = useStore(s => s.user)
   const ready = socialReady(user)
   const asked = params.get('c')
-  const [coach, setCoach] = useState(() => (COACH_IDS.includes(asked) || asked === BOTH || asked === GUIDE || (isOwn(asked) && ownCoach(user?.id, asked)) ? asked : lastCoach(user?.id) || 'hercules'))
+  const [coach, setCoach] = useState(() => asCoach(COACH_IDS.includes(asked) || asked === BOTH || asked === GUIDE || (isOwn(asked) && ownCoach(user?.id, asked)) ? asked : lastCoach(user?.id) || 'hercules'))
   const [chat, setChat] = useState(() => params.get('chat') || null)
   const [drawer, setDrawer] = useState(false)
   const [models, setModels] = useState(false)
