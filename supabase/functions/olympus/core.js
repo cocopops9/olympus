@@ -31,7 +31,7 @@ import { stampPut, preResetCopy, preResetSummary } from './sync-stamps.js';
 import { handleMedalTargets } from './medal-model.js';
 import { herculesConfig, handleHercules, handleMemory, handleBalance, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, nameKey, normalizeEmail, BusyError, MIN_LENGTH, MAX_LENGTH } from './password.js';
-import { newCode, inviter, invitedBy, addTelemetry, cleanFeedback, addFeedback, feedbackMail, sendMail, canMail, dashboard, personDetail, exportCsv, trainingActivity, socialSummary, communityTotals, moderationPosts } from './insights.js';
+import { newCode, inviter, invitedBy, addTelemetry, cleanFeedback, cleanSupport, addFeedback, feedbackMail, supportMail, sendMail, canMail, dashboard, personDetail, exportCsv, trainingActivity, socialSummary, communityTotals, moderationPosts } from './insights.js';
 import { newConnectorToken, tokenHash, connectorBase, sealToken, openToken, CONNECTOR_SLOTS, connectorClient } from './connector-token.js';
 import { stravaConfig, authorizeUrl, canWrite, exchangeCode, refreshTokens, deauthorize, needsRefresh, cleanActivity, createActivity, trimPosted, athleteName, docKey as stravaKey, StravaError, STATE_TTL_MS, PENDING_MS } from './strava.js';
 import { usernameProblem, USERNAME_ERRORS, usernameFrom, startReset, checkReset, resetMail, startEmailChange, checkEmailChange, emailChangeMail, emailChangedNotice, googleClients, verifyGoogle } from './accounts.js';
@@ -801,6 +801,22 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       } catch (e) { if (e.message === 'limit') return { status: 429, body: { error: 'enough feedback for today', code: 'feedback-limit' } }; throw e; }
       let mailed = false;
       try { mailed = await sendMail(env, feedbackMail(item), fetchImpl); } catch (e) { console.error('feedback mail', e); }
+      return { status: 200, body: { ok: true, mailed } };
+    },
+
+    // Contact support: a request kept beside the feedback and mailed to the owner the same way,
+    // with the person's address as Reply-To so the owner answers from the mail client.
+    'POST /api/support': async req => {
+      const { user } = await signedIn(req);
+      const entry = cleanSupport(await readJson(req), user);
+      if (entry === 'empty') return { status: 400, body: { error: 'nothing to send', code: 'empty' } };
+      if (entry === 'email') return { status: 400, body: { error: 'not an e-mail address', code: 'email-invalid' } };
+      let item = null;
+      try {
+        await store.update(['feedback'], ({ get, set }) => { const d = addFeedback(get('feedback'), user, entry, now()); item = d.items[d.items.length - 1]; set('feedback', d); });
+      } catch (e) { if (e.message === 'limit') return { status: 429, body: { error: 'enough requests for today', code: 'support-limit' } }; throw e; }
+      let mailed = false;
+      try { mailed = await sendMail(env, supportMail(item), fetchImpl); } catch (e) { console.error('support mail', e); }
       return { status: 200, body: { ok: true, mailed } };
     },
 

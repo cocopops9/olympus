@@ -88,3 +88,8 @@
 .mdist-d{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:3px;font-size:12px;font-weight:600;color:var(--label-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mdist-d .icn{font-size:12px}
 .mdist-d.up{color:var(--acc)}
+/* Muscle balance shows the picker's turning body (BodyPager), one side at a time. Inside a card
+   with a list underneath it does not need the whole screen the picker sheet gives it: about as
+   tall as the old side-by-side pair was (340 px at most), a little taller on a tall phone so the
+   single figure is wider than either of the pair used to be. */
+.mbal .bmp{--bmp-h:clamp(280px,calc(100vh - 440px),400px);--bmp-h:clamp(280px,calc(100dvh - 440px),400px);margin-top:6px}

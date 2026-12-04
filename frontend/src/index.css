@@ -1725,6 +1725,9 @@ body.no-tabbar #timer.working{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 /* A hairline in the surface colour separates neighbouring muscles; the artwork has no
    outline path of its own, so without this the body reads as one flat blob. */
 .bm-v path{stroke:var(--surface);stroke-width:2.5;stroke-linejoin:round}
+/* The relief layer (BodyMap.jsx: Relief) sits on top of every muscle; it must not take taps or
+   redraw the hairline, and the selected muscle's outline stays visible through it. */
+.bm-v .bm-relief path{stroke:none;pointer-events:none}
 
 .mrow{display:flex;align-items:center;gap:9px;padding:5px 0}
 .mrow .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

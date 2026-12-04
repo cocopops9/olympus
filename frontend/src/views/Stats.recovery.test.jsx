@@ -43,7 +43,12 @@ vi.mock('../components/LineChart.jsx', () => ({ default: props => {
 } }))
 vi.mock('../components/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
 vi.mock('../components/Icon.jsx', () => ({ default: props => React.createElement('span', props) }))
+// Muscle balance draws the turning body (BodyPager); the legend still comes from BodyMap.
 vi.mock('../components/BodyMap.jsx', () => ({
+  default: () => null,
+  BodyMapLegend: () => React.createElement('div', { 'data-balance-legend': true }),
+}))
+vi.mock('../components/BodyPager.jsx', () => ({
   default: props => {
     mocks.maps.push(props)
     React.useEffect(() => {
@@ -59,7 +64,6 @@ vi.mock('../components/BodyMap.jsx', () => ({
       }, 'Chest'),
     )
   },
-  BodyMapLegend: () => React.createElement('div', { 'data-balance-legend': true }),
 }))
 
 bindUI(useUI)

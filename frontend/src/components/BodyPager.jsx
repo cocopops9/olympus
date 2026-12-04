@@ -23,6 +23,9 @@ import { Segmented } from './ui.jsx'
 // turns side-on (away from the light). (Silhouette layers for depth were tried and read as an
 // extruded cardboard cut-out, so the figure stays flat.)
 //
+// The same body stands in Stats > Muscles > Muscle balance (views/Stats.jsx), shaded by sets,
+// fatigue or strength through `load` and `thresholds` exactly as BodyMap is.
+//
 // The first few times the picker opens (lib/body-side.js: turnHintDue) a translucent fingertip
 // slides across the body and the body turns a little with it, twice, then both fade. It takes no
 // taps, steps aside the moment the person drags, and stops for good once they turn the body by hand.
@@ -41,10 +44,10 @@ function FingerHint() {
   </div>
 }
 
-export default function BodyPager({ load = {}, body = 'male', selected, onMuscle, className = '' }) {
+export default function BodyPager({ load = {}, thresholds, body = 'male', selected, onMuscle, className = '' }) {
   const paths = useBodyPaths()
   const g = paths && (paths[body] || paths.male)
-  const levels = levelsOf(load)
+  const levels = levelsOf(load, thresholds)
   // The angle the body rests at; the side shown follows from it (even half-turns: front).
   const [angle, setAngle] = useState(0)
   const side = sideOfAngle(angle)
@@ -150,7 +153,9 @@ export default function BodyPager({ load = {}, body = 'male', selected, onMuscle
 
   return <div className="bmp">
     <Segmented className="bmp-seg" options={options} value={side} onChange={turnTo} />
-    <div ref={port} className={'bmp-port bodymap tappable ' + className} data-side={side === FRONT ? 'front' : 'back'}
+    {/* data-swipe-ignore: on Stats the body sits inside a card that pages weeks with a sideways
+        swipe (lib/use-swipe-nav.js); a drag on the body turns the body and pages nothing. */}
+    <div ref={port} className={'bmp-port bodymap tappable ' + className} data-side={side === FRONT ? 'front' : 'back'} data-swipe-ignore
       onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onPointerUp={event => finish(event)} onPointerCancel={event => finish(event, true)}
       onClickCapture={event => {

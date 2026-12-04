@@ -33,7 +33,7 @@ import '../profile.css'
 import Stats from './Stats.jsx'
 import '../social.css'
 import { CalendarDayIcon, BarbellIcon, FlipCalendarIcon, PulseIcon } from '../components/LiveIcons.jsx'
-import { inviteSheet, feedbackSheet } from '../components/Community.jsx'
+import { inviteSheet, feedbackSheet, supportSheet } from '../components/Community.jsx'
 import { openAccountSheet } from './MobileOnboarding.jsx'
 import { MOBILE } from '../lib/mobile.js'
 import { DEFAULT_SERVER } from '../lib/app-info.js'
@@ -283,6 +283,7 @@ export default function Profile() {
     {ready && <Section title={t('Olympus')}>
       <Row icon="person" iconTint="var(--acc)" title={t('Invite friends')} accessory="chevron" onClick={inviteSheet} />
       <Row icon="envelope" iconTint="var(--blue)" title={t('Send feedback')} accessory="chevron" onClick={feedbackSheet} />
+      <Row icon="help" iconTint="var(--green)" title={t('Contact support')} accessory="chevron" onClick={supportSheet} />
       {runsServer(user) && <Row icon="chartLine" iconTint="var(--indigo)" title={t('Owner dashboard')} accessory="chevron" onClick={() => nav('/owner')} />}
     </Section>}
   </div>

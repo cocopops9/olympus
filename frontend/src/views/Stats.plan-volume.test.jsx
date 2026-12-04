@@ -16,6 +16,7 @@ vi.mock('../sheets.jsx', () => ({
 vi.mock('../components/Heatmap.jsx', () => ({ default: () => React.createElement('div') }))
 vi.mock('../components/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
 vi.mock('../components/BodyMap.jsx', () => ({ default: () => React.createElement('div'), BodyMapLegend: () => null }))
+vi.mock('../components/BodyPager.jsx', () => ({ default: () => null }))
 
 import Stats, { WeeklyPlanVolume } from './Stats.jsx'
 

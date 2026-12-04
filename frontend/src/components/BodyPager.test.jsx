@@ -135,4 +135,16 @@ describe('BodyPager', () => {
     act(() => segment('Back side').click())
     expect(host.querySelector('.bmp-finger')).toBeNull()
   })
+  it('shades by fixed thresholds when given them, as the Stats fatigue and strength views need', async () => {
+    // Relative to the chest, 12 of 20 is step 3; on the fixed scale anything from 10 is step 4.
+    const thresholds = [{ at: 0.5, level: 1 }, { at: 10, level: 4 }]
+    await render({ load: { chest: 20, biceps: 12, abs: 1 }, thresholds })
+    expect(host.querySelector('.bm-m[aria-label="Biceps"]').classList.contains('l4')).toBe(true)
+    expect(host.querySelector('.bm-m[aria-label="Abs"]').classList.contains('l1')).toBe(true)
+  })
+
+  it('keeps a drag on the body from paging the card around it', async () => {
+    await render()
+    expect(port().hasAttribute('data-swipe-ignore')).toBe(true)
+  })
 })
