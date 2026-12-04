@@ -111,6 +111,37 @@ What to measure once it ships, with the app's own opt-in usage statistics: the s
 profiles that finish the first run, that start the first workout from it, that log a second
 workout within 7 days, and (for guests) that create an account within 14 days.
 
+## Telos as its own app
+
+Telos installs and updates on its own, beside Olympus, and never touches it. Olympus stays on
+`main`; Telos is built from `claude/glassmorphism-premium-gym-rebrand-l3u3mu`.
+
+| | Olympus (`main`) | Telos (this branch) |
+|---|---|---|
+| Android / iOS id | `app.olympus.gym` | `app.telos.gym` (the Java namespace stays `app.olympus.gym`) |
+| Built by | `.github/workflows/android-apk.yml`, `main` only | `.github/workflows/telos-apk.yml`, this branch only |
+| Release | `android`, marked latest | `telos-android`, never latest |
+| Download | `releases/latest/download/olympus.apk` | `releases/download/telos-android/telos.apk` |
+| Updater reads | `releases/latest` | `releases/tags/telos-android` (`UPDATE_TAG`, lib/app-info.js) |
+| Auto-backups | `Documents/Olympus`, `olympus-backup-*` | `Documents/Telos`, `telos-backup-*` |
+| Signing | `OLYMPUS_*` secrets | `TELOS_*` secrets, else the public keystore in frontend/android |
+| Server | the Olympus server | the same server, unless the variable `TELOS_SERVER` names another |
+
+- The website and offline-voices workflows only run for `main`, so nothing started by hand on this
+  branch can publish over Olympus. Docker images, Pages and the GitLab mirror already run only on
+  the upstream openGym repository.
+- Signing starts with the public keystore (fine for now, but anyone with the code can sign an APK
+  a phone accepts as a Telos update). To move to a private key, add `TELOS_KEYSTORE_B64`,
+  `TELOS_KEYSTORE_PASSWORD`, `TELOS_KEY_ALIAS` and `TELOS_KEY_PASSWORD`; phones then install Telos
+  afresh once, since Android only accepts updates signed like the first install.
+- The server is shared with Olympus: the same accounts and Club. Its Coach prompts are Olympus's
+  until that server runs this branch's api/, so the Coach may still call itself Hercules there.
+- Google sign-in on Android needs an Android OAuth client for `app.telos.gym` with the signing
+  certificate's SHA-1, in the Google Cloud project that holds the server's `GOOGLE_CLIENT_ID`. With
+  the public keystore that SHA-1 is `BE:E4:4E:A6:9F:27:00:9F:E1:86:F9:55:49:11:EB:F7:34:0F:50:B7`.
+  Until then the Google button fails on Telos; e-mail sign-in is unaffected.
+- `src/lib/telos-identity.test.js` pins the id, the release tag and the backup folder.
+
 ## Status (3 December 2026, updated)
 
 Done: phases 1–3, phase 6 (native shells, README), and the retirements of phase 5 in part:

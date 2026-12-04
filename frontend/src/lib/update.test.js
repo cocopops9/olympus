@@ -3,7 +3,7 @@ import { checkForUpdate, sha256, resetUpdateCheck, fetchChecksum, hashOf, withTi
 
 // Olympus ships with the updater off (lib/app-info.js); these tests run it pointed at a repository,
 // the way a fork that publishes releases sets it. update.off.test.js covers the default.
-vi.mock('./app-info.js', () => ({ UPDATE_REPO: 'DuarteSantos8/openGym', SOURCE_URL: '', UPSTREAM_URL: 'https://github.com/DuarteSantos8/openGym' }))
+vi.mock('./app-info.js', () => ({ UPDATE_REPO: 'DuarteSantos8/openGym', UPDATE_TAG: '', SOURCE_URL: '', UPSTREAM_URL: 'https://github.com/DuarteSantos8/openGym' }))
 
 // __APP_VERSION__ is defined at build time by vite.config.js (reads package.json).
 // In the test environment vitest applies the same define, so it's available here.

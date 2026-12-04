@@ -7,8 +7,12 @@
 // SOURCE_URL  — where the source of THIS version can be read. AGPL §13 asks anyone who lets
 //   other people use a modified version over a network (a server your friends sign in to) to
 //   offer them its source; point this at your public repository before you do.
-// Olympus: the APK workflow publishes every build of main to the "android" release here.
+// UPDATE_TAG — the one release of UPDATE_REPO this app updates from. Telos is its own app
+//   (app.telos.gym), built from its own branch by .github/workflows/telos-apk.yml into the
+//   "telos-android" release. It must never read the repository's "latest" release: that is
+//   Olympus's ("android"), a different app, and the reverse holds for Olympus too.
 export const UPDATE_REPO = 'cocopops9/olympus'
+export const UPDATE_TAG = 'telos-android'
 export const SOURCE_URL = 'https://github.com/cocopops9/olympus'
 export const UPSTREAM_URL = 'https://github.com/DuarteSantos8/openGym'
 

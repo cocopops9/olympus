@@ -22,6 +22,9 @@ concurrency:
 
 jobs:
   apk:
+    # Telos lives on its own branch (telos-apk.yml builds it). Started by hand there, this would
+    # publish Telos in Olympus's place, so it only ever runs for main.
+    if: github.ref == 'refs/heads/main'
     # 24.04 ships the Android SDK (ANDROID_HOME); Gradle fetches any missing platform itself.
     runs-on: ubuntu-24.04
     env:

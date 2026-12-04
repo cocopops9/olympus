@@ -8,7 +8,8 @@
 import { api } from './api.js'
 import { t } from './i18n.js'
 
-export const APK_URL = 'https://github.com/cocopops9/olympus/releases/latest/download/olympus.apk'
+// Telos: its own release (lib/app-info.js UPDATE_TAG), not the repository's latest, which is Olympus's.
+export const APK_URL = 'https://github.com/cocopops9/olympus/releases/download/telos-android/telos.apk'
 const KEY = 'olympus_invite'
 
 /** Codes are letters and digits; whatever else a person types or pastes is dropped. */

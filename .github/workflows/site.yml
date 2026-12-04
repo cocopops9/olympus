@@ -27,6 +27,9 @@ concurrency:
 
 jobs:
   build:
+    # Telos lives on its own branch (telos-apk.yml builds it). Started by hand there, this would
+    # publish Telos in Olympus's place, so it only ever runs for main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5

@@ -1,0 +1,141 @@
+# Telos: its own Android app (app.telos.gym), built from its own branch and published to its own
+# release, "telos-android", never marked latest. Olympus (main, android-apk.yml, the "android"
+# release, app.olympus.gym) is untouched: the two install side by side and update separately.
+#   https://github.com/<owner>/<repo>/releases/download/telos-android/telos.apk
+# The app reads that release by its tag (frontend/src/lib/app-info.js UPDATE_TAG).
+name: Telos APK
+
+on:
+  push:
+    branches: [claude/glassmorphism-premium-gym-rebrand-l3u3mu]
+    paths:
+      - 'frontend/**'
+      - 'catalogue/**'
+      - 'scripts/catalogue/**'
+      - '.github/workflows/telos-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telos-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    # Only from the Telos branch: started by hand on main it would build Olympus into Telos's release.
+    if: github.ref == 'refs/heads/claude/glassmorphism-premium-gym-rebrand-l3u3mu'
+    # 24.04 ships the Android SDK (ANDROID_HOME); Gradle fetches any missing platform itself.
+    runs-on: ubuntu-24.04
+    env:
+      # Telos's own signing key when the repository has one (TELOS_* secrets); until then the
+      # public keystore in frontend/android. Android only installs an update signed like the first
+      # install, so moving from one to the other later means installing Telos afresh once.
+      KEYSTORE_B64: ${{ secrets.TELOS_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          # Gradle's downloads kept between runs: Build 94 failed with Maven Central answering
+          # 429 Too Many Requests to every dependency fetched afresh (2026-11-22).
+          cache: gradle
+      - name: Android SDK licences
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - run: npm ci
+        working-directory: frontend
+
+      # The offline voices' engine (LocalVoicePlugin.java): sherpa-onnx's Android library, 1.13.8,
+      # the last release that reads Piper voices with espeak-ng.
+      - name: sherpa-onnx library
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p frontend/android/app/libs "$RUNNER_TEMP/so"
+          # The plain library (the release also has an -rknn build for Rockchip NPUs and a static one).
+          gh release download v1.13.8 -R k2-fsa/sherpa-onnx -p 'sherpa-onnx-1.13.8.aar' -D "$RUNNER_TEMP/so"
+          ls -la "$RUNNER_TEMP/so"
+          cp "$RUNNER_TEMP/so/sherpa-onnx-1.13.8.aar" frontend/android/app/libs/sherpa-onnx.aar
+      # The server the app joins by itself (lib/app-info.js DEFAULT_SERVER): the repository variable
+      # OLYMPUS_SERVER when it is set; otherwise this repository's server on Supabase (supabase/).
+      # APP_BUILD: the app knows its own build ("1.4.1+57", vite.config.js), which is how it tells
+      # a newer one on the release (lib/update.js) and asks for a sign-in after an update.
+      - run: npm run build:mobile
+        working-directory: frontend
+        env:
+          # The same server as Olympus unless the repository variable TELOS_SERVER names another.
+          VITE_OLYMPUS_SERVER: ${{ vars.TELOS_SERVER || vars.OLYMPUS_SERVER || 'https://jmhvabcwzrnzscbtqblk.supabase.co/functions/v1/olympus' }}
+          APP_BUILD: ${{ github.run_number }}
+
+      # Secrets, when the repository has them, replace the public keystore in frontend/android.
+      - name: Keystore from secrets
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/olympus.keystore"
+          echo "OLYMPUS_KEYSTORE=$RUNNER_TEMP/olympus.keystore" >> "$GITHUB_ENV"
+
+      - name: Build the release APK
+        working-directory: frontend/android
+        env:
+          OLYMPUS_KEYSTORE_PASSWORD: ${{ secrets.TELOS_KEYSTORE_PASSWORD }}
+          OLYMPUS_KEY_ALIAS: ${{ secrets.TELOS_KEY_ALIAS }}
+          OLYMPUS_KEY_PASSWORD: ${{ secrets.TELOS_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          # On a failure, Gradle's own explanation becomes an annotation of the run: readable from
+          # the run's summary and the checks API without downloading the whole log.
+          # Should a fetch still meet a rate limit or a dropped connection, Gradle tries again,
+          # waiting 2, 4, 8, 16 and 32 s (about a minute in all) instead of 3 tries within 1 s.
+          if ! ./gradlew --no-daemon -Dorg.gradle.internal.repository.max.tentatives=6 \
+              -Dorg.gradle.internal.repository.initial.backoff=2000 assembleRelease -PolympusVersionCode=$((1000 + GITHUB_RUN_NUMBER)) 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+            why=$( { grep -A14 'What went wrong' "$RUNNER_TEMP/gradle.log" || true; grep -E 'error:|Duplicate class|AAPT: error|FAILED' "$RUNNER_TEMP/gradle.log" || true; echo '--- last lines ---'; tail -25 "$RUNNER_TEMP/gradle.log"; } \
+              | head -90 | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"} {print}' || true)
+            echo "::error title=Gradle build failed::$why"
+            exit 1
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/telos.apk"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/telos.apk"
+          # The package must be Telos's, never Olympus's: a wrong id here would offer Telos phones Olympus.
+          "$tools/aapt2" dump packagename "$RUNNER_TEMP/telos.apk" | tee "$RUNNER_TEMP/pkg"
+          grep -qx "app.telos.gym" "$RUNNER_TEMP/pkg" | head -3
+
+      # A spare copy only: the release below is what the app downloads, so a GitHub
+      # outage on artifact storage (it failed finalizing once) must not stop the publish.
+      - uses: actions/upload-artifact@v5
+        continue-on-error: true
+        with:
+          name: telos-apk
+          path: ${{ runner.temp }}/telos.apk
+
+      # Its own release, moved to this commit and given the new file each time. Never --latest:
+      # the repository's latest release is Olympus's, and Olympus phones read that one.
+      - name: Publish to the "telos-android" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f telos-android
+          git push -f origin telos-android
+          # The checksum the in-app updater verifies the download against, and the build number
+          # it compares with its own (lib/update.js buildOf).
+          (cd "$RUNNER_TEMP" && sha256sum telos.apk | cut -d' ' -f1 > telos.apk.sha256)
+          sha=$(cat "$RUNNER_TEMP/telos.apk.sha256")
+          notes="Telos for Android, Build ${GITHUB_RUN_NUMBER}, built from ${GITHUB_SHA::7}. SHA-256 ${sha}. Download telos.apk on the phone and open it to install. Installs beside Olympus; it does not replace it."
+          # The file goes up first and the notes (which carry the build number phones compare with)
+          # change last, so a phone never sees a new build number while its APK is still going up.
+          if ! gh release view telos-android > /dev/null 2>&1; then
+            gh release create telos-android --title "Telos for Android" --notes "Telos for Android, uploading." --latest=false
+          fi
+          gh release upload telos-android "$RUNNER_TEMP/telos.apk" "$RUNNER_TEMP/telos.apk.sha256" --clobber
+          gh release edit telos-android --title "Telos for Android" --notes "$notes" --latest=false

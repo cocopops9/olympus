@@ -28,6 +28,9 @@ concurrency:
 
 jobs:
   voices:
+    # The "voices" release is shared by Olympus and Telos (its own branch, telos-apk.yml) and is
+    # Olympus's to publish: started by hand on another branch it would rebuild it from there.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

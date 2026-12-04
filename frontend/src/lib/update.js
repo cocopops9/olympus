@@ -10,12 +10,14 @@
 // against its SHA-256 by the native Install plugin and handed to the system installer.
 
 import { MOBILE } from './mobile.js'
-import { UPDATE_REPO } from './app-info.js'
+import * as INFO from './app-info.js'
 
-// Olympus: the releases of UPDATE_REPO (lib/app-info.js). None set, no check at all.
-const REPO = UPDATE_REPO
-const LATEST_URL = REPO ? `https://api.github.com/repos/${REPO}/releases/latest` : ''
-export const RELEASES_PAGE = REPO ? `https://github.com/${REPO}/releases/latest` : ''
+// The releases of UPDATE_REPO (lib/app-info.js). None set, no check at all.
+// Telos: its own release by tag (UPDATE_TAG), never the repository's latest, which is Olympus's.
+const REPO = INFO.UPDATE_REPO
+const TAG = INFO.UPDATE_TAG || ''
+const LATEST_URL = !REPO ? '' : TAG ? `https://api.github.com/repos/${REPO}/releases/tags/${TAG}` : `https://api.github.com/repos/${REPO}/releases/latest`
+export const RELEASES_PAGE = !REPO ? '' : TAG ? `https://github.com/${REPO}/releases/tag/${TAG}` : `https://github.com/${REPO}/releases/latest`
 export const UPDATES_ON = !!REPO
 
 /**
@@ -83,7 +85,7 @@ async function fetchLatest() {
   // number ("Build 57", .github/workflows/android-apk.yml); the app knows its own from
   // __APP_VERSION__ ("1.4.1+57"). A newer build is the update, whatever the version says.
   const remoteBuild = buildOf(latest.body) ?? buildOf(latest.name)
-  if (latest.tag_name === 'android' || remoteBuild != null) {
+  if (latest.tag_name === 'android' || (TAG && latest.tag_name === TAG) || remoteBuild != null) {
     const mine = runningBuild()
     const apk0 = assets0.find(a => /\.apk$/i.test(a.name))
     const hash0 = assets0.find(a => /\.apk\.sha256$/i.test(a.name))

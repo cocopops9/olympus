@@ -4,7 +4,9 @@ android {
     namespace "app.olympus.gym"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.olympus.gym"
+        // Telos is its own app: its own id installs beside Olympus (app.olympus.gym) and updates on
+        // its own. The namespace (the Java package) stays, so no source moves.
+        applicationId "app.telos.gym"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes -PolympusVersionCode (a number that grows with every build) so each new APK
