@@ -124,3 +124,5 @@
 .ow-weeks .ow-bar{position:relative;cursor:default}
 .ow-weeks .ow-bar em{position:absolute;left:0;right:0;bottom:calc(100% - 14px);font-style:normal;font-size:11px;text-align:center;color:var(--label-3)}
 .ow-weeks .ow-bar i{max-height:calc(100% - 16px)}
+.ow-sup span:first-child{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:650}
+.ow-sup a{font-size:12px;padding:3px 0;color:var(--blue)}

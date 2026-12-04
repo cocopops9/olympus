@@ -1,6 +1,7 @@
-// Olympus: the three things a person does for the app itself. Invite friends (lib/referral.js),
-// send feedback to the developer, and agree or not to share usage statistics (lib/telemetry.js).
-// All three need a server profile; the owner sees the results in views/Owner.jsx.
+// Olympus: the things a person does for the app itself. Invite friends (lib/referral.js),
+// send feedback to the developer, contact support, and agree or not to share usage statistics
+// (lib/telemetry.js). All need a server profile; the owner sees the results in views/Owner.jsx,
+// and feedback and support requests are also e-mailed to the owner (api/insights.js sendMail).
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -10,7 +11,7 @@ import { MOBILE } from '../lib/mobile.js'
 import { fetchReferral, shareInvite } from '../lib/referral.js'
 import { bumpMedal } from './Medals.jsx'
 import { startTelemetry, stopTelemetry, track } from '../lib/telemetry.js'
-import { Button, TextArea } from './ui.jsx'
+import { Button, TextArea, TextField } from './ui.jsx'
 import Icon from './Icon.jsx'
 import '../community.css'
 
@@ -102,6 +103,68 @@ function FeedbackSheet({ close }) {
   </div>
 }
 export const feedbackSheet = () => useUI.getState().openSheet(close => <FeedbackSheet close={close} />)
+
+/* ------------------------------ contact support ---------------------- */
+
+// The topics match SUPPORT_TOPICS in api/insights.js; the owner's e-mail names them.
+const TOPICS = [
+  ['problem', () => t('Problem with the app'), 'warning'],
+  ['account', () => t('Account and sign-in'), 'person'],
+  ['data', () => t('Training data and sync'), 'cloud'],
+  ['other', () => t('Something else'), 'chat'],
+]
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
+export function SupportSheet({ close }) {
+  const toast = useUI(s => s.toast)
+  const [topic, setTopic] = useState('problem')
+  const [text, setText] = useState('')
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const typed = email.trim()
+  const badEmail = typed && !EMAIL_RE.test(typed)
+  const send = async () => {
+    setBusy(true); setErr(null)
+    try {
+      await api('/api/support', { method: 'POST', body: JSON.stringify({ topic, text: text.trim(), email: typed, platform: MOBILE ? 'android' : 'web', version: __APP_VERSION__ }) })
+      track('support.send')
+      toast(t('Thank you: your request was sent. We will answer by e-mail.'))
+      close()
+    } catch (e) {
+      const c = e?.data?.code
+      setErr(c === 'support-limit' ? t('You have sent a lot of requests today. Try again tomorrow.')
+        : c === 'email-invalid' ? t('That is not an e-mail address.')
+          : e?.status ? (e.message || t('Could not send your request.')) : t('Could not reach the server. Check your connection and try again.'))
+    } finally { setBusy(false) }
+  }
+  return <div className="cm-sheet">
+    <h3>{t('Contact support')}</h3>
+    <p className="small muted">{t('Tell us what is wrong and we will answer you by e-mail. The app version is sent with your message.')}</p>
+    <div className="cm-q" role="radiogroup" aria-label={t('What is it about?')}>
+      <div className="cm-ql">{t('What is it about?')}</div>
+      <div className="cm-topics">
+        {TOPICS.map(([k, label, icon]) => <button key={k} role="radio" aria-checked={topic === k} className={'cm-topic' + (topic === k ? ' on' : '')} onClick={() => setTopic(k)}>
+          <Icon name={icon} /><span>{label()}</span>
+        </button>)}
+      </div>
+    </div>
+    <div className="cm-q">
+      <div className="cm-ql">{t('Your message')}</div>
+      <TextArea rows={5} maxLength={4000} value={text} onChange={e => setText(e.target.value)} placeholder={t('What happened, and what were you doing when it did?')} />
+    </div>
+    <div className="cm-q">
+      <div className="cm-ql">{t('E-mail for the reply')}</div>
+      <TextField type="email" inputMode="email" autoComplete="email" maxLength={200} value={email} onChange={e => setEmail(e.target.value)} placeholder={t('Your account e-mail')} />
+      <div className="small dim cm-hint">{badEmail ? t('That is not an e-mail address.') : t('Leave it empty to be answered at your account e-mail.')}</div>
+    </div>
+    {err && <div className="cm-err small" role="alert">{err}</div>}
+    <Button variant="primary" icon="envelope" disabled={!text.trim() || badEmail || busy} onClick={send}>{busy ? t('Sending…') : t('Send')}</Button>
+    <div style={{ height: 8 }} />
+    <Button onClick={close}>{t('Cancel')}</Button>
+  </div>
+}
+export const supportSheet = () => useUI.getState().openSheet(close => <SupportSheet close={close} />)
 
 /* ------------------------------ usage statistics --------------------- */
 

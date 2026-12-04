@@ -19,7 +19,7 @@ const MAX_SCREEN_SEC = 2 * 3600            // a screen left open overnight is no
 export const FEATURES = [
   'workout.start', 'workout.finish', 'workout.discard', 'routine.create', 'routine.start',
   'exercise.create', 'coach.ask', 'coach.action', 'coach.voice', 'post.create', 'post.like', 'post.comment',
-  'follow', 'measurement.add', 'photo.add', 'invite.share', 'feedback.send', 'backup.export',
+  'follow', 'measurement.add', 'photo.add', 'invite.share', 'feedback.send', 'support.send', 'backup.export',
 ]
 
 let enabled = false

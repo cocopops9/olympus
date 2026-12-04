@@ -231,6 +231,23 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
   assert.match(mails[0].body.text, /Clear and easy to use: 5\/5/);
   assert.match(mails[0].body.text, /Useful for training: 5\/5/, 'ratings are clamped to 1-5');
 
+  // Contact support: mailed to the owner like feedback, answered straight to the person.
+  assert.equal((await call('POST', '/api/support', { token: friend.token, body: { topic: 'account', text: '  ' } })).body.code, 'empty');
+  assert.equal((await call('POST', '/api/support', { token: friend.token, body: { text: 'Help', email: 'not-an-address' } })).body.code, 'email-invalid');
+  const sup = await call('POST', '/api/support', { token: friend.token, body: { topic: 'account', text: 'I cannot sign in on my tablet', platform: 'android', version: '1.0' } });
+  assert.equal(sup.body.mailed, true);
+  const sm = mails[mails.length - 1].body;
+  assert.equal(sm.to[0], 'owner@example.com', 'the same address as feedback');
+  assert.equal(sm.reply_to, 'friend@example.com', 'the account address when none is typed');
+  assert.match(sm.subject, /^Olympus support: Account and sign-in \(Friend\)$/);
+  assert.match(sm.text, /I cannot sign in on my tablet/);
+  await call('POST', '/api/support', { token: friend.token, body: { topic: 'nonsense', text: 'Second', email: 'Other@Example.com' } });
+  assert.equal(mails[mails.length - 1].body.reply_to, 'other@example.com', 'a typed address wins');
+  assert.match(mails[mails.length - 1].body.subject, /Something else/, 'an unknown topic falls back to other');
+  for (let i = 0; i < 3; i++) await call('POST', '/api/support', { token: friend.token, body: { text: 'again ' + i } });
+  assert.equal((await call('POST', '/api/support', { token: friend.token, body: { text: 'sixth' } })).body.code, 'support-limit');
+  assert.equal((await call('POST', '/api/feedback', { token: friend.token, body: { text: 'still fine' } })).status, 200, 'support requests do not use up the feedback allowance');
+
   assert.equal((await call('GET', '/api/owner/dashboard', { token: friend.token })).status, 403, 'only the founder');
   const board = (await call('GET', '/api/owner/dashboard', { token: owner.token })).body;
   assert.equal(board.totals.users, 2);
@@ -242,7 +259,8 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
   assert.deepEqual(board.events, [{ name: 'workout.finish', n: 1, users: 1 }]);
   assert.equal(board.referrals[0].invited[0].name, 'Friend');
   assert.equal(board.feedback.ratings.clarity, 5);
-  assert.equal(board.feedback.nps, 100);
+  assert.equal(board.feedback.nps, 100, 'support requests carry no ratings');
+  assert.equal(board.feedback.support, 5);
   const person = (await call('GET', '/api/owner/person?id=' + f.id, { token: owner.token })).body;
   assert.equal(person.recent.length, 3);
   const csv = (await call('GET', '/api/owner/export?what=people', { token: owner.token })).body;
@@ -251,6 +269,7 @@ test('invites, usage statistics, feedback and the owner dashboard', async () => 
   const wrapped = (await call('GET', '/api/owner/export?what=feedback&wrap=1', { token: owner.token })).body;
   assert.equal(wrapped.filename, 'olympus-feedback.csv');
   assert.match(wrapped.csv, /Great app/);
+  assert.match(wrapped.csv, /support,Friend,[^\n]*account,friend@example.com,I cannot sign in/);
 
   await call('POST', '/api/telemetry/forget', { token: friend.token });
   assert.equal((await call('GET', '/api/owner/dashboard', { token: owner.token })).body.totals.sharing, 0);
