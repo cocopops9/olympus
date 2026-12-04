@@ -36,7 +36,7 @@ import { createChat, ChatError, memoryKv } from './chat.js';
 import { topSongs, searchSongs, deezerPreview } from './music.js';
 import { transcribeWithLang, synthesize, synthesizeStream, canSynthesize, speakers, VoiceError } from './voice.js';
 import { handleMedalTargets } from './medal-model.js';
-import { herculesConfig, handleHercules, handleMemory, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
+import { herculesConfig, handleHercules, handleMemory, handleBalance, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
 import { effectiveRoutineId } from './queue.js';
 import { stampPut, preResetCopy, preResetSummary } from './sync-stamps.js';
 import { atomicWrite as durableWrite } from './durable.js';
@@ -211,10 +211,11 @@ setTimeout(() => { try { SOCIAL.sweepOrphans(); } catch { /* retried hourly */ }
 // from HERCULES_API_KEY and friends (Athena: ATHENA_*, Chiron: CHIRON_*, and Hercules's key unless
 // they have their own), each one's message counts for today in DATA_DIR/<coach>.json.
 const COACH_STATE = {};
-// 'coach-memory' counts the distillations of the coaches' memory (handleMemory), on Chiron's model.
-for (const id of ['hercules', 'athena', 'chiron', 'calliope', 'coach-memory']) {
+// 'coach-memory' counts the distillations of the coaches' memory (handleMemory), 'coach-balance'
+// the steps of the personal structural balance (handleBalance), both on Chiron's model.
+for (const id of ['hercules', 'athena', 'chiron', 'calliope', 'coach-memory', 'coach-balance']) {
   const file = path.join(DATA, id + '.json');
-  const st = { config: herculesConfig(process.env, id === 'coach-memory' ? 'chiron' : id), doc: null };
+  const st = { config: herculesConfig(process.env, id.startsWith('coach-') ? 'chiron' : id), doc: null };
   try { st.doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { st.doc = null; }
   st.quota = async fn => {
     st.doc = fn(st.doc);
@@ -259,6 +260,17 @@ const coachMemory = async (req, res) => {
   if (!s) return json(res, 401, { error: 'not signed in' });
   const body = await readBody(req);
   try { json(res, 200, await handleMemory({ user: s.user, body, config: st.config, quota: st.quota })); }
+  catch (e) {
+    if (!(e instanceof HerculesError)) throw e;
+    json(res, e.status, { error: e.message, code: e.code, ...(e.left != null ? { left: e.left } : {}) });
+  }
+};
+const coachBalance = async (req, res) => {
+  const st = COACH_STATE['coach-balance'];
+  const s = sessionOf(req);
+  if (!s) return json(res, 401, { error: 'not signed in' });
+  const body = await readBody(req);
+  try { json(res, 200, await handleBalance({ user: s.user, body, config: st.config, quota: st.quota })); }
   catch (e) {
     if (!(e instanceof HerculesError)) throw e;
     json(res, e.status, { error: e.message, code: e.code, ...(e.left != null ? { left: e.left } : {}) });
@@ -2901,6 +2913,7 @@ const routes = {
   'GET /api/calliope': coachStatus('calliope'),
   'POST /api/calliope': coachAsk('calliope'),
   'POST /api/coach/memory': coachMemory,
+  'POST /api/coach/balance': coachBalance,
   'POST /api/medals/targets': medalTargets,
   'GET /api/social/feed': async (req, res) => {
     const me = socialUser(req, res); if (!me) return;

@@ -42,3 +42,19 @@ button.sb-badge{color:var(--c);font-size:12px;font-weight:650}
 /* The counts and badges are buttons, whose font:inherit above undid their size; one line each. */
 button.sb-count{font-size:12.5px}
 .sb-badge{white-space:nowrap}
+/* "For you": the AI's summary and the way back to the description, each lift's reason. */
+.sb-mine{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sb-mine .btn{margin-top:2px}
+.sb-mine-empty{gap:8px}
+.sb-mine-empty .sb-sum-k{display:flex;align-items:center;gap:6px;color:var(--acc)}
+.sb-mine-empty .btn{align-self:flex-start;margin-top:4px}
+.sb-why{color:var(--label-2);margin-top:2px;line-height:1.4}
+/* The dialog (components/PersonalBalance.jsx). */
+.pb h3{display:flex;align-items:center;gap:8px}
+.pb-text{width:100%;min-height:150px;resize:vertical;line-height:1.45}
+.pb-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:6px}
+.pb-wait{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 8px}
+.pb-wait h3{justify-content:center;margin:12px 0 4px}
+.pb-spark{font-size:34px;color:var(--acc);animation:pb-pulse 1.4s ease-in-out infinite}
+@keyframes pb-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.pb-spark{animation:none}}

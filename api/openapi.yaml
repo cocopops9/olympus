@@ -1358,6 +1358,65 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: The memory was updated enough for today. }
         '503': { description: No provider key on this server. }
+  /api/coach/balance:
+    post:
+      tags: [coach]
+      operationId: coachBalance
+      summary: Set up a structural balance check for the person's own training
+      description: |
+        Two steps, each one model call on Chiron's model, 6 a day per profile, given back when
+        the model gave nothing usable. `describe` reads what the coaches know about the person
+        (`context`) and writes a short paragraph on how and what for they train, which the app
+        shows them to correct. `build` reads that paragraph (`text`) and chooses, among the
+        groups and lifts of `catalogue` (the published balance tables the app knows), the ones
+        that fit, with one reason per lift. The answer only names catalogue ids: it never sets a
+        target, which stays the published table's.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: { type: string, enum: [describe, build] }
+                context: { type: string, maxLength: 9000, description: "describe: what the coaches know about the person." }
+                text: { type: string, maxLength: 1500, description: "build: their training and goals, as they left it." }
+                catalogue:
+                  type: array
+                  maxItems: 8
+                  description: "build: the groups of lifts to choose from."
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      about: { type: string }
+                      excludes: { type: array, items: { type: string } }
+                      roles:
+                        type: array
+                        maxItems: 12
+                        items: { type: object, properties: { id: { type: string }, label: { type: string }, anchor: { type: boolean } } }
+                lang: { type: string }
+      responses:
+        '200':
+          description: "describe: `text`. build: `summary`, `groups` and `reasons`."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string }
+                  summary: { type: string }
+                  groups:
+                    type: array
+                    items: { type: object, properties: { id: { type: string }, roles: { type: array, items: { type: string } } } }
+                  reasons: { type: object, additionalProperties: { type: string } }
+                  left: { type: integer }
+        '400': { description: No mode, nothing to read, or no catalogue. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { description: No AI balance steps left today. }
+        '502': { description: The model gave nothing usable (not counted). }
+        '503': { description: No provider key on this server. }
   /api/medals/targets:
     post:
       tags: [data]

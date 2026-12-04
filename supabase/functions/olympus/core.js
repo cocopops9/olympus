@@ -29,7 +29,7 @@ import { createChat, ChatError } from './chat.js';
 import { transcribeWithLang, synthesizeCached, synthesizeStream, keptIndex, canSynthesize, speakers, VoiceError } from './voice.js';
 import { stampPut, preResetCopy, preResetSummary } from './sync-stamps.js';
 import { handleMedalTargets } from './medal-model.js';
-import { herculesConfig, handleHercules, handleMemory, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
+import { herculesConfig, handleHercules, handleMemory, handleBalance, handlePlanText, leftToday, dayOf, HerculesError, modelLabel } from './hercules.js';
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, nameKey, normalizeEmail, BusyError, MIN_LENGTH, MAX_LENGTH } from './password.js';
 import { newCode, inviter, invitedBy, addTelemetry, cleanFeedback, cleanSupport, addFeedback, feedbackMail, supportMail, sendMail, canMail, dashboard, personDetail, exportCsv, trainingActivity, socialSummary, communityTotals, moderationPosts } from './insights.js';
 import { newConnectorToken, tokenHash, connectorBase, sealToken, openToken, CONNECTOR_SLOTS, connectorClient } from './connector-token.js';
@@ -977,6 +977,14 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       const body = await readJson(req);
       const quota = fn => store.update(['coach-memory'], ({ get, set }) => { set('coach-memory', fn(get('coach-memory'))); });
       return { status: 200, body: await handleMemory({ user, body, config: coaches.chiron, quota, now: now(), fetchImpl }) };
+    },
+
+    // The personal structural balance (hercules.js handleBalance), on Chiron's model, its own allowance.
+    'POST /api/coach/balance': async req => {
+      const { user } = await signedIn(req);
+      const body = await readJson(req);
+      const quota = fn => store.update(['coach-balance'], ({ get, set }) => { set('coach-balance', fn(get('coach-balance'))); });
+      return { status: 200, body: await handleBalance({ user, body, config: coaches.chiron, quota, now: now(), fetchImpl }) };
     },
 
     // The personal medal targets (medal-model.js), as in api/server.js.

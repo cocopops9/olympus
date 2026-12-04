@@ -196,6 +196,36 @@ describe('StructuralBalance view', () => {
     expect(details().open).toBe(true)
   })
 
+  it('"For you" with nothing made yet offers to make one, and opens the dialog', () => {
+    const host = render()
+    const mine = [...host.querySelectorAll('.seg button')].find(b => b.textContent === 'For you')
+    expect(mine).toBeTruthy()
+    // a guest: the AI cannot be asked, so the dialog falls back to the profile without waiting long
+    act(() => mine.click())
+    expect(useStore.getState().S.balanceTemplate).toBe('personal')
+    expect(host.querySelector('[data-verdict="personal-empty"]')).toBeTruthy()
+    expect(host.querySelectorAll('[data-role-id]').length).toBe(0)
+    expect(useUI.getState().sheets.length).toBe(1)
+  })
+
+  it('"For you" shows the chosen lifts with their reasons, headings and source tables', () => {
+    useStore.getState().update(s => {
+      s.balanceTemplate = 'personal'
+      s.balancePersonal = {
+        text: 'Powerlifting.', summary: 'Your three lifts and a strong back.', by: 'ai', ts: 1,
+        groups: [{ id: 'powerlifting', roles: ['powerlifting__bench'] }, { id: 'atgLegs', roles: ['atgLegs__nordicCurl'] }],
+        reasons: { powerlifting__bench: 'Your weakest competition lift.' },
+      }
+    })
+    const host = render()
+    expect([...host.querySelectorAll('[data-role-id]')].map(r => r.dataset.roleId)).toEqual(['powerlifting__squat', 'powerlifting__bench', 'atgLegs__nordicCurl'])
+    expect(host.querySelector('[data-personal-summary]').textContent).toContain('Your three lifts and a strong back.')
+    expect(host.querySelector('[data-role-id="powerlifting__bench"] [data-reason]').textContent).toBe('Your weakest competition lift.')
+    expect(host.querySelector('[data-group="atgLegs"]').textContent).toBe('Measured against your body weight')
+    expect(host.querySelector('[data-role-id="powerlifting__bench"] [data-source]').textContent).toContain('Thibaudeau (Powerlifting)')
+    expect(host.querySelector('[data-role-id="atgLegs__nordicCurl"] [data-source]').textContent).toContain('ATG')
+  })
+
   it('the back chevron navigates to /stats', () => {
     const host = render()
     act(() => host.querySelector('.iconbtn').click())

@@ -246,7 +246,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
     <span>openGym v1.4.1</span>
-    <span>129 endpoints</span>
+    <span>130 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -4364,6 +4364,109 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s4">429</span>
     <span class="p-desc">The memory was updated enough for today.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">503</span>
+    <span class="p-desc">No provider key on this server.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-coachBalance">
+  <summary>
+    <span class="m post">POST</span>
+    <span class="ep-path"><code>/api/coach/balance</code></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Set up a structural balance check for the person's own training</span>
+  </summary>
+  <div class="ep-body">
+<p>Two steps, each one model call on Chiron's model, 6 a day per profile, given back when the model gave nothing usable. <code>describe</code> reads what the coaches know about the person (<code>context</code>) and writes a short paragraph on how and what for they train, which the app shows them to correct. <code>build</code> reads that paragraph (<code>text</code>) and chooses, among the groups and lifts of <code>catalogue</code> (the published balance tables the app knows), the ones that fit, with one reason per lift. The answer only names catalogue ids: it never sets a target, which stays the published table's.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
+
+<p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">mode<em class="p-req" title="required">required</em></span>
+    <span class="p-type">&quot;describe&quot; | &quot;build&quot;</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">context</span>
+    <span class="p-type">string <span class="p-hint">(&le; 9000 chars)</span></span>
+    <span class="p-desc">describe: what the coaches know about the person.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">text</span>
+    <span class="p-type">string <span class="p-hint">(&le; 1500 chars)</span></span>
+    <span class="p-desc">build: their training and goals, as they left it.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc">build: the groups of lifts to choose from.</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].about</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].excludes</span>
+    <span class="p-type">string[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].roles</span>
+    <span class="p-type">object[]</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].roles[].id</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].roles[].label</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">catalogue[].roles[].anchor</span>
+    <span class="p-type">boolean</span>
+    <span class="p-desc"></span>
+  </div>
+  <div class="prow">
+    <span class="p-name">lang</span>
+    <span class="p-type">string</span>
+    <span class="p-desc"></span>
+  </div>
+</div>
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">describe: <code>text</code>. build: <code>summary</code>, <code>groups</code> and <code>reasons</code>.<span class="r-sig">{ text: string, summary: string, groups: object[], reasons: object, left: integer }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">No mode</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">401</span>
+    <span class="p-desc">No session, expired/revoked session, or a disabled account.<span class="r-sig"><code>{&quot;error&quot;:&quot;not signed in&quot;}</code></span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">No AI balance steps left today.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s5">502</span>
+    <span class="p-desc">The model gave nothing usable (not counted).</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s5">503</span>
