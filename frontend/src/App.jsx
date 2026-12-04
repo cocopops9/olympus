@@ -32,7 +32,10 @@ import { setVoiceHint, measureVoices } from './lib/voice.js'
 import { voiceHint } from './lib/voice-hint.js'
 import { DEFAULT_SERVER } from './lib/app-info.js'
 import { guestEntryAllowed } from './lib/guest.js'
-import { exitWorkoutEdit, startFlow } from './sheets.jsx'
+import { exitWorkoutEdit, startFlow, bwSheet } from './sheets.jsx'
+import { initWidgetSync, widgetRoute } from './lib/widget-sync.js'
+import { effectiveRoutineIds } from './lib/history.js'
+import { todayISO } from './lib/format.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -140,6 +143,28 @@ function Shell() {
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
+  // Telos home-screen widgets (Android): kept current from the store and the rest timer, and a tap
+  // on one lands here (lib/widget-sync.js). Start begins today's plan as the Today screen's button
+  // does; a session already under way wins.
+  useEffect(() => {
+    initWidgetSync({
+      getS: () => useStore.getState().S,
+      getTimer: () => useUI.getState().timer,
+      subscribe: fn => { useStore.subscribe(fn); useUI.subscribe(fn) },
+      onOpen: target => {
+        const go = widgetRoute(target)
+        const S0 = useStore.getState().S
+        if (go.action === 'weigh') { navigate('/body'); bwSheet(); return }
+        if (go.action === 'start') {
+          const ids = effectiveRoutineIds(S0, todayISO())
+          if (S0.active || !ids.length) navigate('/workout')
+          else { navigate('/home'); startFlow(ids) }
+          return
+        }
+        navigate(go.path)
+      },
+    })
+  }, [navigate])
   const lastEditPath = useRef(loc.pathname)
   // Any in-app route exit, browser back included, returns to the persisted draft and asks for a
   // save decision. Reload needs no prompt because the draft itself is already in local storage.

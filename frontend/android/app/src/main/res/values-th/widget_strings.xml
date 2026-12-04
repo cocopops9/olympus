@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">วันนี้</string>
+    <string name="widget_today_desc">วันนี้ฝึกอะไร และแตะครั้งเดียวเพื่อเริ่ม</string>
+    <string name="widget_week_label">สัปดาห์นี้</string>
+    <string name="widget_week_desc">วันที่ทำแล้วและวันที่ยังเหลือ</string>
+    <string name="widget_streak_label">ต่อเนื่องรายสัปดาห์</string>
+    <string name="widget_streak_desc">จำนวนสัปดาห์ติดต่อกัน และความคืบหน้าของสัปดาห์นี้</string>
+    <string name="widget_recovery_label">การฟื้นตัว</string>
+    <string name="widget_recovery_desc">คุณพร้อมแค่ไหน และกล้ามเนื้อไหนพร้อมแล้ว</string>
+    <string name="widget_weight_label">น้ำหนักตัว</string>
+    <string name="widget_weight_desc">น้ำหนักล่าสุด ช่วงสัปดาห์ และแนวโน้ม</string>
+    <string name="widget_rest_label">ตัวจับเวลาพัก</string>
+    <string name="widget_rest_desc">นับถอยหลังเวลาพักแบบสดระหว่างออกกำลังกาย</string>
+</resources>

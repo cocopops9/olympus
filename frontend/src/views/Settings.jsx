@@ -60,6 +60,7 @@ import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } fro
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '../components/Passkeys.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
 import { setTelemetry, TELEMETRY_WHAT } from '../components/Community.jsx'
+import WidgetsSettings from '../components/WidgetsSettings.jsx'
 import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
 import { NewsKindsSection, NotifySoundSection } from '../components/NotificationPrefs.jsx'
 
@@ -422,6 +423,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
+    widgets: () => ({ clear: t('Sheer'), solid: t('Solid') }[S.widgetLook] || t('Glass')),
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     data: () => '',
     about: () => 'v' + __APP_VERSION__,
@@ -763,6 +765,7 @@ export default function Settings({ page = null, find = null, via = null }) {
 
     equipment: () => <EquipmentCard S={S} update={update} />,
 
+    widgets: () => <WidgetsSettings />,
     look: () => <>
       <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
         <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>

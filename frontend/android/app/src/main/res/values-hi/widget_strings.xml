@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">आज</string>
+    <string name="widget_today_desc">आज क्या ट्रेन करना है, और एक टैप में शुरू।</string>
+    <string name="widget_week_label">इस हफ़्ते</string>
+    <string name="widget_week_desc">हो चुके दिन और आने वाले दिन।</string>
+    <string name="widget_streak_label">हफ़्तों की स्ट्रीक</string>
+    <string name="widget_streak_desc">लगातार हफ़्ते, और सिलसिला बनाए रखने की ओर यह हफ़्ता।</string>
+    <string name="widget_recovery_label">रिकवरी</string>
+    <string name="widget_recovery_desc">आप कितने तैयार हैं, कौन-सी मांसपेशियाँ तरोताज़ा हैं।</string>
+    <string name="widget_weight_label">शरीर का वज़न</string>
+    <string name="widget_weight_desc">पिछला वज़न, हफ़्ता और रुझान।</string>
+    <string name="widget_rest_label">आराम टाइमर</string>
+    <string name="widget_rest_desc">वर्कआउट के दौरान आराम की लाइव उलटी गिनती।</string>
+</resources>

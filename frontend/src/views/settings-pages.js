@@ -17,6 +17,7 @@ export const PAGES = {
   units: { title: 'Units & language', icon: 'ruler', tint: 'var(--teal)' },
   equipment: { title: 'Equipment', icon: 'kettlebell', tint: 'var(--indigo)' },
   look: { title: 'Look & Home', icon: 'palette', tint: 'var(--purple)' },
+  widgets: { title: 'Home-screen widgets', icon: 'grid', tint: 'var(--acc)' },
   assistants: { title: 'Claude, ChatGPT and Strava', icon: 'sparkles', tint: 'var(--acc)' },
   claude: { title: 'Connect to Claude', icon: 'sparkles', tint: 'var(--orange)', parent: 'assistants' },
   chatgpt: { title: 'Connect to ChatGPT', icon: 'chat', tint: 'var(--green)', parent: 'assistants' },
@@ -37,7 +38,7 @@ export const PAGE_IDS = Object.keys(PAGES)
 // assistants and Strava, one entry for every connection (Claude, ChatGPT, Strava), drawn as a card of its own so it is not
 // lost among the plain rows (views/Settings.jsx AssistantsCard). Both connectors read the profile
 // on the server, so they need one (components/ClaudeConnector.jsx).
-export const ROOT_GROUPS = [['guide'], ['assistants'], ['workout', 'alerts', 'reminders'], ['plan', 'units', 'equipment'], ['look'], ['data', 'about']]
+export const ROOT_GROUPS = [['guide'], ['assistants'], ['workout', 'alerts', 'reminders'], ['plan', 'units', 'equipment'], ['look', 'widgets'], ['data', 'about']]
 
 /**
  * Whether a page exists for this device and profile. Reminders need a push server (signed in) or
@@ -46,6 +47,8 @@ export const ROOT_GROUPS = [['guide'], ['assistants'], ['workout', 'alerts', 're
  */
 export function pageVisible(page, ctx) {
   if (page === 'reminders') return !!(ctx.user || ctx.mobile)
+  // Telos: the home-screen widgets are the phone app's (components/WidgetsSettings.jsx).
+  if (page === 'widgets') return !!ctx.mobile
   if (page === 'coach') return false
   if (page === 'assistants' || page === 'claude' || page === 'chatgpt' || page === 'strava') return !!ctx.user && !ctx.demo
   return page in PAGES
@@ -128,6 +131,8 @@ export const SEARCH = [
   { page: 'look', title: 'Exercise drawings', icon: 'figureStrength', tint: 'var(--teal)', kw: 'figure male female woman man picture', opts: ['Male', 'Female'] },
   { page: 'look', title: 'Gym check-in', icon: 'qr', tint: 'var(--blue)', kw: 'qr code membership card check in barcode' },
   { page: 'look', title: 'Show connection status', icon: 'cloud', tint: 'var(--blue)', kw: 'sync offline banner bar connection', when: c => !c.demo },
+  // Home-screen widgets
+  { page: 'widgets', title: 'Look', icon: 'grid', tint: 'var(--acc)', kw: 'widget widgets home screen launcher glass transparency clear solid', opts: ['Glass', 'Sheer', 'Solid'], when: c => !!c.mobile && !!c.android },
   // Data & backup
   { page: 'data', title: 'Export backup (JSON)', icon: 'share', tint: 'var(--blue)', kw: 'export backup json download save' },
   { page: 'data', title: 'Export with photos & videos (.zip)', icon: 'share', tint: 'var(--blue)', kw: 'zip media export backup', when: c => c.hasMedia },

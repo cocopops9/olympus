@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">오늘</string>
+    <string name="widget_today_desc">오늘의 운동과 한 번에 시작하는 버튼.</string>
+    <string name="widget_week_label">이번 주</string>
+    <string name="widget_week_desc">완료한 날과 남은 날.</string>
+    <string name="widget_streak_label">연속 주</string>
+    <string name="widget_streak_desc">연속 주 수와 이번 주 진행 상황.</string>
+    <string name="widget_recovery_label">회복</string>
+    <string name="widget_recovery_desc">얼마나 회복됐는지, 어떤 근육이 준비됐는지.</string>
+    <string name="widget_weight_label">체중</string>
+    <string name="widget_weight_desc">마지막 체중, 일주일 변화와 추세.</string>
+    <string name="widget_rest_label">휴식 타이머</string>
+    <string name="widget_rest_desc">운동 중 휴식 시간이 실시간으로 줄어들어요.</string>
+</resources>

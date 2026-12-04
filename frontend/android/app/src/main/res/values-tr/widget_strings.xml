@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Bugün</string>
+    <string name="widget_today_desc">Bugün ne çalışacağın ve tek dokunuşla başlama.</string>
+    <string name="widget_week_label">Bu hafta</string>
+    <string name="widget_week_desc">Tamamlanan günler ve gelecek olanlar.</string>
+    <string name="widget_streak_label">Hafta serisi</string>
+    <string name="widget_streak_desc">Art arda haftalar ve bu haftanın seriyi sürdürme yolu.</string>
+    <string name="widget_recovery_label">Toparlanma</string>
+    <string name="widget_recovery_desc">Ne kadar hazır olduğun, hangi kasların dinç olduğu.</string>
+    <string name="widget_weight_label">Vücut ağırlığı</string>
+    <string name="widget_weight_desc">Son tartı, hafta ve eğilim.</string>
+    <string name="widget_rest_label">Dinlenme sayacı</string>
+    <string name="widget_rest_desc">Antrenman sırasında dinlenmenin canlı geri sayımı.</string>
+</resources>

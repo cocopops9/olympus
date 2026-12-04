@@ -142,6 +142,52 @@ Telos installs and updates on its own, beside Olympus, and never touches it. Oly
   Until then the Google button fails on Telos; e-mail sign-in is unaffected.
 - `src/lib/telos-identity.test.js` pins the id, the release tag and the backup folder.
 
+## Home-screen widgets (Android)
+
+Six widgets for the phone's home screen, approved from the mockups on 4 December 2026. Each has one
+job tied to keeping you training:
+
+| Widget | Size | Shows | Tap goes to |
+|---|---|---|---|
+| Today | 4 × 2, resizes to 2 × 2 | today's session and Start; a rest day names the next one; a done day says so | Today; Start begins the session |
+| This week | 4 × 1 | the week as dots: done, today, planned still to come (a missed day is never shown as missed) | Plan |
+| Week streak | 2 × 2 | weeks in a row and a ring for this week; with no streak, "a fresh start" | Progress |
+| Recovery | 2 × 2 | share of the big muscles ready, two fresh and two resting | Muscles |
+| Body weight | 2 × 2 | last weigh-in, the 7-day change, the trend line, + to log | Body; + opens the weigh-in |
+| Rest timer | 4 × 1 | during a rest: a live countdown, the next set, +15 and Skip; between rests the session; otherwise today's Start | the workout |
+
+How it works:
+
+- **The words are worked out in the app** (`lib/widgets.js`, tested in `widgets.test.js`) and handed
+  to the phone as one JSON snapshot for today and the next seven days (`lib/widget-sync.js` →
+  `WidgetsPlugin`). The phone picks the entry for its own date, so the widgets turn the day over at
+  midnight with the app closed (`WidgetRefreshReceiver`, an inexact alarm a minute past midnight).
+- **Pushed when it could have changed**: debounced 1.5 s after any store change, at once when a
+  rest starts or ends and when the app goes to the background. Nothing runs in the background and
+  nothing leaves the phone.
+- **The rest countdown is live**: `RestTimerService` reports its clock to `TelosWidgets.restState`
+  on every change (start, pause, ±15, skip, end) and the widget's `Chronometer` counts down by
+  itself; the ring moves once a second with the service's existing tick. +15 and Skip send the same
+  intents as the notification's buttons, so the app hears about them the same way.
+- **Glass on Android** cannot blur the wallpaper (no launcher allows it). It is a translucent tint,
+  a light edge and the wallpaper showing through: `w_bg_glass` / `w_bg_clear` / `w_bg_solid`, picked
+  in Settings → Home-screen widgets → Look. Colours live in `values/widget_colors.xml` and
+  `values-night/`, resolved by the launcher (`RemoteViews.setColor` on Android 12+), so the widgets
+  follow the phone's light or dark mode without a redraw. The trend line is a bitmap in one mid
+  cobalt that reads on both.
+- **Adding them**: the phone's own picker (touch and hold the home screen → Widgets → Telos), with
+  preview images rendered from the approved mockups (`res/drawable-nodpi/widget_preview_*.png`) and
+  descriptions in all 18 languages (`scripts/android-widget-strings.mjs`, checked in CI), or the
+  Add buttons in Settings → Home-screen widgets (`requestPinAppWidget`, Android 8+).
+- **Taps** open `MainActivity` with an explicit `WIDGET_OPEN` intent; `WidgetsPlugin` hands the
+  target to the page as an `open` event kept until a listener takes it, so a cold start keeps it.
+  The shell (`App.jsx`) routes it (`widgetRoute`).
+- `src/lib/telos-widgets-android.test.js` checks that each widget is registered and that every
+  resource the Java names exists, so a typo fails the unit suite instead of the APK build.
+
+Not in this round: iPhone widgets (WidgetKit, a Swift extension), custom fonts in widgets (the
+launcher draws them in the system font), and per-widget settings.
+
 ## Status (3 December 2026, updated)
 
 Done: phases 1–3, phase 6 (native shells, README), and the retirements of phase 5 in part:

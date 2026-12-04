@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Today</string>
+    <string name="widget_today_desc">What to train today, and one tap to start it.</string>
+    <string name="widget_week_label">This week</string>
+    <string name="widget_week_desc">The days done and the ones still to come.</string>
+    <string name="widget_streak_label">Week streak</string>
+    <string name="widget_streak_desc">Weeks in a row, and this week toward keeping it.</string>
+    <string name="widget_recovery_label">Recovery</string>
+    <string name="widget_recovery_desc">How ready you are, which muscles are fresh.</string>
+    <string name="widget_weight_label">Body weight</string>
+    <string name="widget_weight_desc">The last weigh-in, the week and the trend.</string>
+    <string name="widget_rest_label">Rest timer</string>
+    <string name="widget_rest_desc">Your rest counting down live during a workout.</string>
+</resources>

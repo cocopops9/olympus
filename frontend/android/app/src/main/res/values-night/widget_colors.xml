@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Telos home-screen widgets (TelosWidgets.java): the colours follow the phone's light or dark mode, picked by the launcher from values or values-night. -->
+    <color name="w_fg">#F3F5FB</color>
+    <color name="w_fg2">#9EF3F5FB</color>
+    <color name="w_fg3">#52F3F5FB</color>
+    <color name="w_acc">#7088FF</color>
+    <color name="w_on_acc">#FFFFFF</color>
+    <color name="w_ok">#3CCF7D</color>
+    <color name="w_ok_soft">#2E3CCF7D</color>
+    <color name="w_warm">#FF9F43</color>
+    <color name="w_track">#1FFFFFFF</color>
+    <color name="w_chip">#1AFFFFFF</color>
+    <color name="w_glass_a">#852E3242</color>
+    <color name="w_glass_b">#6610121A</color>
+    <color name="w_glass_line">#1CFFFFFF</color>
+    <color name="w_clear_a">#4D2E3242</color>
+    <color name="w_clear_b">#3310121A</color>
+    <color name="w_clear_line">#14FFFFFF</color>
+    <color name="w_solid">#1C1E26</color>
+    <color name="w_solid_line">#14FFFFFF</color>
+</resources>

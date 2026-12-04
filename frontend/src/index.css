@@ -2844,3 +2844,17 @@ body::before{
 :root:not([data-theme="light"]) .avatar:not(.ph){background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 65% 82%)}
 .today-card-d{background:var(--surface);color:var(--label);box-shadow:0 1px 3px rgba(11,13,18,.10),0 0 0 .5px var(--sep)}
 .today-card-d small{color:var(--acc);opacity:1}
+
+/* Telos: Settings → Home-screen widgets (components/WidgetsSettings.jsx). Each row carries a small
+   glass tile standing in for its widget, and an Add that asks the launcher to place it. */
+.wg-intro{margin:0 4px 14px;color:var(--label-2);font-size:14px;line-height:1.45}
+.wg-row{gap:12px}
+.wg-thumb{flex:none;width:46px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:17px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 16%,var(--glass-strong)),var(--glass));border:1px solid var(--glass-line);box-shadow:0 2px 6px rgba(28,38,90,.08)}
+.wg-thumb.wg-streak,.wg-thumb.wg-recovery,.wg-thumb.wg-weight{width:36px}
+.wg-thumb.wg-week,.wg-thumb.wg-rest{height:24px;border-radius:8px}
+.wg-size{font-size:11px;font-weight:600;color:var(--label-2);margin-inline-start:4px;white-space:nowrap}
+.wg-add{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 14px;border:0;border-radius:99px;font:inherit;font-size:13px;font-weight:700;
+  color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);cursor:pointer}
+.wg-add.on{color:var(--label-2);background:var(--fill)}
+.wg-add .ic{font-size:13px}

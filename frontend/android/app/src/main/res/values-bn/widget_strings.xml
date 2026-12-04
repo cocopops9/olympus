@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">আজ</string>
+    <string name="widget_today_desc">আজ কী ট্রেনিং, আর এক ট্যাপে শুরু।</string>
+    <string name="widget_week_label">এই সপ্তাহ</string>
+    <string name="widget_week_desc">যে দিনগুলো হয়েছে আর যেগুলো বাকি।</string>
+    <string name="widget_streak_label">টানা সপ্তাহ</string>
+    <string name="widget_streak_desc">টানা কত সপ্তাহ, আর ধারা ধরে রাখতে এই সপ্তাহ।</string>
+    <string name="widget_recovery_label">রিকভারি</string>
+    <string name="widget_recovery_desc">আপনি কতটা প্রস্তুত, কোন পেশি সতেজ।</string>
+    <string name="widget_weight_label">শরীরের ওজন</string>
+    <string name="widget_weight_desc">শেষ ওজন, সপ্তাহ আর প্রবণতা।</string>
+    <string name="widget_rest_label">রেস্ট টাইমার</string>
+    <string name="widget_rest_desc">ওয়ার্কআউটের সময় বিশ্রামের লাইভ কাউন্টডাউন।</string>
+</resources>

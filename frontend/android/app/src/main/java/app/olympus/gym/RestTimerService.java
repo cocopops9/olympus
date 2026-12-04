@@ -106,11 +106,13 @@ public class RestTimerService extends Service {
         if (intent != null && intent.hasExtra("ink")) ink = intent.getIntExtra("ink", ink);
         handler.removeCallbacks(tick);
         tick.run();
+        widgets();
         return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
+        if (running || paused) TelosWidgets.restState(this, false, false, 0, 0, 0);
         running = false;
         handler.removeCallbacks(tick);
         releaseCpu();
@@ -135,6 +137,7 @@ public class RestTimerService extends Service {
             tick.run();
         }
         show();
+        widgets();
         emit("pause");
     }
 
@@ -151,6 +154,7 @@ public class RestTimerService extends Service {
         handler.removeCallbacks(tick);
         releaseCpu();
         show();
+        widgets();
     }
 
     private void nudge(long deltaMs) {
@@ -173,6 +177,7 @@ public class RestTimerService extends Service {
             handler.post(tick);
         }
         show();
+        widgets();
         emit("adjust");
     }
 
@@ -183,6 +188,7 @@ public class RestTimerService extends Service {
      */
     private void reachEnd() {
         running = false;
+        TelosWidgets.restState(this, false, false, 0, 0, 0);
         RestAlert.fireFromCountdown(getApplicationContext(), endsAt);
     }
 
@@ -215,8 +221,15 @@ public class RestTimerService extends Service {
         releaseCpu();
         RestAlert.cancelAlarmOnly(this, RestAlert.NOTIFICATION_ID);
         RestAlertPlugin.emit("skip", 0, 0, 0, false);
+        TelosWidgets.restState(this, false, false, 0, 0, 0);
         stopForegroundCompat();
         stopSelf();
+    }
+
+    /** The home-screen rest widget (TelosWidgets): the clock as it now stands. */
+    private void widgets() {
+        long left = paused ? pausedLeft : Math.max(0, endsAt - System.currentTimeMillis());
+        TelosWidgets.restState(this, running, paused, endsAt, totalMs, left);
     }
 
     private void emit(String type) {
@@ -227,6 +240,7 @@ public class RestTimerService extends Service {
     private void show() {
         try {
             long left = paused ? pausedLeft : Math.max(0, endsAt - System.currentTimeMillis());
+            TelosWidgets.restTick(this, left, totalMs);
             Notification n = RestAlert.countdownNotification(
                     this, left, totalMs, paused, pauseLabel, resumeLabel, minusLabel, plusLabel, skipLabel, accent, ink);
             if (Build.VERSION.SDK_INT >= 34) {

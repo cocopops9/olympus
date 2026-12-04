@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/w_bg_glass">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/b_eyebrow" style="@style/W.Eyebrow" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="BODY WEIGHT" />
+        <FrameLayout android:id="@+id/b_add" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/w_round_acc">
+            <ImageView android:layout_width="14dp" android:layout_height="14dp" android:layout_gravity="center" android:src="@drawable/w_ic_plus" />
+        </FrameLayout>
+    </LinearLayout>
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/b_big" style="@style/W.Big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="32dp" android:text="" />
+    <TextView android:id="@+id/b_delta" style="@style/W.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <ImageView android:id="@+id/b_spark" android:layout_width="match_parent" android:layout_height="34dp" android:scaleType="fitXY" />
+</LinearLayout>

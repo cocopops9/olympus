@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/w_bg_glass">
+    <TextView android:id="@+id/r_eyebrow" style="@style/W.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RECOVERY" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ProgressBar android:id="@+id/r_ring" style="?android:attr/progressBarStyleHorizontal" android:minHeight="10dp" android:maxHeight="200dp" android:minWidth="10dp" android:maxWidth="200dp" android:layout_width="66dp" android:layout_height="66dp" android:indeterminate="false" android:max="1000" android:progress="1000" android:progressDrawable="@drawable/w_ring_rec" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/r_big" style="@style/W.Big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="24dp" android:text="100%" />
+            <TextView android:id="@+id/r_small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/w_fg2" android:text="ready" />
+        </LinearLayout>
+    </LinearLayout>
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/r_fresh_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="7dp" android:src="@drawable/w_dot_ok" />
+        <TextView android:id="@+id/r_fresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/w_fg" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/r_resting_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="7dp" android:src="@drawable/w_dot_warm" />
+        <TextView android:id="@+id/r_resting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/w_fg" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+</LinearLayout>

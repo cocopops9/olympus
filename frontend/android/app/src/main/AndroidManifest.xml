@@ -60,6 +60,68 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Telos home-screen widgets (TelosWidgets.java, docs/dev/TELOS.md). Exported because the
+             launcher sends them APPWIDGET_UPDATE; they draw from the app's own snapshot and act
+             on nothing a broadcast carries. -->
+        <receiver
+            android:name=".TodayWidget"
+            android:label="@string/widget_today_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
+        </receiver>
+        <receiver
+            android:name=".WeekWidget"
+            android:label="@string/widget_week_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_week_info" />
+        </receiver>
+        <receiver
+            android:name=".StreakWidget"
+            android:label="@string/widget_streak_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak_info" />
+        </receiver>
+        <receiver
+            android:name=".RecoveryWidget"
+            android:label="@string/widget_recovery_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_recovery_info" />
+        </receiver>
+        <receiver
+            android:name=".WeightWidget"
+            android:label="@string/widget_weight_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weight_info" />
+        </receiver>
+        <receiver
+            android:name=".RestWidget"
+            android:label="@string/widget_rest_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rest_info" />
+        </receiver>
+        <!-- Just after midnight the widgets turn to the new day. Only this app's alarm sends it. -->
+        <receiver
+            android:name=".WidgetRefreshReceiver"
+            android:exported="false" />
+
         <!-- Rest-over alarm. Explicit class, no intent-filter: only this app can send it. -->
         <receiver
             android:name=".RestAlertReceiver"

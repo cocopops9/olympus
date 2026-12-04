@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/w_bg_glass">
+    <TextView android:id="@+id/t_eyebrow" style="@style/W.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TODAY" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:id="@+id/t_tile" android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/w_tile">
+        <ImageView android:id="@+id/t_glyph" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/w_ic_dumbbell" />
+    </FrameLayout>
+    <TextView android:id="@+id/t_title" style="@style/W.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="19sp" android:text="Leg Day" />
+    <TextView android:id="@+id/t_sub" style="@style/W.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="6 exercises" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/t_cta" android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:background="@drawable/w_pill">
+            <ImageView android:id="@+id/t_cta_icon" android:layout_width="11dp" android:layout_height="11dp" android:layout_marginEnd="6dp" android:src="@drawable/w_ic_play" />
+            <TextView android:id="@+id/t_cta_text" style="@style/W.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Start" />
+        </LinearLayout>
+</LinearLayout>

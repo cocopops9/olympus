@@ -1,5 +1,6 @@
 package app.olympus.gym;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -27,8 +28,22 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackupFolderPlugin.class);
         registerPlugin(SystemBarsPlugin.class);
         registerPlugin(LocalVoicePlugin.class);
+        registerPlugin(WidgetsPlugin.class);
         super.onCreate(savedInstanceState);
         passSystemBarsToPage();
+        fromWidget(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        fromWidget(intent);
+    }
+
+    /** A tap on a home-screen widget (TelosWidgets.open): the page goes where it points. */
+    private static void fromWidget(Intent intent) {
+        if (intent == null || !TelosWidgets.ACTION_OPEN.equals(intent.getAction())) return;
+        WidgetsPlugin.opened(intent.getStringExtra("target"));
     }
 
     /**

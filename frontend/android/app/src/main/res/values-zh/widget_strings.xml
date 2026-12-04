@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">今天</string>
+    <string name="widget_today_desc">今天练什么，一点就开始。</string>
+    <string name="widget_week_label">本周</string>
+    <string name="widget_week_desc">已完成和还在前方的日子。</string>
+    <string name="widget_streak_label">连续周数</string>
+    <string name="widget_streak_desc">连续几周，以及本周的进度。</string>
+    <string name="widget_recovery_label">恢复</string>
+    <string name="widget_recovery_desc">你恢复得如何，哪些肌肉已准备好。</string>
+    <string name="widget_weight_label">体重</string>
+    <string name="widget_weight_desc">最近一次体重、这周与趋势。</string>
+    <string name="widget_rest_label">休息计时</string>
+    <string name="widget_rest_desc">训练时实时倒数你的休息时间。</string>
+</resources>

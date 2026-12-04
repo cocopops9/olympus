@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Сьогодні</string>
+    <string name="widget_today_desc">Що тренувати сьогодні, і старт одним дотиком.</string>
+    <string name="widget_week_label">Цього тижня</string>
+    <string name="widget_week_desc">Виконані дні й ті, що попереду.</string>
+    <string name="widget_streak_label">Серія тижнів</string>
+    <string name="widget_streak_desc">Тижні поспіль, і цей тиждень на шляху до продовження.</string>
+    <string name="widget_recovery_label">Відновлення</string>
+    <string name="widget_recovery_desc">Наскільки ти готовий і які м’язи відновилися.</string>
+    <string name="widget_weight_label">Вага тіла</string>
+    <string name="widget_weight_desc">Останнє зважування, тиждень і тренд.</string>
+    <string name="widget_rest_label">Таймер відпочинку</string>
+    <string name="widget_rest_desc">Відпочинок із живим зворотним відліком під час тренування.</string>
+</resources>

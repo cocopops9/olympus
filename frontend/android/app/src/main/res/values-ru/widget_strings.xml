@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Сегодня</string>
+    <string name="widget_today_desc">Что тренировать сегодня, и старт одним нажатием.</string>
+    <string name="widget_week_label">Эта неделя</string>
+    <string name="widget_week_desc">Пройденные дни и те, что впереди.</string>
+    <string name="widget_streak_label">Серия недель</string>
+    <string name="widget_streak_desc">Недели подряд, и эта неделя на пути к продолжению.</string>
+    <string name="widget_recovery_label">Восстановление</string>
+    <string name="widget_recovery_desc">Насколько вы готовы и какие мышцы восстановились.</string>
+    <string name="widget_weight_label">Вес тела</string>
+    <string name="widget_weight_desc">Последнее взвешивание, неделя и тренд.</string>
+    <string name="widget_rest_label">Таймер отдыха</string>
+    <string name="widget_rest_desc">Отдых с обратным отсчётом прямо во время тренировки.</string>
+</resources>

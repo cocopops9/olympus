@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">اليوم</string>
+    <string name="widget_today_desc">ما ستتمرّن عليه اليوم، ونقرة واحدة للبدء.</string>
+    <string name="widget_week_label">هذا الأسبوع</string>
+    <string name="widget_week_desc">الأيام المنجزة والأيام القادمة.</string>
+    <string name="widget_streak_label">أسابيع متتالية</string>
+    <string name="widget_streak_desc">أسابيع متتالية، وهذا الأسبوع نحو الحفاظ عليها.</string>
+    <string name="widget_recovery_label">التعافي</string>
+    <string name="widget_recovery_desc">مدى جاهزيتك، وأي العضلات مستعدّة.</string>
+    <string name="widget_weight_label">وزن الجسم</string>
+    <string name="widget_weight_desc">آخر وزن، والأسبوع، والاتجاه.</string>
+    <string name="widget_rest_label">مؤقت الراحة</string>
+    <string name="widget_rest_desc">راحتك تعدّ تنازليًا مباشرةً أثناء التمرين.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/w_bg_glass">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/s_eyebrow" style="@style/W.Eyebrow" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="WEEK STREAK" />
+        <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/w_ic_flame" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:layout_width="92dp" android:layout_height="92dp" android:layout_gravity="center">
+            <ProgressBar android:id="@+id/s_ring" style="?android:attr/progressBarStyleHorizontal" android:minHeight="10dp" android:maxHeight="200dp" android:minWidth="10dp" android:maxWidth="200dp" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminate="false" android:max="1000" android:progress="0" android:progressDrawable="@drawable/w_ring_streak" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/s_big" style="@style/W.Big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" />
+                <TextView android:id="@+id/s_unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="11sp" android:textColor="@color/w_fg2" android:textStyle="bold" android:maxLines="1" android:text="weeks" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+    <TextView android:id="@+id/s_line" style="@style/W.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="" />
+</LinearLayout>

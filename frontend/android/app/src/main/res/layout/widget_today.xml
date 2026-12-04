@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/w_bg_glass">
+    <TextView android:id="@+id/t_eyebrow" style="@style/W.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TODAY" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <FrameLayout android:id="@+id/t_tile" android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/w_tile">
+            <ImageView android:id="@+id/t_glyph" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/w_ic_dumbbell" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView android:id="@+id/t_title" style="@style/W.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Leg Day" />
+            <TextView android:id="@+id/t_sub" style="@style/W.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="6 exercises" />
+        </LinearLayout>
+    </LinearLayout>
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/t_week" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/t_l0" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d0" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l1" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d1" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l2" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d2" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l3" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d3" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l4" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d4" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l5" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d5" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="7dp">
+                <TextView android:id="@+id/t_l6" style="@style/W.Letter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="M" />
+                <ImageView android:id="@+id/t_d6" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/w_dot_off" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/t_cta" android:layout_width="wrap_content" android:layout_height="38dp" android:orientation="horizontal" android:gravity="center" android:paddingStart="18dp" android:paddingEnd="18dp" android:background="@drawable/w_pill">
+            <ImageView android:id="@+id/t_cta_icon" android:layout_width="12dp" android:layout_height="12dp" android:layout_marginEnd="6dp" android:src="@drawable/w_ic_play" />
+            <TextView android:id="@+id/t_cta_text" style="@style/W.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Start" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

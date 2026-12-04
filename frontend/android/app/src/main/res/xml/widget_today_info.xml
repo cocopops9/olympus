@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telos home-screen widget "today" (TelosWidgets.java). No periodic update: the app refreshes the
+     widgets whenever its data changes, and an alarm just after midnight turns the day over. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_today"
+    android:previewImage="@drawable/widget_preview_today"
+    android:description="@string/widget_today_desc"
+    android:widgetCategory="home_screen" />

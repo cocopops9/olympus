@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Ma</string>
+    <string name="widget_today_desc">Mit edzel ma, és egy koppintás az indításhoz.</string>
+    <string name="widget_week_label">Ezen a héten</string>
+    <string name="widget_week_desc">A teljesített és a még hátralévő napok.</string>
+    <string name="widget_streak_label">Heti sorozat</string>
+    <string name="widget_streak_desc">Egymást követő hetek, és ez a hét a megtartás felé.</string>
+    <string name="widget_recovery_label">Regeneráció</string>
+    <string name="widget_recovery_desc">Mennyire vagy kész, mely izmok frissek.</string>
+    <string name="widget_weight_label">Testsúly</string>
+    <string name="widget_weight_desc">Az utolsó mérés, a hét és a trend.</string>
+    <string name="widget_rest_label">Pihenő időzítő</string>
+    <string name="widget_rest_desc">A pihenőd élő visszaszámlálása edzés közben.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/android-widget-strings.mjs from src/locales: edit the locale packs, not this file. -->
+<resources>
+    <string name="widget_today_label">Oggi</string>
+    <string name="widget_today_desc">Cosa allenare oggi, e un tocco per iniziare.</string>
+    <string name="widget_week_label">Questa settimana</string>
+    <string name="widget_week_desc">I giorni fatti e quelli che restano.</string>
+    <string name="widget_streak_label">Serie settimanale</string>
+    <string name="widget_streak_desc">Settimane di fila, e questa verso il mantenerla.</string>
+    <string name="widget_recovery_label">Recupero</string>
+    <string name="widget_recovery_desc">Quanto sei pronto, quali muscoli sono freschi.</string>
+    <string name="widget_weight_label">Peso corporeo</string>
+    <string name="widget_weight_desc">L’ultima pesata, la settimana e l’andamento.</string>
+    <string name="widget_rest_label">Timer di riposo</string>
+    <string name="widget_rest_desc">Il recupero in conto alla rovescia, dal vivo durante l’allenamento.</string>
+</resources>
