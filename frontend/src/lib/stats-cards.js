@@ -26,7 +26,7 @@ export const STATS_IDS = STATS_CARDS.map(c => c.id)
 // of them are on screen. `ask` is the question the chapter answers, in plain words.
 export const STATS_CHAPTERS = [
   { id: 'overview', icon: 'chart', name: () => t('Overview'), ask: () => t('How am I doing?'), cards: ['highlights', 'summary', 'activity', 'recent'] },
-  { id: 'progress', icon: 'chartLine', name: () => t('Progress'), ask: () => t('Am I getting stronger?'), cards: ['progress', 'structural', 'effort', 'photos'] },
+  { id: 'progress', icon: 'chartLine', name: () => t('Strength'), ask: () => t('Am I getting stronger?'), cards: ['progress', 'structural', 'effort', 'photos'] },
   { id: 'muscles', icon: 'figureStrength', name: () => t('Muscles'), ask: () => t('What am I training?'), cards: ['distribution', 'muscles', 'weekly'] },
 ]
 export const chapterOfCard = id => STATS_CHAPTERS.find(c => c.cards.includes(id))?.id || 'overview'

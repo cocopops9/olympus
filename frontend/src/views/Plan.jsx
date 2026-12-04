@@ -269,7 +269,8 @@ function Schedule({ S, update, nav, mode }) {
       <span className={'lrow-i' + (rs.length ? '' : ' rest')}><Icon name={rs.length ? glyphOf(rs[0].emoji) : 'moon'} /></span>
       <div className="grow">
         <div className="tt">{rs.length ? deriveSessionName(rs.map(r => r.name)) : t('Rest day')}</div>
-        <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : rs.length ? routineCount(rs.length) : t('Tap to plan something')}</div>
+        {/* Telos: a rest day is just "Rest day"; the chevron and the note under the week say it can be planned. */}
+        {rs.length > 0 && <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : routineCount(rs.length)}</div>}
       </div>
       <Icon name="chevronRight" className="chev" />
     </div>
@@ -287,7 +288,7 @@ function Schedule({ S, update, nav, mode }) {
     <Section className="plan-mode" footer={mode === 'rotation'
       ? t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.')
       : t('The same routines on the same weekdays, every week.')}>
-      <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
+      <Row icon="repeat" iconTint="var(--acc)" title={t('How you train')}>
         {/* A planner's own queue is not this app's to switch off: text, not a control. */}
         {external
           ? <span className="small dim plan-mode-locked">{t('Rotation')} · {t('Externally managed')}</span>
@@ -312,7 +313,7 @@ function Schedule({ S, update, nav, mode }) {
 
     {mode === 'week' ? <>
       <h4 className="sec">{t('This week')}</h4>
-      <div className="list plan-week">{weekOrder(ws).map(d => dayRow(d))}</div>
+      <div className="list grouped plan-week">{weekOrder(ws).map(d => dayRow(d))}</div>
       <p className="sect-f">{t('Want two routines on one day? Tap the day and pick both.')}</p>
     </> : <div className="rotation">
       <div className="row between plan-sec-h">
@@ -369,17 +370,11 @@ function Schedule({ S, update, nav, mode }) {
           day whose only routines are in the loop already adds nothing and is left out. */}
       {plannedDays.length > 0 && <>
         <h4 className="sec">{t('Also on fixed days')}</h4>
-        <div className="list plan-week">{plannedDays.map(d => dayRow(d, extraRoutines(d)))}</div>
+        <div className="list grouped plan-week">{plannedDays.map(d => dayRow(d, extraRoutines(d)))}</div>
         <p className="sect-f">{t('These count on top of the loop. Tap a day to change or clear it.')}</p>
       </>}
     </div>}
 
-    {/* Weekly muscle volume is analysis: it moved to Stats, next to Muscle balance. Stats only
-        shows that card once there is a routine, so the link waits for one too. */}
-    {S.routines.length > 0 && <Section className="plan-link">
-      <Row icon="chart" iconTint="var(--indigo)" title={t('Weekly muscle volume')} subtitle={t('Now in Stats, next to Muscle balance')}
-        accessory="chevron" onClick={() => nav('/stats?focus=weekly-volume')} />
-    </Section>}
   </>
 }
 

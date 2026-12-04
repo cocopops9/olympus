@@ -134,6 +134,13 @@ Done: phases 1–3, phase 6 (native shells, README), and the retirements of phas
   prompts (api/hercules.js) say "the Coach inside Telos" and "the App guide inside Telos". The
   Coach opens from Today (a wide widget under the grid, signed in only), You → AI coach, and the
   workout menu. The floating button is gone. Your own coaches (own-coach.js) are unchanged.
+- Polish of Plan, Progress and Club: done. Grouped glass lists (the week on Plan, recent
+  workouts on Progress) instead of stacks of separate cards; screen headers carry a small
+  eyebrow over the title, as Today does; rest days are just "Rest day"; the old "moved to Stats"
+  link is gone from Plan; Progress has one navigation (Overview / Strength / Muscles, the inner
+  "Progress" renamed so it no longer repeats the screen), with Simple / Detailed small beside the
+  chapter's question; PR pills use the record colour and read in both themes; the calendar marks
+  today in the accent; Club's avatars are soft tints with initials and its day tile a calendar page.
 - Left for later: retired code that nothing mounts any more (lib/calliope-moments.js, the asleep
   ChironFigure stage) and locale keys only that code used; a handful of strings that still say
   "coaches" where your own coaches are included too (CoachGoals, app-guide).

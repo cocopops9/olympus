@@ -972,7 +972,7 @@ export default function Stats({ embedded = false } = {}) {
         <h4 className="sec" style={{ margin: 0 }}>{t('Recent workouts')}</h4>
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={() => nav('/history')}>{t('All')} {workouts.length}</Button>
       </div>
-      <div className="list">{[...workouts].reverse().slice(0, 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
+      <div className="list grouped">{[...workouts].reverse().slice(0, 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
     </>}
     </>,
   }
@@ -984,17 +984,20 @@ export default function Stats({ embedded = false } = {}) {
   const chapters = chaptersOf(order)
   // The chapter asked for, or the first one that has cards when the person switched theirs all off.
   const on = chapters.some(c => c.id === chapter) ? chapter : chapters[0]?.id
+  const modeSwitch = workouts.length > 0 && <div className="stats-mode" data-stats-detail={detail}>
+    <Segmented className="seg-inline" value={detail} onChange={v => update(s => { s.statsDetail = v })}
+      options={[{ value: 'simple', label: t('Simple') }, { value: 'detailed', label: t('Detailed') }]} />
+  </div>
 
   return <>
-    {!embedded && <div className="hdr"><div><h1>{t('Progress')}</h1><div className="sub">{t('Progress & history')}</div></div>
+    {!embedded && <div className="hdr"><div><h1>{t('Progress')}</h1><div className="sub">{tn('{0} workout total', '{0} workouts total', workouts.length)}</div></div>
       <div className="hdr-actions"><StatsPickerButton compact />
         <button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button><YouButton /></div></div>}
     {embedded && <div className="stats-top"><StatsPickerButton /></div>}
 
-    {workouts.length > 0 && <div className="stats-mode" data-stats-detail={detail}>
-      <Segmented value={detail} onChange={v => update(s => { s.statsDetail = v })}
-        options={[{ value: 'simple', label: t('Simple') }, { value: 'detailed', label: t('Detailed') }]} />
-    </div>}
+    {/* Telos: Simple / Detailed is a reading preference, so it sits small beside the chapter's
+        question; the chapters are the one navigation on the page. Without chapters it stands alone. */}
+    {chapters.length <= 1 && modeSwitch}
 
     {chapters.length > 1 && <nav className="stats-chap" aria-label={t('Statistics')}>
       <div className="stats-chap-tabs" role="tablist">
@@ -1003,7 +1006,10 @@ export default function Stats({ embedded = false } = {}) {
           <Icon name={c.icon} /><span>{c.name()}</span>
         </button>)}
       </div>
-      <div className="stats-chap-ask" aria-live="polite">{chapters.find(c => c.id === on)?.ask()}</div>
+      <div className="stats-chap-row">
+        <div className="stats-chap-ask" aria-live="polite">{chapters.find(c => c.id === on)?.ask()}</div>
+        {modeSwitch}
+      </div>
     </nav>}
 
     {chapters.map(c => <section key={c.id} id={'stats-panel-' + c.id} role={chapters.length > 1 ? 'tabpanel' : undefined}

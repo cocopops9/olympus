@@ -2798,3 +2798,49 @@ body::before{
 .hc-h{gap:8px}
 .hc-h .iconbtn{width:36px;height:36px;flex:none}
 .hc-h .iconbtn svg{width:18px;height:18px}
+
+/* ===================== Telos polish: Plan, Progress, Club ===================== */
+
+/* Grouped lists: one glass card, rows divided by hairlines inset past the icon (as in iOS
+   inset-grouped lists), instead of a stack of separate cards. Used for the week on Plan and the
+   recent workouts on Progress. */
+.list.grouped{gap:0;background:var(--glass-strong,var(--surface));border:1px solid var(--glass-line);
+  border-radius:var(--r-card);box-shadow:var(--glass-shadow);overflow:hidden}
+.list.grouped>.item{position:relative;background:none;border-radius:0;box-shadow:none;border:0;margin:0}
+.list.grouped>.item:active{background:var(--fill,var(--surface-2))}
+.list.grouped>.item+.item::before{content:"";position:absolute;top:0;inset-inline-start:64px;inset-inline-end:0;
+  border-top:var(--hair) solid var(--sep)}
+.list.grouped.plan-week>.item+.item::before{inset-inline-start:98px}
+
+/* Records keep their own colour, and it reads: the record ink on a tint of it, as a pill. */
+.pr{background:color-mix(in srgb,var(--record) 14%,transparent);color:var(--record);
+  border-radius:999px;padding:3px 8px;font-weight:600;white-space:nowrap}
+
+/* Screen headers read like Today's: a small eyebrow over the large title. */
+.hdr>div:first-child:has(>h1+.sub){display:flex;flex-direction:column-reverse}
+.hdr>div:first-child>h1+.sub{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--label-2);margin:0 0 4px}
+
+/* Progress: the chapters are one light segmented control (the white pill marks where you are),
+   and Simple / Detailed sits small beside the chapter's question. */
+.stats-chap-tabs{background:var(--fill,var(--surface-2));border-radius:14px;padding:3px;gap:2px}
+.stats-chap-tab{flex-direction:row;gap:6px;min-height:38px;border-radius:11px;font-size:14px;font-weight:600;color:var(--label-2)}
+.stats-chap-tab svg,.stats-chap-tab .icon{font-size:16px}
+.stats-chap-tab.on{background:var(--surface);color:var(--acc);box-shadow:0 1px 3px rgba(11,13,18,.12),0 0 0 .5px rgba(11,13,18,.04)}
+.stats-chap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.stats-chap-row .stats-chap-ask{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em}
+.stats-chap-row .stats-mode{margin:0}
+.stats-chap-row .stats-mode .seg{flex:none;min-width:0}
+.stats-chap-row .seg-inline button{padding-inline:10px;font-size:12.5px}
+.stats-hl-t{font-size:15px;line-height:1.4}
+
+/* The calendar marks today in the accent, as everywhere else. */
+.am-d.today{outline-color:var(--acc)}
+.am-sw.today{outline-color:var(--acc)}
+
+/* Club: avatars without a photo are a soft tint of the person's hue with the initials in its ink,
+   calm beside photos and the same in both themes; the day tile reads like a calendar page. */
+.avatar:not(.ph),:root[data-theme="light"] .avatar:not(.ph){background:hsl(var(--h) 70% 91%);color:hsl(var(--h) 48% 30%);font-weight:700}
+:root:not([data-theme="light"]) .avatar:not(.ph){background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 65% 82%)}
+.today-card-d{background:var(--surface);color:var(--label);box-shadow:0 1px 3px rgba(11,13,18,.10),0 0 0 .5px var(--sep)}
+.today-card-d small{color:var(--acc);opacity:1}

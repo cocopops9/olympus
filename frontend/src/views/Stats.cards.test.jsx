@@ -60,7 +60,7 @@ describe('Stats: chapters', () => {
 
   it('three tabs, opening on the overview, each with its question', () => {
     mount({ statsCards: all })
-    expect(tabs().map(b => b.textContent)).toEqual(['Overview', 'Progress', 'Muscles'])
+    expect(tabs().map(b => b.textContent)).toEqual(['Overview', 'Strength', 'Muscles'])
     expect(shown()).toEqual(['overview'])
     expect(host.querySelector('.stats-chap-ask').textContent).toBe('How am I doing?')
   })
@@ -87,7 +87,7 @@ describe('Stats: chapters', () => {
   })
   it('with the overview switched off, the page opens on the first chapter that has cards', () => {
     mount({ statsCards: ['progress', 'muscles'] })
-    expect(tabs().map(b => b.textContent)).toEqual(['Progress', 'Muscles'])
+    expect(tabs().map(b => b.textContent)).toEqual(['Strength', 'Muscles'])
     expect(shown()).toEqual(['progress'])
   })
 })
