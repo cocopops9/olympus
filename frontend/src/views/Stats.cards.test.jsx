@@ -15,6 +15,7 @@ vi.mock('../sheets.jsx', () => ({ calendarSheet: () => {}, dayOverrideSheet: () 
 vi.mock('../components/LineChart.jsx', () => ({ default: () => null }))
 vi.mock('../components/Heatmap.jsx', () => ({ default: () => null }))
 vi.mock('../components/BodyMap.jsx', () => ({ default: () => null, BodyMapLegend: () => null }))
+vi.mock('../components/BodyPager.jsx', () => ({ default: () => null }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const start = Date.now() - 86400000

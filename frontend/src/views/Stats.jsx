@@ -13,7 +13,8 @@ import { StatsPickerButton } from '../components/StatsPicker.jsx'
 import { dayWorkoutsSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
-import BodyMap, { BodyMapLegend } from '../components/BodyMap.jsx'
+import { BodyMapLegend } from '../components/BodyMap.jsx'
+import BodyPager from '../components/BodyPager.jsx'
 import { loadOfWeeklyPlan, loadOfWorkouts, muscleBalanceWindow, rankOf, MUSCLES, MUSCLE_NAME, musclesOf } from '../lib/muscles.js'
 import { fatigueOf, strengthOf, STRENGTH_FLOOR, LB_TO_KG } from '../lib/recovery.js'
 import { strengthExerciseRowsForMuscle } from '../lib/strength-exercises.js'
@@ -413,7 +414,7 @@ function MuscleBalance({ S, simple }) {
 
   // The view switch is the card's heading: it already names what the map shows, so the title it
   // used to repeat underneath is kept for screen readers only, and the ⓘ sits beside the switch.
-  return <div className="card">
+  return <div className="card mbal">
     <h2 className="vh">{t('Muscle balance')}</h2>
     <div className="row mbal-head">
       <Segmented className="seg-range grow" value={view} onChange={setView}
@@ -437,19 +438,19 @@ function MuscleBalance({ S, simple }) {
           <button className="iconbtn sm" aria-label={t('Next week')} disabled={weekOffset === 0}
             onClick={() => stepWeek(1)}><Icon name="chevronRight" /></button>
         </div>
-        <BodyMap className="tappable" load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
+        <BodyPager load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
         <BodyMapLegend />
         {weekOffset === 0
           ? comparisonRows.length ? <>{comparisonRows}{weeklyToggle(comparisonMuscles.length)}{setsNote}{completionSummary}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
           : inWin.length ? completedRows : <div className="muted small">{t('No workouts in this period yet.')}</div>}
       </div> : inWin.length ? <>
-        <BodyMap className="tappable" load={load} body={S.body} selected={sel}
+        <BodyPager load={load} body={S.body} selected={sel}
           onMuscle={toggleSel} />
         <BodyMapLegend />
         {completedRows}
       </> : <div className="muted small">{t('No workouts in this period yet.')}</div>}
     </> : view === 'fatigue' ? <>
-      <BodyMap className="tappable hm-fatigue" load={fatigue} thresholds={FATIGUE_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
+      <BodyPager className="hm-fatigue" load={fatigue} thresholds={FATIGUE_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <FatigueLegend />
       <div className="muted small" style={{ marginTop: 10 }}>{t('Fatigue shows how recently each muscle was trained. High means rest.')}</div>
       {sel && <div className="mrow" style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 4, paddingTop: 10 }}>
@@ -457,7 +458,7 @@ function MuscleBalance({ S, simple }) {
         <span className="v">{fatigueLabel(fatigue[sel])}</span>
       </div>}
     </> : <>
-      <BodyMap className="tappable hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
+      <BodyPager className="hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <StrengthLegend />
       <div className="muted small" style={{ marginTop: 10 }}>{t('Strength shows retained muscle strength. Train again to reset it.')}</div>
       {sel && <>
