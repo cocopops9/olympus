@@ -18,6 +18,8 @@ import { exOr, EXIDX, CATALOGUE, searchExercises } from '../../frontend/src/lib/
 import { defaultConfig, modeOf, bestWeightForEntry } from '../../frontend/src/lib/history.js'
 import { deleteRoutine } from '../../frontend/src/lib/routines.js'
 import { stampChange } from '../../frontend/src/lib/sync-merge.js'
+import { clampIncline, inclineFits } from '../../frontend/src/lib/incline.js'
+import { normalizeIntervals, intervalMinutes, MAX_INTERVALS } from '../../frontend/src/lib/intervals.js'
 
 const DEFAULT_GLYPH = 'figureStrength'          // lib/glyphs.js DEFAULT_GLYPH (that module loads React)
 const NAME_MAX = 60
@@ -88,12 +90,28 @@ export function resolveExercise(ref, S) {
 
 /* ---------- workouts ---------- */
 
+// The app keeps a cardio set as minutes at a speed in km/h (lib/speed.js), with an optional
+// incline (lib/incline.js); it has no distance field. 40 km/h is the top of lib/intervals.js.
+const SPEED_MAX = 40
+const round1 = n => Math.round(n * 10) / 10
+const exOf = (id, S) => customs(S).find(e => e.id === id) || exOr(id)
+
+// The speed of a cardio set from what Claude passed: the speed itself, or the distance over the
+// minutes when only a distance was given. Nothing given is 0, what the app stores for a sport.
+function cardioSpeed(s, min) {
+  if (s.speed != null) return round1(s.speed)
+  if (s.km > 0 && min > 0) return Math.min(SPEED_MAX, round1(s.km / (min / 60)))
+  return 0
+}
+
 const setInput = z.object({
   weight: z.number().min(0).max(2000).optional().describe('load in the profile\'s unit (kg or lb, see `unit` in the answer); for a bodyweight exercise the added load, usually 0'),
   reps: z.number().int().min(0).max(1000).optional(),
   seconds: z.number().int().min(0).max(86400).optional().describe('for a timed hold (plank)'),
   minutes: z.number().min(0).max(1440).optional().describe('for cardio and sports'),
-  km: z.number().min(0).max(1000).optional().describe('distance, for cardio'),
+  speed: z.number().min(0).max(SPEED_MAX).optional().describe('for cardio: the pace of the set in km/h, always km/h whatever the profile shows (get_workout reads it back the same way). A session that changed speed is one set per speed: "1 min at 12, 30 s at 17.5" is two sets'),
+  incline: z.number().min(0).max(40).optional().describe('for a treadmill, walk, run, stairs or elliptical: the grade in percent'),
+  km: z.number().min(0).max(1000).optional().describe('distance, for cardio, when the athlete gave a distance rather than a speed: the speed is worked out from it and the minutes'),
   rir: z.number().int().min(0).max(10).optional().describe('reps in reserve, when the athlete said'),
   warmup: z.boolean().optional()
 })
@@ -104,12 +122,16 @@ const exerciseInput = z.object({
 })
 
 // One logged row, the shape the app saves when a set is ticked (finish-workout.js finishedRow).
-function row(id, s) {
+function row(id, s, S) {
   const mode = modeOf({ id })
   const out = { done: true }
   if (mode === 'cardio') {
-    out.min = s.minutes ?? (s.seconds != null ? s.seconds / 60 : 0)
-    if (s.km != null) out.km = s.km
+    // Minutes from a distance and a speed when those are what was given.
+    const min = s.minutes ?? (s.seconds != null ? s.seconds / 60 : (s.km > 0 && s.speed > 0 ? Math.round(s.km / s.speed * 60 * 100) / 100 : 0))
+    out.min = min
+    out.speed = cardioSpeed(s, min)
+    const incline = clampIncline(s.incline)
+    if (incline > 0 && inclineFits(exOf(id, S))) out.incline = incline
   } else if (mode === 'time') {
     out.sec = s.seconds ?? 0
     out.w = s.weight ?? 0
@@ -126,7 +148,7 @@ function row(id, s) {
 function entriesOf(exercises, S) {
   return exercises.slice(0, MAX_EXERCISES).map(e => {
     const id = resolveExercise(e.exercise, S)
-    const entry = { id, sets: e.sets.map(s => row(id, s)) }
+    const entry = { id, sets: e.sets.map(s => row(id, s, S)) }
     entry.topW = bestWeightForEntry(entry) || null
     entry.target = null
     const note = (e.note || '').trim()
@@ -262,8 +284,30 @@ const planInput = z.object({
   weight: z.number().min(0).max(2000).optional().describe('starting load in the profile\'s unit'),
   seconds: z.number().int().min(1).max(3600).optional().describe('for a timed hold'),
   minutes: z.number().min(1).max(600).optional().describe('for cardio and sports'),
+  speed: z.number().min(0).max(SPEED_MAX).optional().describe('for cardio: the planned pace in km/h, always km/h'),
+  incline: z.number().min(0).max(40).optional().describe('for a treadmill, walk, run, stairs or elliptical: the grade in percent'),
+  intervals: z.array(z.object({
+    minutes: z.number().min(0.25).max(180).describe('the segment\'s length; 0.5 is 30 s (quarter-minute steps)'),
+    speed: z.number().min(0).max(SPEED_MAX).describe('km/h'),
+    rest_sec: z.number().int().min(0).max(1800).optional().describe('rest after the segment; 0 or absent goes straight into the next')
+  })).min(1).max(MAX_INTERVALS).optional().describe('for interval cardio (HIIT): every segment in order, each its own length and speed; the session gets one row per segment. "5 x (1 min at 12 + 30 s at 17.5)" is 10 segments. Replaces sets, minutes and speed'),
   rest_sec: z.number().int().min(0).max(900).optional().describe('rest after each set; absent: the app\'s rest timer')
 })
+
+// A cardio plan's own fields, the way the routine editor saves them (components/sheets.jsx):
+// segments set the count, the running minutes and the first speed; a steady plan drops them.
+function cardioPlan(e, S, id) {
+  const out = {}
+  if (e.intervals) {
+    const intervals = normalizeIntervals(e.intervals.map(iv => ({ min: iv.minutes, speed: iv.speed, rest: iv.rest_sec ?? 0 })))
+    if (intervals.length) return { sets: intervals.length, min: Math.max(1, Math.round(intervalMinutes(intervals))), speed: intervals[0].speed, intervals }
+  }
+  if (e.minutes != null) out.min = e.minutes
+  if (e.speed != null) out.speed = round1(e.speed)
+  const incline = clampIncline(e.incline)
+  if (incline > 0 && inclineFits(exOf(id, S))) out.incline = incline
+  return out
+}
 
 // A routine's exercise, the way the routine editor builds one (history.js defaultConfig), with
 // what Claude asked for on top.
@@ -279,11 +323,11 @@ function planOf(e, S) {
   } else if (mode === 'time') {
     if (e.seconds != null) cfg.sec = e.seconds
     if (e.weight != null) cfg.weight = e.weight
-  } else if (e.minutes != null) cfg.min = e.minutes
+  } else Object.assign(cfg, cardioPlan(e, S, id))
   if (e.rest_sec > 0) cfg.restSec = e.rest_sec
   return cfg
 }
-const routineView = (r, S) => ({ id: r.id, name: r.name, unit: S.unit || 'kg', exercises: (r.ex || []).map(c => ({ id: c.id, name: nameOf(c.id, S), sets: c.sets, reps: c.reps, reps_min: c.repsMin, weight: c.weight, seconds: c.sec, minutes: c.min, rest_sec: c.restSec })) })
+const routineView = (r, S) => ({ id: r.id, name: r.name, unit: S.unit || 'kg', exercises: (r.ex || []).map(c => ({ id: c.id, name: nameOf(c.id, S), sets: c.sets, reps: c.reps, reps_min: c.repsMin, weight: c.weight, seconds: c.sec, minutes: c.min, speed: c.speed, incline: c.incline, intervals: c.intervals?.map(iv => ({ minutes: iv.min, speed: iv.speed, rest_sec: iv.rest })), rest_sec: c.restSec })) })
 const findRoutine = (S, id) => (S.routines || []).find(r => r.id === id) || fail('ENOENT', `no routine with id ${JSON.stringify(id)} (list_routines gives the ids)`)
 
 export const createRoutine = {
@@ -313,6 +357,11 @@ export const editRoutine = {
         const kept = old.splice(i, 1)[0]
         const out = { ...kept }
         for (const [k, v] of [['sets', e.sets], ['reps', e.reps], ['repsMin', e.reps_min], ['weight', e.weight], ['sec', e.seconds], ['min', e.minutes], ['restSec', e.rest_sec]]) if (v != null) out[k] = v
+        if (modeOf(out) === 'cardio') {
+          // New segments replace the old plan; a new steady pace (minutes or speed) ends the segments.
+          if (e.intervals || e.minutes != null || e.speed != null) delete out.intervals
+          Object.assign(out, cardioPlan(e, S, out.id))
+        }
         return out
       })
     }
