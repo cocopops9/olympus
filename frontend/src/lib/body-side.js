@@ -69,3 +69,66 @@ export const withTurnHintShown = hints => ({ ...(hints || {}), bodyTurnHints: (h
 
 /** S.hints once the person has turned the body by hand. */
 export const withBodyTurned = hints => ({ ...(hints || {}), bodyTurned: true })
+
+// The body's volume (components/BodyPager.jsx). Turning a flat drawing shows a sheet of paper going
+// edge-on, so the figure is wrapped round solids instead: each side is cut into vertical strips laid
+// round half an ellipse, the front over the near half and the back over the far half. There are
+// three solids, not one: the trunk (head, torso, legs) and an arm either side, all centred on the
+// same axis; one ellipse round the whole arm span turned the hands into the body's sides, so seen
+// side-on there was a hand at each end and nothing in between. Seen from the front the strips line
+// up exactly with the flat drawing (each is stretched along the curve by as much as the curve
+// foreshortens it), so the resting figure and where a finger lands do not change.
+// Lengths are fractions of the drawing's width (hands included); angles are degrees about the
+// vertical axis with rotateY's sign, so a strip's angle is also the direction its surface faces.
+
+/**
+ * Left to right: where each solid ends on the drawing, its half-depth and how many strips it gets.
+ * The trunk spans the shoulders (0.32 to 0.68) and is 0.67 as deep as it is wide, about a chest's
+ * proportion; the arms are shallow, about as deep as an arm is thick.
+ */
+export const BODY_SECTIONS = [
+  { to: 0.32, depth: 0.05, strips: 5 },
+  { to: 0.68, depth: 0.12, strips: 9 },
+  { to: 1, depth: 0.05, strips: 5 },
+]
+/** The body's half-depth: it turns about a vertical axis this far behind the front of the chest. */
+export const BODY_DEPTH = Math.max(...BODY_SECTIONS.map(section => section.depth))
+
+/**
+ * The strips of one side, left to right: `left` and `width` on the flat drawing, `z` of the
+ * strip's left edge (0 at the front of the chest), `angle` it is turned by, and `stretch`, the
+ * factor that makes it span the curve.
+ */
+export function bodyStrips(sections = BODY_SECTIONS) {
+  const axis = Math.max(...sections.map(section => section.depth))
+  let from = 0
+  return sections.flatMap(({ to, depth, strips }) => {
+    const centre = (from + to) / 2
+    const half = (to - from) / 2
+    const zAt = x => depth * Math.sqrt(Math.max(0, 1 - ((x - centre) / half) ** 2)) - axis
+    const width = (to - from) / strips
+    const start = from
+    from = to
+    return Array.from({ length: strips }, (_, k) => {
+      const left = start + k * width
+      const dz = zAt(left + width) - zAt(left)
+      return {
+        left,
+        width,
+        z: zAt(left),
+        angle: Math.atan2(-dz, width) * 180 / Math.PI,
+        stretch: Math.hypot(width, dz) / width,
+      }
+    })
+  })
+}
+
+// One light from the viewer's upper left (the same side the muscles' relief is lit from), so the
+// side of the body turning away darkens and the side turning towards it brightens as it turns.
+const LIGHT = -30
+
+/** Brightness of a surface facing `facing` degrees (0: the viewer), about 1 when facing the viewer. */
+export function bodyLight(facing) {
+  const lit = Math.cos((facing - LIGHT) * Math.PI / 180)
+  return 0.6 + 0.46 * Math.max(0, lit)
+}

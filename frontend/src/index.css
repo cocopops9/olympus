@@ -2572,11 +2572,20 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .bmp-stage{position:relative;display:flex;justify-content:center;padding-bottom:22px;perspective:1000px;perspective-origin:50% 38%}
 .bmp-demo,.bmp-turn{position:relative;transform-style:preserve-3d}
 .bmp-turn{will-change:transform}
-/* Dimmed, with a soft accent glow, as it turns edge-on (--edge, set while turning): on the faces,
-   since a filter on the turning element itself would flatten its 3D. */
-.bmp-face{position:relative;display:flex;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;
-  filter:brightness(calc(1 - var(--edge,0) * .3)) drop-shadow(0 calc(var(--edge,0) * 10px) 14px color-mix(in srgb,var(--acc) calc(var(--edge,0) * 35%),transparent))}
+/* The body's volume (BodyPager.jsx: Side). It turns round the middle of its depth (--bd), so the
+   back strips, turned half round the same axis, close the far half of the ellipse. */
+.bmp-turn,.bmp-face.back{transform-origin:50% 50% calc(var(--bd,0px) * -1)}
+.bmp-face{position:relative;display:flex;justify-content:center;transform-style:preserve-3d}
 .bmp-face.back{position:absolute;inset:0;transform:rotateY(180deg)}
+/* The flat drawing stays for the keyboard and screen readers only: unseen, untouchable, except the
+   focus ring of the muscle the keyboard is on. */
+.bmp-flat{pointer-events:none}
+.bmp-flat .bm-sil,.bmp-flat .bm-relief{display:none}
+.bmp-flat .bm-m,.bmp-flat .bm-m.sel{fill:transparent;stroke:transparent}
+.bmp-flat .bm-m:focus-visible{stroke:var(--label)}
+.bmp-strip{position:absolute;top:0;bottom:0;overflow:hidden;transform-origin:0 50%;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bmp .bmp-strip .bmp-slice{position:absolute;top:0;left:calc(var(--fw) * -1 * var(--sl,0) + 0.5px);height:100%;width:var(--fw);max-width:none}
 .bmp-face[inert]{pointer-events:none}
 /* The turntable: a thin lit ring of ticks at the feet that turns with the body (rotateZ = -angle),
    so the motion reads as a figure turning on the spot. Its centre sits 22 px above the stage's foot,
