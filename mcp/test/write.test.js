@@ -25,6 +25,8 @@ const APP = 'https://proj.supabase.co/functions/v1/olympus'
 const CONNECTOR = 'https://proj.functions.supabase.co/olympus-mcp'
 const PW = 'correct horse battery staple'
 const BENCH = '0025'          // barbell bench press
+const TREADMILL = '2197'      // run on treadmill
+const BIKE = '2138'           // stationary bike run v. 3: no incline
 
 beforeAll(() => { vi.useFakeTimers({ now: new Date(TODAY + 'T12:00:00Z'), toFake: ['Date'] }) })
 afterAll(() => { vi.useRealTimers() })
@@ -108,6 +110,56 @@ describe('writing through the connector', () => {
     const listed = await w.tool(url, 'get_workout', { date: '2026-07-25' })
     expect(JSON.stringify(listed.json)).toContain('Chest')
     expect((await w.data(ben.token)).state.workouts).toEqual([])
+  })
+
+  // A cardio set is minutes at a speed in km/h, with an optional incline (lib/speed.js,
+  // lib/incline.js). Wrong if: a speed Claude was told is stored as 0 or under a key the app does
+  // not read; a distance is kept instead of turned into the speed the app shows; an incline lands
+  // on a machine that has none.
+  test('cardio sets keep their speed and incline, and a distance becomes a speed', async () => {
+    const r = await w.tool(url, 'log_workout', {
+      date: '2026-07-25',
+      exercises: [
+        { exercise: TREADMILL, sets: [{ minutes: 1, speed: 12 }, { minutes: 0.5, speed: 17.5, incline: 2 }, { minutes: 25, km: 5 }, { km: 3, speed: 12 }] },
+        { exercise: BIKE, sets: [{ minutes: 20, speed: 25, incline: 5 }] }
+      ]
+    })
+    expect(r.isError).toBe(false)
+    const saved = (await w.data(ana.token)).state.workouts.find(x => x.id === r.json.saved.id)
+    expect(saved.entries[0].sets).toEqual([
+      { done: true, min: 1, speed: 12 },
+      { done: true, min: 0.5, speed: 17.5, incline: 2 },
+      { done: true, min: 25, speed: 12 },
+      { done: true, min: 15, speed: 12 }
+    ])
+    expect(saved.entries[1].sets).toEqual([{ done: true, min: 20, speed: 25 }])
+    const read = (await w.tool(url, 'get_workout', { workout_id: saved.id })).json
+    expect(read.entries[0].sets.map(s => s.label)).toEqual(['1 min @ 12 km/h', '0:30 min @ 17.5 km/h · 2% incline', '25 min @ 12 km/h', '15 min @ 12 km/h'])
+    expect(read.entries[0].sets[1]).toMatchObject({ speed: 17.5, incline: 2 })
+
+    // and a correction puts the speed where it was missing
+    const ed = await w.tool(url, 'edit_workout', { workout_id: saved.id, exercises: [{ exercise: TREADMILL, sets: [{ minutes: 1, speed: 12 }, { minutes: 0.5, speed: 17.5 }] }] })
+    expect(ed.json.saved.exercises[0].sets).toEqual([{ done: true, min: 1, speed: 12 }, { done: true, min: 0.5, speed: 17.5 }])
+  })
+
+  test('a routine plans a cardio pace, an incline, or interval segments the way the routine editor saves them', async () => {
+    const hiit = Array.from({ length: 5 }, () => [{ minutes: 1, speed: 12 }, { minutes: 0.5, speed: 17.5 }]).flat()
+    const made = await w.tool(url, 'create_routine', { name: 'HIIT', exercises: [{ exercise: TREADMILL, intervals: hiit }, { exercise: 'walking on incline treadmill', minutes: 30, speed: 5.5, incline: 12 }] })
+    expect(made.isError).toBe(false)
+    const rid = made.json.saved.id
+    const plan = (await w.data(ana.token)).state.routines.find(x => x.id === rid)
+    expect(plan.ex[0]).toMatchObject({ id: TREADMILL, sets: 10, min: 8, speed: 12 })
+    expect(plan.ex[0].intervals).toEqual(hiit.map(iv => ({ min: iv.minutes, speed: iv.speed, rest: 0 })))
+    expect(plan.ex[1]).toMatchObject({ min: 30, speed: 5.5, incline: 12 })
+    const read = (await w.tool(url, 'get_routine', { routine_id: rid })).json
+    expect(read.exercises[0].summary).toBe('10 intervals · 7.5 min @ 12 / 17.5 km/h')
+    expect(read.exercises[0].intervals).toHaveLength(10)
+
+    // a steady pace passed later replaces the segments
+    await w.tool(url, 'edit_routine', { routine_id: rid, exercises: [{ exercise: TREADMILL, minutes: 20, speed: 10 }] })
+    const after = (await w.data(ana.token)).state.routines.find(x => x.id === rid)
+    expect(after.ex[0]).toMatchObject({ min: 20, speed: 10 })
+    expect(after.ex[0].intervals).toBeUndefined()
   })
 
   test('a phone that changed something meanwhile keeps its change and Claude\'s once it merges', async () => {

@@ -73,7 +73,9 @@ function entryView(e, S) {
       r: Number(s.r) || 0,
       sec: Number(s.sec) || 0,
       min: Number(s.min) || 0,
-      speed: Number(s.speed) || 0
+      speed: Number(s.speed) || 0,
+      // A treadmill grade, when the set has one (lib/incline.js).
+      ...(Number(s.incline) > 0 ? { incline: Number(s.incline) } : {})
     }))
   }
 }
@@ -170,6 +172,9 @@ export const getRoutine = {
           sec: mode === 'time' ? (cfg.sec || 0) : undefined,
           min: mode === 'cardio' ? (cfg.min || 0) : undefined,
           speed: mode === 'cardio' ? (cfg.speed || 0) : undefined,
+          incline: mode === 'cardio' && Number(cfg.incline) > 0 ? Number(cfg.incline) : undefined,
+          // Interval cardio (lib/intervals.js): every segment's length, speed in km/h and rest after it.
+          intervals: mode === 'cardio' && Array.isArray(cfg.intervals) && cfg.intervals.length ? cfg.intervals.map(iv => ({ minutes: iv.min, speed: iv.speed, rest_sec: iv.rest })) : undefined,
           weight: cfg.weight != null ? cfg.weight : undefined,
           increment: cfg.inc != null ? cfg.inc : undefined,
           deload_factor: cfg.deloadFactor != null ? cfg.deloadFactor : undefined,
@@ -615,7 +620,8 @@ export const previewSession = {
           r: Number(s.r) || 0,
           sec: Number(s.sec) || 0,
           min: Number(s.min) || 0,
-          speed: Number(s.speed) || 0
+          speed: Number(s.speed) || 0,
+          ...(Number(s.incline) > 0 ? { incline: Number(s.incline) } : {})
         })),
         weight_source: wSrc,
         weight_source_text: SOURCE_TEXT[wSrc],
