@@ -47,7 +47,10 @@ function Relief({ id }) {
   </radialGradient>
 }
 
-export function View({ view, levels, onMuscle, selected }) {
+// `decor`: a copy drawn only to be seen and tapped (the turning body's strips, BodyPager.jsx): its
+// muscles still take a tap, but it is hidden from assistive technology and the keyboard, which use
+// the one accessible drawing beside it. `className` is added to the svg's own.
+export function View({ view, levels, onMuscle, selected, decor = false, className = '' }) {
   // One gradient per drawing; React's ids carry characters url(#…) does not always accept.
   const relief = 'bm-relief' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const activate = (event, slug) => {
@@ -57,7 +60,8 @@ export function View({ view, levels, onMuscle, selected }) {
   }
   const drawn = [...INERT, ...MUSCLES]
   return (
-    <svg className="bm-v" viewBox={view.vb} role={onMuscle ? 'group' : 'img'}>
+    <svg className={'bm-v' + (className ? ' ' + className : '')} viewBox={view.vb}
+      role={decor ? undefined : onMuscle ? 'group' : 'img'} aria-hidden={decor || undefined}>
       <defs><Relief id={relief} /></defs>
       {INERT.map(slug => (view.p[slug] || []).map((d, i) =>
         <path key={slug + i} className="bm-sil" d={d} />))}
@@ -67,13 +71,13 @@ export function View({ view, levels, onMuscle, selected }) {
           className={'bm-m l' + (levels[slug] || 0) + (selected === slug ? ' sel' : '')}
           d={d}
           onClick={onMuscle ? () => onMuscle(slug) : undefined}
-          onKeyDown={onMuscle ? event => activate(event, slug) : undefined}
-          role={onMuscle ? 'button' : undefined}
-          tabIndex={onMuscle ? 0 : undefined}
-          aria-label={onMuscle ? t(MUSCLE_NAME[slug]) : undefined}
-          aria-pressed={onMuscle ? selected === slug : undefined}
+          onKeyDown={onMuscle && !decor ? event => activate(event, slug) : undefined}
+          role={onMuscle && !decor ? 'button' : undefined}
+          tabIndex={onMuscle && !decor ? 0 : undefined}
+          aria-label={onMuscle && !decor ? t(MUSCLE_NAME[slug]) : undefined}
+          aria-pressed={onMuscle && !decor ? selected === slug : undefined}
         >
-          <title>{t(MUSCLE_NAME[slug])}</title>
+          {!decor && <title>{t(MUSCLE_NAME[slug])}</title>}
         </path>))}
       <g className="bm-relief" fill={`url(#${relief})`} aria-hidden="true">
         {drawn.map(slug => (view.p[slug] || []).map((d, i) => <path key={slug + i} d={d} />))}

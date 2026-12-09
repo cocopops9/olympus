@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { levelsOf } from '../lib/muscles.js'
 import { t } from '../lib/i18n.js'
-import { BACK, FRONT, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
+import { BACK, BODY_DEPTH, FRONT, angleForSide, bodyLight, bodyStrips, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
 import { View, useBodyPaths } from './BodyMap.jsx'
 import { cardAxis } from './SwipeCards.jsx'
 import { Segmented } from './ui.jsx'
@@ -18,10 +18,16 @@ import { Segmented } from './ui.jsx'
 // (the visible, accessible way) and choosing a muscle the current side cannot show turn it the
 // same way.
 //
-// So the turn reads as a figure turning on the spot and not a card flipping: it stands on a lit
-// turntable ring that turns with it, it draws back a little, dims and picks up an accent glow as it
-// turns side-on (away from the light). (Silhouette layers for depth were tried and read as an
-// extruded cardboard cut-out, so the figure stays flat.)
+// So the turn reads as a body turning on the spot and not a card flipping, the body has volume:
+// each side is cut into vertical strips laid round half an ellipse (lib/body-side.js: bodyStrips),
+// so seen from the side it is about 0.4 as deep as it is wide instead of a sheet going edge-on,
+// and each strip is lit by how it faces one light from the upper left (bodyLight), so the shading
+// moves across the body as it turns. Facing the viewer the strips line up with the flat drawing,
+// so the figure at rest and where a finger lands are as before. One flat drawing per side stays
+// underneath, invisible and untouchable, for the keyboard and screen readers (the strips are
+// aria-hidden copies). It stands on a lit turntable ring that turns with it, and draws back a
+// little as it turns side-on. (An extruded silhouette was tried before this and read as
+// cardboard: thickness without curvature.)
 //
 // The same body stands in Stats > Muscles > Muscle balance (views/Stats.jsx), shaded by sets,
 // fatigue or strength through `load` and `thresholds` exactly as BodyMap is.
@@ -31,6 +37,25 @@ import { Segmented } from './ui.jsx'
 // taps, steps aside the moment the person drags, and stops for good once they turn the body by hand.
 
 const SETTLE = 'transform 560ms cubic-bezier(.3,1.25,.5,1)'
+const STRIPS = bodyStrips()
+
+// One side of the body: the accessible flat drawing (it sets the size) and the strips round it.
+function Side({ view, levels, onMuscle, selected, back }) {
+  const shared = { view, levels, onMuscle, selected }
+  return <>
+    <View {...shared} className="bmp-flat" />
+    {STRIPS.map((strip, k) =>
+      <div key={k} className="bmp-strip" aria-hidden="true" data-facing={strip.angle + (back ? 180 : 0)}
+        style={{
+          left: `calc(var(--fw) * ${strip.left} - 0.5px)`,
+          '--sl': strip.left,
+          width: `calc(var(--fw) * ${strip.width} + 1px)`,
+          transform: `translateZ(calc(var(--fw) * ${strip.z.toFixed(5)})) rotateY(${strip.angle.toFixed(3)}deg) scaleX(${strip.stretch.toFixed(5)})`,
+        }}>
+        <View {...shared} decor className="bmp-slice" />
+      </div>)}
+  </>
+}
 
 function FingerHint() {
   return <div className="bmp-finger" aria-hidden="true">
@@ -81,7 +106,17 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
       // How edge-on the body is (0 facing, 1 side-on): it draws back a little and dims mid-turn.
       const edge = Math.abs(Math.sin(deg * Math.PI / 180))
       el.style.transform = `rotateY(${deg}deg) scale(${(1 - edge * 0.08).toFixed(3)})`
-      el.style.setProperty('--edge', edge.toFixed(3))
+      // Each strip is lit by where it faces once the body has turned by `deg`, relative to how it is
+      // lit facing the viewer: at rest every strip is at 1, so the drawing shows no bands, and the
+      // shading only comes in as the body turns. It only darkens: brightened, the pale muscles of
+      // the light theme went white against the card. Turned to the back, the back strips face the
+      // viewer and are at 1 too (`rest` is the side's own facing angle, 0 or 180).
+      const rest = Math.round(deg / 180) * 180
+      for (const strip of el.querySelectorAll('.bmp-strip')) {
+        const facing = Number(strip.dataset.facing)
+        strip.style.transition = animate ? 'filter 560ms ease-out' : 'none'
+        strip.style.filter = `brightness(${Math.min(1, bodyLight(facing + deg) / bodyLight(facing + rest)).toFixed(3)})`
+      }
     }
     const ring = ringRef.current
     if (ring) {
@@ -90,6 +125,25 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
     }
   }
   // The body settles on its rest angle whenever that changes; a drag paints over it by hand.
+  // The strips are laid out in px of the drawing's width (--fw), measured from the flat drawing, and
+  // the body turns round the middle of its depth (--bd), not round its front.
+  const stageRef = useRef(null)
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    const flat = stage?.querySelector('.bmp-flat')
+    if (!flat) return
+    const measure = () => {
+      const width = flat.getBoundingClientRect().width
+      stage.style.setProperty('--fw', width + 'px')
+      stage.style.setProperty('--bd', (width * BODY_DEPTH).toFixed(2) + 'px')
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(flat)
+    return () => observer.disconnect()
+  }, [g])
+
   const placed = useRef(false)
   useLayoutEffect(() => { paint(angle, placed.current); placed.current = !!g }, [angle, g])
 
@@ -164,14 +218,14 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
         event.preventDefault()
         event.stopPropagation()
       }}>
-      {g ? <div className={'bmp-stage' + (hint ? ' demo' : '')}>
+      {g ? <div ref={stageRef} className={'bmp-stage' + (hint ? ' demo' : '')}>
         <div ref={ringRef} className="bmp-ring" aria-hidden="true" />
         <div className="bmp-demo">
           <div ref={turnRef} className="bmp-turn">
             {[g.front, g.back].map((view, i) =>
               <div key={i} className={'bmp-face' + (i === BACK ? ' back' : '')} aria-hidden={i !== side} inert={i !== side}
                 aria-label={i === FRONT ? t('Front') : t('Back side')}>
-                <View view={view} levels={levels} onMuscle={onMuscle} selected={selected} />
+                <Side view={view} levels={levels} onMuscle={onMuscle} selected={selected} back={i === BACK} />
               </div>)}
           </div>
         </div>

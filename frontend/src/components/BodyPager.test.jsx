@@ -27,7 +27,7 @@ afterEach(() => {
 
 async function render(props = {}) {
   await act(async () => { root.render(<BodyPager onMuscle={() => {}} {...props} />) })
-  await vi.waitFor(() => expect(host.querySelectorAll('.bm-v')).toHaveLength(2))
+  await vi.waitFor(() => expect(host.querySelectorAll('.bmp-flat')).toHaveLength(2))
 }
 
 const port = () => host.querySelector('.bmp-port')
@@ -147,4 +147,25 @@ describe('BodyPager', () => {
     await render()
     expect(port().hasAttribute('data-swipe-ignore')).toBe(true)
   })
+  it('draws each side as strips round a solid: hidden from assistive tech, still tappable, lit by the turn', async () => {
+    const onMuscle = vi.fn()
+    await render({ onMuscle })
+    const strips = [...host.querySelectorAll('.bmp-strip')]
+    expect(strips).toHaveLength(38)
+    strips.forEach(strip => expect(strip.getAttribute('aria-hidden')).toBe('true'))
+    expect(host.querySelector('.bmp-strip [tabindex], .bmp-strip [role], .bmp-strip [aria-label]')).toBeNull()
+    // Only the flat drawings name the muscles, once per side that draws them.
+    const named = [...host.querySelectorAll('.bm-m[aria-label]')]
+    expect(named.length).toBeGreaterThan(0)
+    named.forEach(path => expect(path.closest('.bmp-flat')).not.toBeNull())
+    act(() => host.querySelector('.bmp-strip .bm-m.l0').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    expect(onMuscle).toHaveBeenCalledTimes(1)
+    // At rest every strip is at full brightness, so the drawing shows no bands; turning shades it.
+    strips.forEach(strip => expect(strip.style.filter).toBe('brightness(1.000)'))
+    pointer('pointerdown', 300)
+    pointer('pointermove', 260)
+    pointer('pointermove', 200)
+    expect(new Set(strips.map(strip => strip.style.filter)).size).toBeGreaterThan(5)
+  })
+
 })
