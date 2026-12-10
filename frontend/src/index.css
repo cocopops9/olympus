@@ -2572,20 +2572,19 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .bmp-stage{position:relative;display:flex;justify-content:center;padding-bottom:22px;perspective:1000px;perspective-origin:50% 38%}
 .bmp-demo,.bmp-turn{position:relative;transform-style:preserve-3d}
 .bmp-turn{will-change:transform}
-/* The body's volume (BodyPager.jsx: Side). It turns round the middle of its depth (--bd), so the
-   back strips, turned half round the same axis, close the far half of the ellipse. */
-.bmp-turn,.bmp-face.back{transform-origin:50% 50% calc(var(--bd,0px) * -1)}
-.bmp-face{position:relative;display:flex;justify-content:center;transform-style:preserve-3d}
+/* The flat drawing: what shows where WebGL is missing (turning as a flat figure), and otherwise,
+   once the solid is drawn (.solid), an unseen layer that takes the taps, the keyboard and the screen
+   reader, with only the keyboard's focus ring visible. */
+.bmp-face{position:relative;display:flex;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .bmp-face.back{position:absolute;inset:0;transform:rotateY(180deg)}
-/* The flat drawing stays for the keyboard and screen readers only: unseen, untouchable, except the
-   focus ring of the muscle the keyboard is on. */
-.bmp-flat{pointer-events:none}
-.bmp-flat .bm-sil,.bmp-flat .bm-relief{display:none}
-.bmp-flat .bm-m,.bmp-flat .bm-m.sel{fill:transparent;stroke:transparent}
-.bmp-flat .bm-m:focus-visible{stroke:var(--label)}
-.bmp-strip{position:absolute;top:0;bottom:0;overflow:hidden;transform-origin:0 50%;
-  -webkit-backface-visibility:hidden;backface-visibility:hidden}
-.bmp .bmp-strip .bmp-slice{position:absolute;top:0;left:calc(var(--fw) * -1 * var(--sl,0) + 0.5px);height:100%;width:var(--fw);max-width:none}
+.bmp-stage.solid .bmp-flat .bm-sil,.bmp-stage.solid .bmp-flat .bm-relief{display:none}
+.bmp-stage.solid .bmp-flat .bm-m,.bmp-stage.solid .bmp-flat .bm-m.sel{fill:transparent;stroke:transparent;filter:none}
+.bmp-stage.solid .bmp-flat .bm-m:focus-visible{stroke:var(--label)}
+/* The solid (BodyPager.jsx, components/body-gl.js): a canvas over the drawing, placed by JS. */
+.bmp-gl{position:absolute;pointer-events:none;visibility:hidden}
+.bmp-stage.solid .bmp-gl{visibility:visible}
+.bmp-src{position:absolute;left:0;top:0;width:60px;visibility:hidden;pointer-events:none;overflow:hidden}
+.bmp-src .bm-v{width:60px;height:auto;max-height:none}
 .bmp-face[inert]{pointer-events:none}
 /* The turntable: a thin lit ring of ticks at the feet that turns with the body (rotateZ = -angle),
    so the motion reads as a figure turning on the spot. Its centre sits 22 px above the stage's foot,

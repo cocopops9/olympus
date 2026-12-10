@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { levelsOf } from '../lib/muscles.js'
 import { t } from '../lib/i18n.js'
-import { BACK, BODY_DEPTH, FRONT, angleForSide, bodyLight, bodyStrips, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
+import { BACK, FRONT, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
 import { View, useBodyPaths } from './BodyMap.jsx'
 import { cardAxis } from './SwipeCards.jsx'
+import { MARGIN, createBodyGL, maskOf, padEdges, rasterise, rgbOf } from './body-gl.js'
+import { buildBodyMesh, gridRows } from '../lib/body-mesh.js'
 import { Segmented } from './ui.jsx'
 
 // The muscle picker's body: one side at a time, drawn as large as the sheet allows, so a finger
@@ -18,16 +20,14 @@ import { Segmented } from './ui.jsx'
 // (the visible, accessible way) and choosing a muscle the current side cannot show turn it the
 // same way.
 //
-// So the turn reads as a body turning on the spot and not a card flipping, the body has volume:
-// each side is cut into vertical strips laid round half an ellipse (lib/body-side.js: bodyStrips),
-// so seen from the side it is about 0.4 as deep as it is wide instead of a sheet going edge-on,
-// and each strip is lit by how it faces one light from the upper left (bodyLight), so the shading
-// moves across the body as it turns. Facing the viewer the strips line up with the flat drawing,
-// so the figure at rest and where a finger lands are as before. One flat drawing per side stays
-// underneath, invisible and untouchable, for the keyboard and screen readers (the strips are
-// aria-hidden copies). It stands on a lit turntable ring that turns with it, and draws back a
-// little as it turns side-on. (An extruded silhouette was tried before this and read as
-// cardboard: thickness without curvature.)
+// The body is a solid (lib/body-mesh.js): the drawing's outline inflated into rounded limbs, torso
+// and head with real side walls, drawn with WebGL (components/body-gl.js) with the muscle drawing on
+// its front and back surfaces and lit from the upper left, so turning it shows its thickness and the
+// shading moves over it. (Before this: strips curved round ellipses, which read as two shells held
+// apart, and before that an extruded silhouette, which read as cardboard.) Facing the viewer the
+// solid's front lands on the flat drawing, which stays underneath, invisible, and takes the taps,
+// the keyboard and the screen reader. Where WebGL is missing, the flat drawing is shown and turns
+// as a flat figure. It stands on a lit turntable ring that turns with it.
 //
 // The same body stands in Stats > Muscles > Muscle balance (views/Stats.jsx), shaded by sets,
 // fatigue or strength through `load` and `thresholds` exactly as BodyMap is.
@@ -37,25 +37,33 @@ import { Segmented } from './ui.jsx'
 // taps, steps aside the moment the person drags, and stops for good once they turn the body by hand.
 
 const SETTLE = 'transform 560ms cubic-bezier(.3,1.25,.5,1)'
-const STRIPS = bodyStrips()
-
-// One side of the body: the accessible flat drawing (it sets the size) and the strips round it.
-function Side({ view, levels, onMuscle, selected, back }) {
-  const shared = { view, levels, onMuscle, selected }
-  return <>
-    <View {...shared} className="bmp-flat" />
-    {STRIPS.map((strip, k) =>
-      <div key={k} className="bmp-strip" aria-hidden="true" data-facing={strip.angle + (back ? 180 : 0)}
-        style={{
-          left: `calc(var(--fw) * ${strip.left} - 0.5px)`,
-          '--sl': strip.left,
-          width: `calc(var(--fw) * ${strip.width} + 1px)`,
-          transform: `translateZ(calc(var(--fw) * ${strip.z.toFixed(5)})) rotateY(${strip.angle.toFixed(3)}deg) scaleX(${strip.stretch.toFixed(5)})`,
-        }}>
-        <View {...shared} decor className="bmp-slice" />
-      </div>)}
-  </>
+// The settle's curve (SETTLE's cubic-bezier) for the solid, which turns in JS: x -> y on [0, 1].
+function settleCurve(x) {
+  const [x1, y1, x2, y2] = [0.3, 1.25, 0.5, 1]
+  const at = (t, p1, p2) => 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3
+  let lo = 0, hi = 1
+  for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (at(mid, x1, x2) < x) lo = mid; else hi = mid }
+  return at((lo + hi) / 2, y1, y2)
 }
+const SETTLE_MS = 560
+
+// The hint's turn (the CSS bmp-peek keyframes, for the solid): degrees at `ms` into one 2.6 s play.
+function peekAt(ms) {
+  const keys = [[0, 0], [0.12, 0], [0.62, -42], [0.88, 4], [1, 0]]
+  const x = Math.min(1, Math.max(0, ms / 2600))
+  for (let i = 1; i < keys.length; i++) {
+    const [x0, y0] = keys[i - 1], [x1, y1] = keys[i]
+    if (x <= x1) { const f = (x - x0) / (x1 - x0 || 1); const e = f * f * (3 - 2 * f); return y0 + (y1 - y0) * e }
+  }
+  return 0
+}
+
+// Columns of the solid's grid (lib/body-mesh.js): about 1.6 px per cell on a 300 px wide figure, fine
+// enough that the outline does not show its cells. The surface's height is set in cells, so its
+// roundness grows with the square root of the cells per unit to keep the same shape at any grid.
+const GRID = 180
+// 3.0 at 110 columns: the chest about 0.6 as deep as it is wide, a leg about as deep as wide.
+const ROUNDNESS = 3.0 * Math.sqrt(GRID / 110)
 
 function FingerHint() {
   return <div className="bmp-finger" aria-hidden="true">
@@ -98,44 +106,69 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
   // A muscle chosen from the chips that this side cannot show turns the body round.
   useEffect(() => { if (g && selected) setAngle(from => angleForSide(from, sideFor(g, selected, sideOfAngle(from)))) }, [g, selected])
 
+  // The solid: its renderer (null until made, false where WebGL is missing), the angle it is drawn
+  // at, and the turn in progress (a settle or the hint), both animated here rather than by CSS.
+  const stageRef = useRef(null)
+  const canvasRef = useRef(null)
+  const srcRef = useRef(null)
+  const glRef = useRef(null)
+  const shown = useRef(0)                          // the angle the solid is drawn at
+  const motion = useRef({ frame: 0 })
+  const [solid, setSolid] = useState(false)        // the solid is drawn (else the flat drawing shows)
+  const theme = useStore(s => s.S.theme)
+  const accent = useStore(s => s.S.accent)
+
+  const draw = deg => { shown.current = deg; const r = glRef.current; if (r && r.ready) r.draw(deg) }
+  const stopMotion = () => { cancelAnimationFrame(motion.current.frame); motion.current = { frame: 0 } }
+  const animateTo = (to, ms = SETTLE_MS, curve = settleCurve) => {
+    stopMotion()
+    const from = shown.current
+    const start = performance.now()
+    const step = now => {
+      const x = Math.min(1, (now - start) / ms)
+      draw(from + (to - from) * curve(x))
+      if (x < 1) motion.current.frame = requestAnimationFrame(step)
+    }
+    motion.current.frame = requestAnimationFrame(step)
+  }
+
   const paint = (deg, animate) => {
     const transition = animate ? SETTLE : 'none'
+    // The flat drawing turns by CSS: it is what shows without WebGL, and what takes the taps.
     const el = turnRef.current
     if (el) {
       el.style.transition = transition
-      // How edge-on the body is (0 facing, 1 side-on): it draws back a little and dims mid-turn.
-      const edge = Math.abs(Math.sin(deg * Math.PI / 180))
-      el.style.transform = `rotateY(${deg}deg) scale(${(1 - edge * 0.08).toFixed(3)})`
-      // Each strip is lit by where it faces once the body has turned by `deg`, relative to how it is
-      // lit facing the viewer: at rest every strip is at 1, so the drawing shows no bands, and the
-      // shading only comes in as the body turns. It only darkens: brightened, the pale muscles of
-      // the light theme went white against the card. Turned to the back, the back strips face the
-      // viewer and are at 1 too (`rest` is the side's own facing angle, 0 or 180).
-      const rest = Math.round(deg / 180) * 180
-      for (const strip of el.querySelectorAll('.bmp-strip')) {
-        const facing = Number(strip.dataset.facing)
-        strip.style.transition = animate ? 'filter 560ms ease-out' : 'none'
-        strip.style.filter = `brightness(${Math.min(1, bodyLight(facing + deg) / bodyLight(facing + rest)).toFixed(3)})`
-      }
+      el.style.transform = `rotateY(${deg}deg)`
     }
     const ring = ringRef.current
     if (ring) {
       ring.style.transition = transition
       ring.style.transform = `translateX(-50%) rotateX(76deg) rotateZ(${-deg}deg)`
     }
+    if (animate) animateTo(deg)
+    else { stopMotion(); draw(deg) }
   }
-  // The body settles on its rest angle whenever that changes; a drag paints over it by hand.
-  // The strips are laid out in px of the drawing's width (--fw), measured from the flat drawing, and
-  // the body turns round the middle of its depth (--bd), not round its front.
-  const stageRef = useRef(null)
+
+  // The renderer, once per figure; without WebGL it stays false and the flat drawing shows.
+  useEffect(() => {
+    if (!g || !canvasRef.current) return
+    const renderer = createBodyGL(canvasRef.current)
+    glRef.current = renderer || false
+    return () => { stopMotion(); renderer?.dispose(); glRef.current = null; meshFor.current = null; setSolid(false) }
+  }, [g])
+
+  // The canvas covers the flat drawing's box and a margin round it, at the screen's resolution;
+  // the drawings are rasterised at the drawing's own size, so the texture is sharp at rest.
+  const [box, setBox] = useState(null)
   useLayoutEffect(() => {
     const stage = stageRef.current
     const flat = stage?.querySelector('.bmp-flat')
     if (!flat) return
     const measure = () => {
-      const width = flat.getBoundingClientRect().width
-      stage.style.setProperty('--fw', width + 'px')
-      stage.style.setProperty('--bd', (width * BODY_DEPTH).toFixed(2) + 'px')
+      const r = flat.getBoundingClientRect(), s = stage.getBoundingClientRect()
+      if (!r.width || !r.height) return
+      const next = { width: r.width, height: r.height, left: r.left - s.left, top: r.top - s.top }
+      setBox(old => (old && ['width', 'height', 'left', 'top'].every(k => Math.abs(old[k] - next[k]) < 0.5) ? old : next))
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return
@@ -144,6 +177,56 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
     return () => observer.disconnect()
   }, [g])
 
+  // The drawings on the solid, again whenever what they show changes: shading, selection, colours.
+  const meshFor = useRef(null)
+  const look = JSON.stringify(levels) + '|' + selected + '|' + className + '|' + theme + '|' + accent
+  useEffect(() => {
+    const renderer = glRef.current
+    const canvas = canvasRef.current
+    if (!renderer || !box || !srcRef.current || !canvas) return
+    let alive = true
+    const dpr = Math.min(window.devicePixelRatio || 1, 3)
+    canvas.width = Math.round(box.width * MARGIN.x * dpr)
+    canvas.height = Math.round(box.height * MARGIN.y * dpr)
+    const scale = Math.min(dpr, 2048 / box.height)
+    const tw = Math.round(box.width * scale), th = Math.round(box.height * scale)
+    const [front, back] = srcRef.current.querySelectorAll('svg')
+    const sil = srcRef.current.querySelector('.bm-sil')
+    Promise.all([rasterise(front, tw, th), rasterise(back, tw, th),
+      rasterise(front, tw, th, { strokes: false }), rasterise(back, tw, th, { strokes: false })]).then(([f, b, ff, bf]) => {
+      if (!alive) return
+      if (meshFor.current !== g) {
+        const aspect = box.width / box.height
+        const rows = gridRows(GRID, aspect)
+        if (!renderer.setMesh(buildBodyMesh(maskOf(f, GRID, rows), GRID, rows, aspect, { roundness: ROUNDNESS }), aspect)) return
+        meshFor.current = g
+      }
+      const reach = Math.round(6 * scale)
+      renderer.setTexture(0, padEdges(f, ff, reach))
+      renderer.setTexture(1, padEdges(b, bf, reach))
+      if (sil) renderer.setSkin(rgbOf(getComputedStyle(sil).fill))
+      setSolid(true)
+      draw(shown.current)
+    }).catch(() => {})       // the drawing did not rasterise: the flat drawing stays
+    return () => { alive = false }
+  }, [g, box, look])
+
+  // The hint's turn, for the solid: twice from 0.6 s, as the CSS one does for the flat drawing.
+  useEffect(() => {
+    if (!hint || !solid) return
+    const start = performance.now() + 600
+    let frame = 0
+    const step = now => {
+      const t = now - start
+      if (t > 5200) { draw(angle); return }
+      draw(angle + (t > 0 ? peekAt(t % 2600) : 0))
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => { cancelAnimationFrame(frame); draw(shown.current) }
+  }, [hint, solid])
+
+  // The body settles on its rest angle whenever that changes; a drag paints over it by hand.
   const placed = useRef(false)
   useLayoutEffect(() => { paint(angle, placed.current); placed.current = !!g }, [angle, g])
 
@@ -218,14 +301,25 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
         event.preventDefault()
         event.stopPropagation()
       }}>
-      {g ? <div ref={stageRef} className={'bmp-stage' + (hint ? ' demo' : '')}>
+      {g ? <div ref={stageRef} className={'bmp-stage' + (hint ? ' demo' : '') + (solid ? ' solid' : '')}>
         <div ref={ringRef} className="bmp-ring" aria-hidden="true" />
+        <canvas ref={canvasRef} className="bmp-gl" aria-hidden="true"
+          style={box ? {
+            width: box.width * MARGIN.x, height: box.height * MARGIN.y,
+            left: box.left - box.width * (MARGIN.x - 1) / 2, top: box.top - box.height * (MARGIN.y - 1) / 2,
+          } : undefined} />
+        {/* The drawings the solid wears, styled by the page (shade steps, fatigue and strength
+            colours, theme) and copied from here; never seen. */}
+        <div ref={srcRef} className="bmp-src" aria-hidden="true">
+          <View view={g.front} levels={levels} selected={selected} decor />
+          <View view={g.back} levels={levels} selected={selected} decor />
+        </div>
         <div className="bmp-demo">
           <div ref={turnRef} className="bmp-turn">
             {[g.front, g.back].map((view, i) =>
               <div key={i} className={'bmp-face' + (i === BACK ? ' back' : '')} aria-hidden={i !== side} inert={i !== side}
                 aria-label={i === FRONT ? t('Front') : t('Back side')}>
-                <Side view={view} levels={levels} onMuscle={onMuscle} selected={selected} back={i === BACK} />
+                <View view={view} levels={levels} onMuscle={onMuscle} selected={selected} className="bmp-flat" />
               </div>)}
           </div>
         </div>
