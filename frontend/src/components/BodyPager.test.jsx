@@ -147,25 +147,21 @@ describe('BodyPager', () => {
     await render()
     expect(port().hasAttribute('data-swipe-ignore')).toBe(true)
   })
-  it('draws each side as strips round a solid: hidden from assistive tech, still tappable, lit by the turn', async () => {
+  it('keeps the solid and its source drawings out of reach of taps and assistive tech, and falls back to the flat drawing without WebGL', async () => {
     const onMuscle = vi.fn()
     await render({ onMuscle })
-    const strips = [...host.querySelectorAll('.bmp-strip')]
-    expect(strips).toHaveLength(38)
-    strips.forEach(strip => expect(strip.getAttribute('aria-hidden')).toBe('true'))
-    expect(host.querySelector('.bmp-strip [tabindex], .bmp-strip [role], .bmp-strip [aria-label]')).toBeNull()
-    // Only the flat drawings name the muscles, once per side that draws them.
+    const canvas = host.querySelector('canvas.bmp-gl')
+    expect(canvas.getAttribute('aria-hidden')).toBe('true')
+    expect(host.querySelector('.bmp-src').getAttribute('aria-hidden')).toBe('true')
+    expect(host.querySelector('.bmp-src [tabindex], .bmp-src [role], .bmp-src [aria-label]')).toBeNull()
+    // Only the flat drawings name the muscles, and they take the taps.
     const named = [...host.querySelectorAll('.bm-m[aria-label]')]
     expect(named.length).toBeGreaterThan(0)
     named.forEach(path => expect(path.closest('.bmp-flat')).not.toBeNull())
-    act(() => host.querySelector('.bmp-strip .bm-m.l0').dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    expect(onMuscle).toHaveBeenCalledTimes(1)
-    // At rest every strip is at full brightness, so the drawing shows no bands; turning shades it.
-    strips.forEach(strip => expect(strip.style.filter).toBe('brightness(1.000)'))
-    pointer('pointerdown', 300)
-    pointer('pointermove', 260)
-    pointer('pointermove', 200)
-    expect(new Set(strips.map(strip => strip.style.filter)).size).toBeGreaterThan(5)
+    act(() => host.querySelector('.bmp-flat .bm-m[aria-label="Chest"]').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    expect(onMuscle).toHaveBeenCalledWith('chest')
+    // This test environment has no WebGL: the flat drawing shows.
+    expect(host.querySelector('.bmp-stage').classList.contains('solid')).toBe(false)
   })
 
 })
