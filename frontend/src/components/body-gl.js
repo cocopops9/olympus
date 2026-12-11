@@ -1,10 +1,12 @@
 // Draws the solid body (lib/body-mesh.js) with WebGL: no library, one mesh drawn twice (front
 // surface at +z with the front drawing on it, back surface at -z with the back drawing, mirrored, as
-// seen from behind), lit by one light from the viewer's upper left that stays put while the body
-// turns, so the side turning away darkens and the rounded edges shade like a solid's.
+// seen from behind). It is unlit: the drawing's own colours, as on the flat figure. While the body
+// turns, a surface darkens by how far it faces away from the viewer, scaled by how far the body is
+// from a rest angle (|sin angle|), so the thickness reads during the turn and the figure facing the
+// viewer is the flat drawing exactly.
 //
-// The turn uses CSS rotateY's sign and a long camera (4 body heights away), so at rest the front
-// surface lands on the flat drawing beside it within about 2%: where a finger lands is unchanged.
+// The turn uses CSS rotateY's sign. Perspective (a camera 4 body heights away) applies to the turn
+// only, not to the surface's own bulge, so at rest every point lands where the flat drawing has it.
 
 const VERTEX = `
 attribute vec3 aPos;
@@ -13,36 +15,44 @@ uniform float uAngle, uSide, uAspect, uDist;
 uniform vec2 uHalf;
 varying vec2 vUv;
 varying vec3 vNormal;
+varying float vFront;
 void main() {
   vec3 p = vec3(aPos.xy, aPos.z * uSide);
   vec3 n = vec3(-aSlope * uSide * uSide, uSide);
+  vFront = abs(n.z) / length(n);
   float c = cos(uAngle), s = sin(uAngle);
   vec3 q = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
   vNormal = vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c);
   float u = aPos.x / uAspect + 0.5;
   vUv = vec2(uSide > 0.0 ? u : 1.0 - u, 0.5 - aPos.y);
-  float k = uDist / (uDist - q.z);
+  // The depth the turn alone gives (q.z less the bulge's own share), so k is exactly 1 at rest.
+  float k = uDist / (uDist + p.x * s);
   gl_Position = vec4(q.x * k / uHalf.x, q.y * k / uHalf.y, -q.z / uDist, 1.0);
 }`
 
 // A cell just outside the drawn outline, or a gap in it, takes the body's plain colour (`uSkin`).
-// Shading is normalised so a surface facing the viewer keeps the drawing's own colour.
+// Where the surface is steep (the side walls, vFront low) the drawing is stretched across it, so
+// there it takes the drawing without its hairlines (uFill): one muscle colour per wall, not streaks.
 const FRAGMENT = `
 precision mediump float;
-uniform sampler2D uTex;
-uniform vec3 uSkin, uLight;
-uniform float uFacing;
+uniform sampler2D uTex, uFill;
+uniform vec3 uSkin;
+uniform float uTurn;
 varying vec2 vUv;
 varying vec3 vNormal;
+varying float vFront;
 void main() {
-  vec4 t = texture2D(uTex, vUv);
+  vec4 lined = texture2D(uTex, vUv);
+  vec4 plain = texture2D(uFill, vUv);
+  vec4 t = mix(plain, lined, smoothstep(0.35, 0.6, vFront));
   vec3 base = t.a > 0.35 ? t.rgb : uSkin;
-  float lit = max(dot(normalize(vNormal), uLight), 0.0);
-  float shade = min((0.42 + 0.7 * lit) / uFacing, 1.1);
-  gl_FragColor = vec4(base * shade, 1.0);
+  float facing = max(normalize(vNormal).z, 0.0);
+  gl_FragColor = vec4(base * (1.0 - uTurn * (1.0 - facing)), 1.0);
 }`
 
-const LIGHT = (() => { const v = [-0.45, 0.5, 0.74]; const n = Math.hypot(...v); return v.map(c => c / n) })()
+// How dark a surface seen edge-on gets at a quarter turn: enough to separate the side walls from
+// the front, light enough that the muscles' shade steps still read on them.
+const TURN_SHADE = 0.5
 /** How far the canvas reaches past the drawing's box, so a turning hand or shoulder is not cut. */
 export const MARGIN = { x: 1.16, y: 1.04 }
 const DIST = 4
@@ -74,13 +84,14 @@ export function createBodyGL(canvas) {
   const at = name => gl.getUniformLocation(program, name)
   const u = {
     angle: at('uAngle'), side: at('uSide'), aspect: at('uAspect'), dist: at('uDist'), half: at('uHalf'),
-    tex: at('uTex'), skin: at('uSkin'), light: at('uLight'), facing: at('uFacing'),
+    tex: at('uTex'), fill: at('uFill'), skin: at('uSkin'), turn: at('uTurn'),
   }
   const aPos = gl.getAttribLocation(program, 'aPos')
   const aSlope = gl.getAttribLocation(program, 'aSlope')
   const vbo = gl.createBuffer()
   const ibo = gl.createBuffer()
-  const textures = [gl.createTexture(), gl.createTexture()]
+  // Per side: the drawing as seen, and the same without its hairlines (for the side walls).
+  const textures = [[gl.createTexture(), gl.createTexture()], [gl.createTexture(), gl.createTexture()]]
   let mesh = null
   let aspect = 0.57
   let skin = [0.3, 0.3, 0.3]
@@ -97,16 +108,16 @@ export function createBodyGL(canvas) {
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, next.indices, gl.STATIC_DRAW)
       return true
     },
-    /** `side` 0 front, 1 back; `image` a canvas holding that side's drawing. */
-    setTexture(side, image) {
-      gl.bindTexture(gl.TEXTURE_2D, textures[side])
+    /** `side` 0 front, 1 back; `image` a canvas holding that side's drawing; `plain` 1 for the copy without hairlines. */
+    setTexture(side, image, plain = 0) {
+      gl.bindTexture(gl.TEXTURE_2D, textures[side][plain])
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      ready[side] = true
+      if (!plain) ready[side] = true
     },
     setSkin(rgb) { skin = rgb },
     get ready() { return !!mesh && ready[0] && ready[1] },
@@ -131,13 +142,15 @@ export function createBodyGL(canvas) {
       gl.uniform1f(u.dist, DIST)
       gl.uniform2f(u.half, aspect / 2 * MARGIN.x, 0.5 * MARGIN.y)
       gl.uniform3fv(u.skin, skin)
-      gl.uniform3fv(u.light, LIGHT)
-      gl.uniform1f(u.facing, 0.42 + 0.7 * LIGHT[2])
+      gl.uniform1f(u.turn, TURN_SHADE * Math.abs(Math.sin(degrees * Math.PI / 180)))
       gl.uniform1i(u.tex, 0)
-      gl.activeTexture(gl.TEXTURE0)
+      gl.uniform1i(u.fill, 1)
       const type = mesh.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT
       for (const side of [0, 1]) {
-        gl.bindTexture(gl.TEXTURE_2D, textures[side])
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D, textures[side][0])
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_2D, textures[side][1])
         gl.uniform1f(u.side, side === 0 ? 1 : -1)
         gl.drawElements(gl.TRIANGLES, mesh.indices.length, type, 0)
       }
@@ -145,7 +158,7 @@ export function createBodyGL(canvas) {
     dispose() {
       gl.deleteBuffer(vbo)
       gl.deleteBuffer(ibo)
-      textures.forEach(tex => gl.deleteTexture(tex))
+      textures.flat().forEach(tex => gl.deleteTexture(tex))
       gl.deleteProgram(program)
       // The context itself is left to the browser: losing it by hand broke a remount on the same
       // canvas (React's development double mount), which then got the lost context back.
@@ -164,7 +177,6 @@ export function rasterise(svg, width, height, { strokes = true } = {}) {
   const from = svg.querySelectorAll('path')
   const to = copy.querySelectorAll('path')
   from.forEach((path, i) => {
-    if (path.closest('.bm-relief')) return
     const style = getComputedStyle(path)
     to[i].setAttribute('style', `fill:${style.fill};stroke:${strokes ? style.stroke : 'none'};stroke-width:${style.strokeWidth};stroke-linejoin:round`)
   })

@@ -162,6 +162,8 @@ describe('BodyPager', () => {
     expect(onMuscle).toHaveBeenCalledWith('chest')
     // This test environment has no WebGL: the flat drawing shows.
     expect(host.querySelector('.bmp-stage').classList.contains('solid')).toBe(false)
+    // At rest the body is not turning, so the flat drawing (the one taps reach) is the one on screen.
+    expect(host.querySelector('.bmp-stage').hasAttribute('data-turning')).toBe(false)
   })
 
 })

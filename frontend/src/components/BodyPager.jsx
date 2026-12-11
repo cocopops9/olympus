@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { levelsOf } from '../lib/muscles.js'
 import { t } from '../lib/i18n.js'
-import { BACK, FRONT, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
+import { BACK, FRONT, angleForSide, atRest, dragDegrees, restAngle, sideFor, sideOfAngle, turnHintDue, withBodyTurned, withTurnHintShown } from '../lib/body-side.js'
 import { View, useBodyPaths } from './BodyMap.jsx'
 import { cardAxis } from './SwipeCards.jsx'
 import { MARGIN, createBodyGL, maskOf, padEdges, rasterise, rgbOf } from './body-gl.js'
@@ -20,13 +20,15 @@ import { Segmented } from './ui.jsx'
 // (the visible, accessible way) and choosing a muscle the current side cannot show turn it the
 // same way.
 //
-// The body is a solid (lib/body-mesh.js): the drawing's outline inflated into rounded limbs, torso
-// and head with real side walls, drawn with WebGL (components/body-gl.js) with the muscle drawing on
-// its front and back surfaces and lit from the upper left, so turning it shows its thickness and the
-// shading moves over it. (Before this: strips curved round ellipses, which read as two shells held
-// apart, and before that an extruded silhouette, which read as cardboard.) Facing the viewer the
-// solid's front lands on the flat drawing, which stays underneath, invisible, and takes the taps,
-// the keyboard and the screen reader. Where WebGL is missing, the flat drawing is shown and turns
+// At rest the body is the original flat drawing, seen and tapped as it is. While it turns, a solid
+// takes its place (lib/body-mesh.js: the drawing's outline inflated into rounded limbs, torso and
+// head with real side walls, drawn with WebGL in components/body-gl.js) wearing the same drawing,
+// unlit: facing the viewer it is the flat drawing pixel for pixel, and only the surfaces turning
+// away darken, in proportion to how far the body has turned, so the thickness shows without
+// restyling the figure. (The person asked for the original look with volume: a lit, glossy solid
+// read as a different, fancier drawing; strips on ellipses read as two shells; an extruded
+// silhouette as cardboard.) Back at rest the flat drawing returns, so taps, the keyboard and the
+// screen reader always act on what is on screen. Where WebGL is missing, the flat drawing turns
 // as a flat figure. It stands on a lit turntable ring that turns with it.
 //
 // The same body stands in Stats > Muscles > Muscle balance (views/Stats.jsx), shaded by sets,
@@ -118,7 +120,14 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
   const theme = useStore(s => s.S.theme)
   const accent = useStore(s => s.S.accent)
 
-  const draw = deg => { shown.current = deg; const r = glRef.current; if (r && r.ready) r.draw(deg) }
+  // The solid shows only while the body is off a rest angle; at rest the flat drawing is the body.
+  const draw = deg => {
+    shown.current = deg
+    const r = glRef.current
+    if (r && r.ready) r.draw(deg)
+    // An attribute React does not render, so a re-render mid-turn does not clear it.
+    stageRef.current?.toggleAttribute('data-turning', !atRest(deg))
+  }
   const stopMotion = () => { cancelAnimationFrame(motion.current.frame); motion.current = { frame: 0 } }
   const animateTo = (to, ms = SETTLE_MS, curve = settleCurve) => {
     stopMotion()
@@ -204,6 +213,8 @@ export default function BodyPager({ load = {}, thresholds, body = 'male', select
       const reach = Math.round(6 * scale)
       renderer.setTexture(0, padEdges(f, ff, reach))
       renderer.setTexture(1, padEdges(b, bf, reach))
+      renderer.setTexture(0, padEdges(ff, ff, reach), 1)
+      renderer.setTexture(1, padEdges(bf, bf, reach), 1)
       if (sil) renderer.setSkin(rgbOf(getComputedStyle(sil).fill))
       setSolid(true)
       draw(shown.current)

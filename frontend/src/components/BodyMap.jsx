@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MUSCLES, INERT, MUSCLE_NAME, levelsOf } from '../lib/muscles.js'
 import { t } from '../lib/i18n.js'
 
@@ -26,43 +26,22 @@ export function useBodyPaths() {
   return paths
 }
 
-// Relief: every muscle is drawn a second time on top with a radial gradient fitted to its own
-// bounding box (objectBoundingBox), lit from the upper left and falling into shadow at the far
-// edge, so each one reads as a rounded mass rather than a flat cut-out. The gradient carries only
-// white and black at low opacity, so the shade steps underneath (and the fatigue and strength
-// colours) keep their hue; the layer takes no pointer events, so taps still reach the muscle.
-// Lighting the whole figure as one shape was the other option, and was rejected for the reason the
-// turntable comment in BodyPager.jsx gives: a single extruded silhouette reads as cardboard.
-const RELIEF_STOPS = [
-  [0, '#fff', 0.34],
-  [0.3, '#fff', 0.08],
-  [0.58, '#000', 0],
-  [1, '#000', 0.42],
-]
-
-function Relief({ id }) {
-  return <radialGradient id={id} cx="0.4" cy="0.32" r="0.78" fx="0.3" fy="0.2">
-    {RELIEF_STOPS.map(([offset, color, opacity]) =>
-      <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />)}
-  </radialGradient>
-}
+// The drawing is flat on purpose: plain fills in the five shade steps with hairlines between muscles.
+// A per-muscle relief gradient was tried (PR #135) and taken out again: the person preferred the
+// original flat drawing, with depth coming only from the body turning (BodyPager.jsx).
 
 // `decor`: a copy drawn only to be seen and tapped (the turning body's strips, BodyPager.jsx): its
 // muscles still take a tap, but it is hidden from assistive technology and the keyboard, which use
 // the one accessible drawing beside it. `className` is added to the svg's own.
 export function View({ view, levels, onMuscle, selected, decor = false, className = '' }) {
-  // One gradient per drawing; React's ids carry characters url(#…) does not always accept.
-  const relief = 'bm-relief' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const activate = (event, slug) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
     if (event.key === ' ') event.preventDefault()
     onMuscle(slug)
   }
-  const drawn = [...INERT, ...MUSCLES]
   return (
     <svg className={'bm-v' + (className ? ' ' + className : '')} viewBox={view.vb}
       role={decor ? undefined : onMuscle ? 'group' : 'img'} aria-hidden={decor || undefined}>
-      <defs><Relief id={relief} /></defs>
       {INERT.map(slug => (view.p[slug] || []).map((d, i) =>
         <path key={slug + i} className="bm-sil" d={d} />))}
       {MUSCLES.map(slug => (view.p[slug] || []).map((d, i) =>
@@ -79,9 +58,6 @@ export function View({ view, levels, onMuscle, selected, decor = false, classNam
         >
           {!decor && <title>{t(MUSCLE_NAME[slug])}</title>}
         </path>))}
-      <g className="bm-relief" fill={`url(#${relief})`} aria-hidden="true">
-        {drawn.map(slug => (view.p[slug] || []).map((d, i) => <path key={slug + i} d={d} />))}
-      </g>
     </svg>
   )
 }
