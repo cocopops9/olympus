@@ -82,7 +82,31 @@ export const setVoiceHint = fn => { hintOf = typeof fn === 'function' ? fn : nul
 // it then waited for pauseMs (3.2 s, 4.2 s for a short one): in the function's log (2026-11-27) the
 // question went to Chiron 1.7 s and 2.9 s after its transcript was back. Pauses inside a turn are
 // mostly well under a second; 1.5 s is the assumption that keeps most of them.
-export const LISTEN = { pauseMs: 3200, earlyPauseMs: 4200, earlyMs: 2500, nothingMs: 9000, maxMs: 45000, calibrateMs: 350, specMs: 700, sentenceMs: 1000, heardMs: 1500, specMax: 3, floorMs: 3000 }
+//
+// The live transcript (2026-12-11). In the function's log of 2026-12-10, two of the four spoken
+// questions never reached Chiron: each made its three early requests (specMax) and then nothing,
+// the person giving up while the microphone still heard "voice" (a gym's music and noise pass the
+// loudness gate, so the long pause never came), and the words were shown only at the very end. So:
+// - while the person talks, the clip so far is written out every `liveMs` (Whisper only, a draft:
+//   api/voice.js) and shown at once, up to `liveMax` drafts a question;
+// - the end of a question no longer needs silence alone: when a transcript covering at least
+//   `stableMs` more of the clip than the one before it has the same words (two at least), nothing
+//   more was said, and the question ends with those words;
+// - the early requests on a pause (specMax) are counted apart from the drafts, so a long question
+//   still ends `heardMs` after its last word.
+// liveMs 2 s and liveMax 6: Groq's free Whisper allows 20 requests a minute, and a question of
+// 12 s then costs at most 6 drafts plus its pause requests. stableMs 1.2 s: more than the 0.7 s
+// pause after which an early request goes, less than heardMs.
+export const LISTEN = { pauseMs: 3200, earlyPauseMs: 4200, earlyMs: 2500, nothingMs: 9000, maxMs: 45000, calibrateMs: 350, specMs: 700, sentenceMs: 1000, heardMs: 1500, specMax: 4, floorMs: 3000, liveMs: 2000, liveMax: 6, stableMs: 1200 }
+
+/** The words of a transcript, for telling whether two say the same: no case, no punctuation. */
+export const wordsOf = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, ' ').split(/\s+/).filter(Boolean).join(' ')
+/**
+ * Whether `newer` (a transcript of the clip up to `newer.at`) shows that the person stopped after
+ * `older`: the same words, two at least, over at least `stableMs` more of the clip.
+ */
+export const settledOn = (older, newer, stableMs = LISTEN.stableMs) => !!older && !!newer && older.text != null && newer.text != null
+  && newer.at - older.at >= stableMs && saysEnough(newer.text) && wordsOf(older.text) === wordsOf(newer.text)
 
 /** The voice threshold over a room whose noise changes: `hear(level, now)` says whether it is voice. */
 export function voiceGate({ calibrateMs = LISTEN.calibrateMs, floorMs = LISTEN.floorMs, ratio = 2.2, least = 0.008, t0 = 0 } = {}) {
@@ -199,19 +223,34 @@ async function recordAndWrite({ onText, onEnd, onReady, onHeard, lang }) {
     const blob = wav || new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' })
     return blob.size < 1200 ? null : blob
   }
-  const transcribe = async blob => {
+  let asked = 0
+  // `why`: 'live' (a draft while the person talks), 'pause' (early, on a short silence) or 'final'.
+  // It and the timings go along so the server's log shows where a question's time went.
+  const transcribe = async (blob, why = 'final') => {
     const data = await blobToBase64(blob)
-    const r = await api('/api/voice/transcribe', { method: 'POST', body: JSON.stringify({ data, type: blob.type, lang, hint: (() => { try { return hintOf?.() || '' } catch { return '' } })() }), timeout: 25000 })
+    const meta = { why, n: ++asked, clipMs: lastVoice - firstVoice, quietMs: Date.now() - lastVoice }
+    const r = await api('/api/voice/transcribe', { method: 'POST', body: JSON.stringify({ data, type: blob.type, lang, hint: (() => { try { return hintOf?.() || '' } catch { return '' } })(), ...meta }), timeout: 25000 })
     return { text: r?.text || '', lang: r?.lang || '' }
   }
   // The early transcription: { at: the lastVoice it covers, text: null until it is back, promise }.
-  let spec = null, specs = 0
-  const startSpec = () => {
+  // `back`: the latest one whose text is back; `settled`: one that showed the person had stopped
+  // (settledOn), whose words end the question.
+  let spec = null, specs = 0, lives = 0, liveAt = 0, back = null, settled = null
+  const startSpec = why => {
     const blob = clipNow()
     if (!blob) return
-    specs++
+    if (why === 'live') { lives++; liveAt = Date.now() } else specs++
     const mine = { at: lastVoice, text: null, promise: null }
-    mine.promise = transcribe(blob).then(r => { mine.text = r.text; return r })
+    mine.promise = transcribe(blob, why).then(r => {
+      mine.text = r.text
+      if (!finished && !sent) {
+        if (settledOn(back, mine)) settled = mine
+        if (!back || mine.at >= back.at) back = mine
+        // Shown at once: the person sees the words come while still talking.
+        if (r.text) try { onText?.(r.text, false, '') } catch { /* the caller's own */ }
+      }
+      return r
+    })
     mine.promise.catch(() => { if (spec === mine) spec = null })
     spec = mine
   }
@@ -222,7 +261,7 @@ async function recordAndWrite({ onText, onEnd, onReady, onHeard, lang }) {
     release()
     if (cancelled || !spoke) return done('')
     // Nothing more was said since the early request went out: its text is the answer.
-    const early = spec && spec.at === lastVoice ? spec : null
+    const early = settled || (spec && spec.at === lastVoice ? spec : null)
     const blob = early ? null : clipNow()
     if (!early && !blob) return done('')
     try { onHeard?.() } catch { /* the caller's own */ }
@@ -244,7 +283,11 @@ async function recordAndWrite({ onText, onEnd, onReady, onHeard, lang }) {
       const pause = spoke && lastVoice - firstVoice < LISTEN.earlyMs ? LISTEN.earlyPauseMs : LISTEN.pauseMs
       if (spoke && now - lastVoice > pause) return stop()
       const quiet = now - lastVoice
-      if (spoke && !finished && !sent && quiet > LISTEN.specMs && specs < LISTEN.specMax && (!spec || spec.at !== lastVoice) && !specBusy()) startSpec()
+      if (settled) return stop()
+      if (spoke && !finished && !sent && !specBusy()) {
+        if (quiet > LISTEN.specMs && specs < LISTEN.specMax && (!spec || spec.at !== lastVoice)) startSpec('pause')
+        else if (quiet <= LISTEN.specMs && lives < LISTEN.liveMax && now - firstVoice >= LISTEN.liveMs && now - liveAt >= LISTEN.liveMs) startSpec('live')
+      }
       if (spoke && spec && spec.at === lastVoice && spec.text != null && ((quiet > LISTEN.sentenceMs && endsSentence(spec.text)) || (quiet > LISTEN.heardMs && saysEnough(spec.text)))) return stop()
       if (!spoke && now - t0 > LISTEN.nothingMs) return stop()
     } else if (now - t0 > 7000) return stop()

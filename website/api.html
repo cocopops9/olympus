@@ -4747,6 +4747,26 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="p-type">string</span>
     <span class="p-desc"></span>
   </div>
+  <div class="prow">
+    <span class="p-name">why</span>
+    <span class="p-type">&quot;live&quot; | &quot;pause&quot; | &quot;final&quot;</span>
+    <span class="p-desc">Why the phone sent the clip. <code>live</code>: a draft while the person still talks, Whisper only (no Gemini, no correction).</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">n</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Which request of the question this is (logged).</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">clipMs</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">Length of the voiced clip in ms (logged).</span>
+  </div>
+  <div class="prow">
+    <span class="p-name">quietMs</span>
+    <span class="p-type">integer</span>
+    <span class="p-desc">How long the person had been quiet when the clip left (logged).</span>
+  </div>
 </div>
     <p class="ep-h">Responses</p>
     <div class="ptab">

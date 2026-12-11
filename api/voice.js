@@ -90,7 +90,7 @@ export async function transcribe(input = {}, opts = {}) { return (await transcri
  * finding (spokenLang), '' when Whisper did not answer; the coach is told to answer in it, since
  * the app's own language is not always the one spoken (hercules.js answerIn).
  */
-export async function transcribeWithLang({ data, type, lang, hint } = {}, { key, baseUrl = 'https://api.groq.com/openai/v1', model = 'whisper-large-v3', fixModel = 'llama-3.3-70b-versatile', geminiKey = '', geminiModel = '', hearGraceMs = HEAR_GRACE_MS, fetchImpl = globalThis.fetch } = {}) {
+export async function transcribeWithLang({ data, type, lang, hint, draft = false } = {}, { key, baseUrl = 'https://api.groq.com/openai/v1', model = 'whisper-large-v3', fixModel = 'llama-3.3-70b-versatile', geminiKey = '', geminiModel = '', hearGraceMs = HEAR_GRACE_MS, fetchImpl = globalThis.fetch } = {}) {
   if (!key) throw new VoiceError(503, 'voice is not set up on this server', 'voice-off');
   const ext = extOf(type);
   if (!ext) throw new VoiceError(400, 'unknown recording format', 'clip-format');
@@ -111,7 +111,10 @@ export async function transcribeWithLang({ data, type, lang, hint } = {}, { key,
   const words = String(hint || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 500);
   // Gemini hears the same clip at the same time (it can use what a gym talk is about, which Whisper
   // cannot); its answer is the one used when it comes, Whisper's (corrected) when it does not.
-  const heard = geminiKey && GEMINI_HEARS.includes(ext) ? geminiHear({ data: String(data || '').replace(/^data:[^,]*,/, ''), mime: MIME[ext], lang: l, words }, { key: geminiKey, model: geminiModel, fetchImpl }).catch(() => null) : Promise.resolve(null);
+  // A draft (the phone's live transcript while the person is still talking, lib/voice.js) is
+  // Whisper's words alone: it is shown and replaced within a second or two, so it spends neither
+  // Gemini's quota nor a correction. The clip that ends the question is heard in full.
+  const heard = !draft && geminiKey && GEMINI_HEARS.includes(ext) ? geminiHear({ data: String(data || '').replace(/^data:[^,]*,/, ''), mime: MIME[ext], lang: l, words }, { key: geminiKey, model: geminiModel, fetchImpl }).catch(() => null) : Promise.resolve(null);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 20000);
   try {
@@ -130,6 +133,7 @@ export async function transcribeWithLang({ data, type, lang, hint } = {}, { key,
     // Whisper's well-known inventions over silence or noise.
     const invented = /^(\[.*\]|\(.*\)|thank you\.?|thanks for watching!?|grazie(?: a tutti)?\.?|sottotitoli .*|gracias\.?|merci\.?|you)$/i.test(text);
     if (looping(text)) console.error('transcribe: a loop of words dropped', text.slice(0, 120));
+    if (draft) return out(text && !invented && !looping(text) ? text : '');
     if (!text || invented || looping(text)) {
       // Whisper kept nothing, but the phone sends a clip only once it has heard a voice: Gemini,
       // hearing the same clip, is waited for (it gives up by itself, geminiHear) rather than the

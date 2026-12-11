@@ -2819,7 +2819,14 @@ const routes = {
     const me = socialUser(req, res); if (!me) return;
     const body = await readBody(req);
     const cfg = herculesConfig(process.env, 'chiron');
-    try { json(res, 200, await transcribeWithLang({ data: body.data, type: body.type, lang: body.lang, hint: body.hint }, { key: cfg.key, baseUrl: cfg.baseUrl, fixModel: String(process.env.VOICE_FIX_MODEL ?? 'llama-3.3-70b-versatile'), geminiKey: String(process.env.GEMINI_API_KEY || '').trim(), geminiModel: String(process.env.GEMINI_HEAR_MODEL || '').trim() })); }
+    const t0 = Date.now();
+    try {
+      const out = await transcribeWithLang({ data: body.data, type: body.type, lang: body.lang, hint: body.hint, draft: body.why === 'live' }, { key: cfg.key, baseUrl: cfg.baseUrl, fixModel: String(process.env.VOICE_FIX_MODEL ?? 'llama-3.3-70b-versatile'), geminiKey: String(process.env.GEMINI_API_KEY || '').trim(), geminiModel: String(process.env.GEMINI_HEAR_MODEL || '').trim() });
+      // Where the time of a spoken question goes, on the phone's side too (lib/voice.js sends why,
+      // how long the clip is and how long the person had been quiet when it left): one line a clip.
+      if (body.why) console.log('transcribe ' + String(body.why).slice(0, 8) + ' #' + (Number(body.n) || 0) + ': clip ' + ((Number(body.clipMs) || 0) / 1000).toFixed(1) + ' s, quiet ' + (Number(body.quietMs) || 0) + ' ms, server ' + (Date.now() - t0) + ' ms, ' + (out.text ? out.text.split(/\s+/).length : 0) + ' words');
+      json(res, 200, out);
+    }
     catch (e) { if (e instanceof VoiceError) return json(res, e.status, { error: e.message, code: e.code }); throw e; }
   },
   'POST /api/voice/speak': async (req, res) => {

@@ -201,3 +201,63 @@ describe('the end of a question in a room that gets louder', () => {
     expect(out.ended).toBe(false)
   })
 })
+
+describe('the live transcript', () => {
+  // Music in a gym passes the loudness gate: beats over a floor, never the long pause.
+  const talk = async ms => { for (let t = 0; t < ms; t += 550) { level = 0.08; await run(400); level = 0.004; await run(150) } }
+  const music = async ms => { for (let t = 0; t < ms; t += 200) { level = t % 400 ? 0.004 : 0.08; await run(200) } }
+  const startLive = async () => {
+    vi.resetModules()
+    const { listen, LISTEN } = await import('./voice.js')
+    const out = { drafts: [], finals: [], ended: false }
+    await listen({ onText: (t, final) => (final ? out.finals : out.drafts).push(t), onEnd: () => { out.ended = true }, lang: 'it-IT' })
+    return { out, LISTEN }
+  }
+
+  it('shows the words while the person is still talking, written out as drafts', async () => {
+    const words = ['Quanto', 'Quanto devo', 'Quanto devo riposare', 'Quanto devo riposare tra le serie']
+    reply = n => ({ text: words[Math.min(n - 1, words.length - 1)], lang: 'it' })
+    const { out, LISTEN } = await startLive()
+    level = 0.003
+    await run(LISTEN.calibrateMs + 100)
+    await talk(LISTEN.liveMs * 2 + 600)
+    expect(out.ended).toBe(false)
+    expect(calls.length).toBeGreaterThanOrEqual(2)
+    expect(calls.every(c => c.body.why === 'live')).toBe(true)
+    expect(out.drafts.slice(0, 2)).toEqual(['Quanto', 'Quanto devo'])
+    reply = () => ({ text: 'hello' })
+  })
+
+  it('ends a question in endless noise once the words stop changing, long before the limit', async () => {
+    reply = n => ({ text: n === 1 ? 'Quanto devo' : 'Quanto devo riposare?', lang: 'it' })
+    const { out, LISTEN } = await startLive()
+    level = 0.003
+    await run(LISTEN.calibrateMs + 100)
+    await music(12000)
+    expect(out.ended).toBe(true)
+    expect(out.finals).toEqual(['Quanto devo riposare?'])
+    expect(calls.length).toBeLessThanOrEqual(LISTEN.liveMax + LISTEN.specMax)
+    reply = () => ({ text: 'hello' })
+  })
+
+  it('a question whose words keep coming is not cut', async () => {
+    reply = n => ({ text: Array.from({ length: n + 1 }, (_, i) => 'parola' + i).join(' '), lang: 'it' })
+    const { out, LISTEN } = await startLive()
+    level = 0.003
+    await run(LISTEN.calibrateMs + 100)
+    await talk(LISTEN.liveMs * 4)
+    expect(out.ended).toBe(false)
+    reply = () => ({ text: 'hello' })
+  })
+
+  it('settles only on the same words, two at least, over enough more of the clip', async () => {
+    const { settledOn, LISTEN } = await import('./voice.js')
+    const a = { at: 1000, text: 'Quanto devo riposare' }
+    expect(settledOn(a, { at: 1000 + LISTEN.stableMs, text: 'quanto devo riposare?' })).toBe(true)
+    expect(settledOn(a, { at: 1000 + LISTEN.stableMs - 1, text: 'Quanto devo riposare' })).toBe(false)
+    expect(settledOn(a, { at: 5000, text: 'Quanto devo riposare tra le serie' })).toBe(false)
+    expect(settledOn({ at: 0, text: 'Panca' }, { at: 5000, text: 'Panca' })).toBe(false)
+    expect(settledOn(null, a)).toBe(false)
+    expect(settledOn({ at: 0, text: null }, a)).toBe(false)
+  })
+})
