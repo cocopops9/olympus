@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import paths from './body-paths.js'
-import { BACK, FRONT, HINT_OPENS, angleForSide, dragDegrees, restAngle, sideFor, sideOfAngle, sidesOf, turnHintDue, turnRadius, withBodyTurned, withTurnHintShown } from './body-side.js'
+import { BACK, FRONT, HINT_OPENS, angleForSide, atRest, dragDegrees, restAngle, sideFor, sideOfAngle, sidesOf, turnHintDue, turnRadius, withBodyTurned, withTurnHintShown } from './body-side.js'
 
 describe('body sides', () => {
   for (const body of ['male', 'female']) {
@@ -55,6 +55,15 @@ describe('turning the body', () => {
     expect(angleForSide(-180, FRONT)).toBe(0)
     expect(angleForSide(-150, BACK)).toBe(-180)    // part-way round: finishes the way it was going
     expect(angleForSide(360, BACK)).toBe(540)
+  })
+})
+
+describe('when the body is at rest', () => {
+  it('is at rest on every multiple of 180 degrees, either way round, and within a quarter degree of one', () => {
+    for (const angle of [0, 180, -180, 360, 540, -720, 0.2, 179.8, -360.2]) expect(atRest(angle)).toBe(true)
+  })
+  it('is turning anywhere else, including the settle overshooting past a side', () => {
+    for (const angle of [0.3, 1, 45, 90, 135, 179.5, 182, -2, 361]) expect(atRest(angle)).toBe(false)
   })
 })
 

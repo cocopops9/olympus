@@ -49,6 +49,14 @@ export function restAngle(angle, degPerMs = 0) {
   return Math.round((angle + carry) / 180) * 180
 }
 
+// Within this many degrees of a multiple of 180 the body counts as at rest, and the flat drawing
+// shows instead of the turning solid (components/BodyPager.jsx): under a pixel of turn at the edge of
+// a 300 px wide figure (150 px * sin 0.25 deg = 0.65 px), so the swap does not show.
+export const REST_EPS = 0.25
+
+/** Whether the body drawn at `angle` degrees is at rest (front or back squarely facing the viewer). */
+export const atRest = angle => Math.abs(angle - Math.round(angle / 180) * 180) < REST_EPS
+
 /** The rest angle nearest `from` that shows `side`, so a tap on Front | Back turns the short way. */
 export function angleForSide(from, side) {
   const base = Math.round(from / 180) * 180
