@@ -395,3 +395,18 @@ test('Whisper keeping nothing of a clip with a voice in it does not drop the que
   assert.equal(await transcribe({ data: clip, type: 'audio/webm', lang: 'en' }, { key: 'k', geminiKey: 'g', fetchImpl: invented }), '');
   assert.ok(Date.now() - t0 < 1000);
 });
+
+test('a live draft is Whisper\'s words alone: no Gemini, no correction, and an invention reads as nothing', async () => {
+  _clearHearResting();
+  const calls = [];
+  let said = 'quanto devo riposare';
+  const fetchImpl = async url => {
+    calls.push(url);
+    if (url.includes('/audio/transcriptions')) return { ok: true, json: async () => ({ text: said, language: 'italian' }) };
+    throw new Error('not for a draft: ' + url);
+  };
+  assert.deepEqual(await transcribeWithLang({ data: clip, type: 'audio/wav', lang: 'it', draft: true }, { key: 'k', geminiKey: 'g', fetchImpl }), { text: 'quanto devo riposare', lang: 'it' });
+  said = 'Grazie.';
+  assert.deepEqual(await transcribeWithLang({ data: clip, type: 'audio/wav', lang: 'it', draft: true }, { key: 'k', geminiKey: 'g', fetchImpl }), { text: '', lang: '' });
+  assert.equal(calls.every(u => u.includes('/audio/transcriptions')), true);
+});

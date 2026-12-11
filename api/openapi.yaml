@@ -3762,6 +3762,10 @@ paths:
                 data: { type: string, description: Base64 audio, about 1.5 MB at most. }
                 type: { type: string, example: audio/webm }
                 lang: { type: string, example: it-IT }
+                why: { type: string, enum: [live, pause, final], description: 'Why the phone sent the clip. `live`: a draft while the person still talks, Whisper only (no Gemini, no correction).' }
+                n: { type: integer, description: Which request of the question this is (logged). }
+                clipMs: { type: integer, description: Length of the voiced clip in ms (logged). }
+                quietMs: { type: integer, description: How long the person had been quiet when the clip left (logged). }
       responses:
         '200': { description: '`{ text, lang }`: `text` empty when nothing was said; `lang` the app language code Whisper heard it in, empty when unknown.' }
         '400': { description: An empty clip or an unknown format. }
