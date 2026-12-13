@@ -7,7 +7,7 @@ import { t } from '../lib/i18n.js'
 import { deviceId } from '../lib/push.js'
 import { MOBILE } from '../lib/mobile.js'
 import { armRestAlert, bindNativeRest, disarmRestAlert, holdRestAlert, toneNative } from '../lib/rest-alert.js'
-import { restEndOnPage } from '../lib/rest-end.js'
+import { holdEndOnPage, restEndOnPage } from '../lib/rest-end.js'
 import { useStore } from './useStore.js'
 import { REST_MAX } from '../lib/duration.js'
 import { accentValue } from '../lib/accent.js'
@@ -34,6 +34,18 @@ const bookRestEnd = (endsAt, totalSec, kind) => {
       const tm = useUI.getState().timer
       if (!ok && !switching && tm && !tm.paused && !tm.ready && tm.endsAt === endsAt) pushRestTimer(Math.max(1, Math.round((endsAt - Date.now()) / 1000)))
     })
+}
+
+// The end of a hold (a timed set: a plank, a run's segment), booked in the Android app with the
+// same alarm and countdown as a rest. Its end used to be the page's alone, and with the screen off
+// or the app away the page does not run, so a 20-minute run ended in silence. The two never run
+// together, so they share the one alarm. No buttons on its countdown: they would change a rest.
+// Nothing on the web, where the server's push says "rest over" and a hold has no push.
+const bookHoldEnd = (endsAt, totalSec, label) => {
+  if (!MOBILE) return
+  const { S } = useStore.getState()
+  const title = label ? `${label} · ${t('Done')}` : t('Done')
+  armRestAlert(endsAt, { title, countdownTitle: label || t('Time'), totalSec, accent: accentValue(S), sound: !!S.sound, classic: restSoundOf(S) === 'classic', tone: restSoundOf(S), vibrate: S.vibrate !== false, alarmBuzz: S.vibrate !== false && !!S.vibrateOnSilent, controls: false })
 }
 
 const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window
@@ -110,16 +122,22 @@ const runWork = (set, get) => {
     const { S: st } = useStore.getState()
     const snd = st.sound, endSound = restSoundOf(st)
     if (left <= 0) {
-      if (seenLive && !wk.alerted) {
-        endTone(snd, endSound)
+      // The end: see holdEndOnPage for who rings it and when the native alarm is called off.
+      // `alerted`: overtime ran on past an end that has had its turn already.
+      const end = wk.alerted ? null : holdEndOnPage({ seenLive, visible: !document.hidden, lateMs: Date.now() - wk.endsAt, mobile: MOBILE })
+      if (end?.disarm) disarmRestAlert()
+      if (end?.play) {
+        endTone(snd, endSound, wk.endsAt)
         alertBuzz([200, 100, 200]); get().flashTimer()
-      }
+      } else if (end?.handOver && snd) toneNative(endSound === true ? 'classic' : endSound, wk.endsAt)
       if (wk.overtime && left > -MAX_WORK_OVERTIME_SEC) { set({ work: { ...wk, left, alerted: true } }); return }
       const done = workDone || ownerDone(wk)
-      get().stopWork()
+      // Not stopWork's disarm: hidden, the alarm is what rings this end, and this tick can come
+      // half a second before it. On screen it was called off above.
+      get().stopWork({ keepAlarm: true })
       // `chimed` tells the set's own tick that this end has already sounded and buzzed — not
       // so when overtime ran out, whose end chime played when the target was reached.
-      if (done) done(wk.total - left, { chimed: seenLive && !wk.alerted })
+      if (done) done(wk.total - left, { chimed: !!end?.play })
       return
     }
     if (left <= 3) beep(snd, 660, 0.1)
@@ -381,7 +399,9 @@ export const useUI = create((set, get) => ({
     stopRestTicking()
     // Skip, Dismiss, a rest replacing this one and "rest off" all take the native alarm and
     // its notifications down with it, or the alert fires after the user already moved on.
-    disarmRestAlert()
+    // Not while a hold runs: there is no rest then (the two never run together), and the alarm
+    // is the hold's (bookHoldEnd), which a stray stopRest must not call off.
+    if (!get().work || get().timer) disarmRestAlert()
     if (get().timer) cancelPushRestTimer()
     set({ timer: null })
   },
@@ -407,6 +427,7 @@ export const useUI = create((set, get) => ({
     workDone = onDone
     pageHiddenAt = document.hidden ? Date.now() : null   // see startRest: a stale hide is not a catch-up
     set({ work: { left: total, total, endsAt, label, overtime: useStore.getState().S.timedSetOvertime === true, ...(owner ? { owner } : {}) } })
+    bookHoldEnd(endsAt, total, label)
     runWork(set, get)
   },
   // The workout screen, back on a hold restored after a reload: `make(work)` gives it the handler
@@ -445,9 +466,12 @@ export const useUI = create((set, get) => ({
     // for what it is: you pressed Done, so you held it, however briefly.)
     if (done && elapsed >= 2) done(elapsed, { abandoned: true })
   },
-  // Abandon without logging anything.
-  stopWork() {
+  // Abandon without logging anything. A hold that stops before its end (Done, a rest displacing it,
+  // the workout discarded) takes its native alarm down with it, or that would ring later for a
+  // hold already over. `keepAlarm`: the hold's own end, which that alarm is there to ring.
+  stopWork({ keepAlarm = false } = {}) {
     stopWorkTicking()
+    if (get().work && !keepAlarm) disarmRestAlert()
     workDone = null
     set({ work: null })
   }
@@ -530,6 +554,9 @@ export function restoreWork(now = Date.now()) {
   }
   pageHiddenAt = typeof document !== 'undefined' && document.hidden ? now : null
   useUI.setState({ work: { ...wk, left, ...(left <= 0 ? { alerted: true } : {}) } })
+  // As for a rest: the countdown lived in the app's process and may be gone with it. The alarm
+  // has a fixed id, so this replaces the old booking rather than adding a second.
+  if (left > 0) bookHoldEnd(saved.endsAt, total, wk.label)
   runWork(useUI.setState, useUI.getState)
   return true
 }

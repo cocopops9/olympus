@@ -29,7 +29,7 @@ export function accentColors(key) {
   return { accent: argb(accent), ink: argb(ink) }
 }
 
-export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, now = Date.now() } = {}) {
+export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, controls = true, now = Date.now() } = {}) {
   if (typeof at !== 'number' || !(at > now)) return null
   // Settings → Sound (#306): one of lib/sound.js REST_SOUNDS; without one, `classic` decides, as before.
   const kind = Object.hasOwn(REST_SOUNDS, tone) ? tone : classic === true ? 'classic' : 'chime'
@@ -61,6 +61,9 @@ export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, so
     // silent mode lets through, instead of through the notification channel, which it mutes.
     alarmBuzz: !!vibrate && !!alarmBuzz,
     localOnly: false,
+    // The rest's Pause, ±15 s and Skip on the countdown. A timed set's end (a plank, a run's
+    // segment) books the same alarm without them: they would change a rest, not the hold.
+    controls: controls !== false,
     visibility: 'public',
     importance: 'high',
   }
@@ -95,7 +98,7 @@ const restPlugin = () => pluginP || (pluginP = (async () => {
 export function armRestAlert(at, opts = {}) {
   if (!MOBILE) return Promise.resolve(false)
   const mine = ++token
-  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz })
+  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz, controls: opts.controls !== false })
   if (!alert) return Promise.resolve(false)
   // Outside the chain and never awaited: the alarm, its tone and the alarm buzz do not need the
   // notification permission, and a dialog left open while the phone is put away must not hold
@@ -237,6 +240,7 @@ async function deliver(alert) {
     localOnly: alert.localOnly,
     countdownTitle: alert.countdownTitle,
     totalMs: alert.totalMs,
+    controls: alert.controls,
     pause: alert.pause,
     resume: alert.resume,
     minus: alert.minus,

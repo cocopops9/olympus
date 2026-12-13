@@ -74,7 +74,7 @@ public final class RestAlert {
      */
     public static void schedule(Context ctx, long at, int id, String title, boolean sound, String tone, boolean vibrate,
                                 boolean alarmBuzz, String channelId, String visibility, String importance,
-                                boolean localOnly, String countdownTitle, long totalMs) {
+                                boolean localOnly, String countdownTitle, long totalMs, boolean controls) {
         alarmBuzz = vibrate && alarmBuzz;
         channelId = channelFor(channelId, vibrate);
         Intent intent = alarmIntent(ctx);
@@ -111,7 +111,7 @@ public final class RestAlert {
         lastVibrate = vibrate;
         lastAlarmBuzz = alarmBuzz;
         lastChannel = channelId;
-        startCountdown(ctx, at, totalMs, countdownTitle);
+        startCountdown(ctx, at, totalMs, countdownTitle, controls);
     }
 
     public static void setAccentColor(int accent, int ink) {
@@ -400,8 +400,13 @@ public final class RestAlert {
         am.cancel(pi);
     }
 
-    static void startCountdown(Context ctx, long endsAt, long totalMs, String title) {
+    /**
+     * `controls`: the rest's Pause, -15 s, +15 s and Skip. A timed set's countdown (a plank, a
+     * run's segment) goes without them: they change a rest, and the app's hold has none of them.
+     */
+    static void startCountdown(Context ctx, long endsAt, long totalMs, String title, boolean controls) {
         Intent i = new Intent(ctx, RestTimerService.class);
+        i.putExtra("controls", controls);
         i.putExtra("endsAt", endsAt);
         i.putExtra("totalMs", totalMs);
         i.putExtra("title", title == null || title.isEmpty() ? "Rest" : title);
@@ -432,7 +437,7 @@ public final class RestAlert {
      * the same time three times next to the bar.
      */
     @SuppressWarnings("deprecation")
-    static Notification countdownNotification(Context ctx, long leftMs, long totalMs, boolean paused,
+    static Notification countdownNotification(Context ctx, long leftMs, long totalMs, boolean paused, boolean controls,
                                               String pause, String resume, String minus, String plus, String skip,
                                               int accent, int ink) {
         int max = (int) Math.max(1, Math.round(totalMs / 1000.0));
@@ -466,7 +471,7 @@ public final class RestAlert {
                 .setLocalOnly(true);
         if (Build.VERSION.SDK_INT >= 24) {
             b.setCustomContentView(compact);
-            b.setCustomBigContentView(expanded);
+            if (controls) b.setCustomBigContentView(expanded);
             b.setStyle(new Notification.DecoratedCustomViewStyle());
         } else {
             b.setContentTitle(clock);
