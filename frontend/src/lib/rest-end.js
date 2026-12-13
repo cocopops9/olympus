@@ -21,3 +21,15 @@ export function restEndOnPage({ seenLive, visible, lateMs, mobile }) {
     disarm: !!mobile && !!visible,
   }
 }
+
+// The end of a hold (a timed set: a plank, a run's segment) as the page reaches it. Booked with the
+// same native alarm as a rest, so in the app the end rings with the phone locked or the app away.
+// Everything restEndOnPage decides, plus one case of its own:
+//  - handOver: in the app, a timely end reached with the page hidden. The hold's own end is the
+//    alarm's to ring, but reaching it ticks the set, and the rest that follows books the one alarm
+//    slot again, replacing an end that may be due within the second. The page asks the native side
+//    for the tone instead, which rings each end once, so an end its alarm has rung stays quiet.
+export function holdEndOnPage({ seenLive, visible, lateMs, mobile }) {
+  const onPage = restEndOnPage({ seenLive, visible, lateMs, mobile })
+  return { ...onPage, handOver: !onPage.play && !!mobile && !visible && lateMs <= REST_END_LATE_MS }
+}

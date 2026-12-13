@@ -21,6 +21,8 @@ public class RestTimerService extends Service {
     private long pausedLeft;
     private boolean paused;
     private boolean running;
+    /** False for a timed set's countdown, which has no pause, +-15 s or skip (RestAlert.startCountdown). */
+    private boolean controls = true;
     private String pauseLabel = "Pause";
     private String resumeLabel = "Resume";
     private String minusLabel = "\u2212 15s";
@@ -96,6 +98,7 @@ public class RestTimerService extends Service {
         totalMs = passed > 0 ? passed : Math.max(1000, endsAt - System.currentTimeMillis());
         paused = false;
         running = true;
+        controls = intent.getBooleanExtra("controls", true);
         holdCpuUntilEnd();
         pauseLabel = text(intent, "pause", pauseLabel);
         resumeLabel = text(intent, "resume", resumeLabel);
@@ -228,7 +231,7 @@ public class RestTimerService extends Service {
         try {
             long left = paused ? pausedLeft : Math.max(0, endsAt - System.currentTimeMillis());
             Notification n = RestAlert.countdownNotification(
-                    this, left, totalMs, paused, pauseLabel, resumeLabel, minusLabel, plusLabel, skipLabel, accent, ink);
+                    this, left, totalMs, paused, controls, pauseLabel, resumeLabel, minusLabel, plusLabel, skipLabel, accent, ink);
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(RestAlert.COUNTDOWN_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             } else {

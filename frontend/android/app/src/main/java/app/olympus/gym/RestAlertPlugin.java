@@ -93,7 +93,10 @@ public class RestAlertPlugin extends Plugin {
                 call.getString("importance", "high"),
                 Boolean.TRUE.equals(call.getBoolean("localOnly", Boolean.FALSE)),
                 call.getString("countdownTitle", "Rest"),
-                number(call, "totalMs", 0)
+                number(call, "totalMs", 0),
+                // A timed set's end (a plank, a run's segment) books this alarm too, without the
+                // rest's buttons on its countdown.
+                !Boolean.FALSE.equals(call.getBoolean("controls", Boolean.TRUE))
         );
         call.resolve();
     }
