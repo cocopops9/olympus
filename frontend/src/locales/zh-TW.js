@@ -3947,7 +3947,7 @@ export default {
   'What you type on a barbell set.': '槓鈴組裡你輸入的數字。',
   'With bar': '含槓',
   'Plates only': '僅槓片',
-  'You log the plates only: volume and the 1RM add this bar.': '你只記錄槓片：訓練量和 1RM 會加上這根槓。',
+  'You log the plates only: volume, records and the 1RM add this bar.': '你只記錄槓片：訓練量、紀錄和 1RM 會加上這根槓。',
   "Elite+": "菁英+",
   "Elite+: competition level": "菁英+：競賽水準",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}：依你的性別、年齡和體重（{2}），這是競賽水準的表現，也就是力量項目參賽選手的水準。",

@@ -7,7 +7,8 @@
 //   rm      the best estimated one-rep max (lib/onerm.js, the formula chosen in Settings);
 //   volume  the most weight moved in the exercise in one session (load x reps of its work sets,
 //           body weight and bar included where they move: lib/lifted-load.js).
-//   (rm reads the load moved too; weight stays the logged number, so a heavier body is no record.)
+//   (rm reads the load moved too; weight adds the bar under plates logged alone but not the
+//   body, so a heavier body is no record.)
 // An exercise done for the first time sets one record: its weight is the heaviest it has ever been
 // lifted, which is what the finish already calls a PR (sheets.jsx: beatsWeight against nothing).
 // Until 2026-11-26 a first time set none here, so a first session showed no medal however heavy
@@ -18,6 +19,7 @@ import { betterWeight, beatsWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
 import { isWarmupRow } from './workout-model.js'
+import { withBar } from './lifted-load.js'
 
 export const RECORD_KINDS = ['weight', 'rm', 'volume']
 
@@ -37,7 +39,8 @@ export function recordsOf(S, entry, session = S?.active) {
   const out = []
   const work = (entry.sets || []).filter(s => s && s.done && !isWarmupRow(s))
   if (!work.length) return out
-  const loads = work.map(s => Number(s.w)).filter(w => w > 0)
+  // The weight with the bar under the plates (bestWeightFor reads history the same way).
+  const loads = withBar(S, { ...entry, sets: work }).sets.map(s => Number(s.w)).filter(w => w > 0)
   if (loads.length) {
     const best = bestWeightFor(S, entry.id, entryDbLoad(entry))
     const mx = loads.reduce((a, b) => betterWeight(entry.id, a, b))

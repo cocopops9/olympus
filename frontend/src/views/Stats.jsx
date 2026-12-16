@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted, isSport } from '../lib/exercises.js'
+import { withBar } from '../lib/lifted-load.js'
 import { lastBW, streakWeeks, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt } from '../lib/history.js'
 import { fmtNum, fmtDur, fmtDate, fmtVol, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
@@ -661,7 +662,8 @@ export default function Stats({ embedded = false } = {}) {
     const mode = entries.at(-1)?.mode || null
     const sameMode = entries.filter(item => item.mode === mode)
     const best = mode === 'reps' ? sameMode.reduce((value, item) => {
-      const candidate = bestWeightForEntry(item.entry)
+      // With the bar under plates logged alone (lib/lifted-load.js withBar), as every record.
+      const candidate = bestWeightForEntry(withBar(S, item.entry))
       if (!(candidate > 0)) return value
       return value > 0 ? betterWeight(id, value, candidate) : candidate
     }, 0) : 0

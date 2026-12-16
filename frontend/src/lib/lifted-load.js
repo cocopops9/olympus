@@ -11,11 +11,13 @@
 //
 //   Barbells logged as plates: a profile can say it logs only the plates on a bar
 //   (S.barLog === 'plates', Settings). The bar it is set up with (bar.js barWeightFor: the
-//   exercise's own, else the bar type's default) is then part of every set.
+//   exercise's own, else the bar type's default) is then part of every set. Each finished
+//   entry keeps the bar it was lifted on (entry.bar, stampBar), so a session on a 10 kg bar and
+//   one on a 30 kg bar are told apart and a later change of the setting leaves the past alone.
 //
 // Volume and the one-rep max are about what moved, so they read sets through here. The weight
-// record and progression keep reading the logged number: they compare a lift with itself, and a
-// heavier body is not a stronger pull-up.
+// record reads the bar too (withBar), but not the body: a heavier body is not a stronger pull-up.
+// Progression and the prefilled weight keep the logged number, which is what goes on the bar.
 //
 // The body weight of a session is the weigh-in stamped on it when there is one, else the last
 // weigh-in on or before its day, else the first one after it (body mass moves by a few percent
@@ -100,11 +102,53 @@ export function loadFnFor(S, entry, bw) {
     if (isAssisted(entry)) return w => Math.max(0, bw - w)
     return w => bw + w
   }
-  if (barLoggedAsPlates(S) && usesBar(entry?.id)) {
-    const bar = barWeightFor(S, entry.id) || 0
-    if (bar > 0) return w => w + bar
-  }
+  const bar = barUnder(S, entry)
+  if (bar > 0) return w => w + bar
   return null
+}
+
+/**
+ * The bar to add to every logged weight of `entry`: 0 unless its weights are plates only.
+ *
+ * A finished entry carries the bar it was lifted on (`entry.bar`, stamped at the finish by
+ * stampBar): 20 kg of plates on a 10 kg bar and on a 30 kg bar are different lifts, and a bar
+ * changed in the settings next month must not rewrite what this session moved. An entry without
+ * the stamp (a session still running, or one saved before stamps existed) is read with the
+ * profile's settings as they are now.
+ */
+export function barUnder(S, entry) {
+  if (!usesBar(entry?.id)) return 0
+  const own = entry.bar
+  if (typeof own === 'number' && Number.isFinite(own) && own >= 0) return own
+  return barLoggedAsPlates(S) ? (barWeightFor(S, entry.id) || 0) : 0
+}
+
+/**
+ * `entry` with the bar it was stamped with at the finish: the profile's bar for it when this
+ * profile logs plates only, else the entry unchanged (its weights already are the total).
+ */
+export function stampBar(S, entry) {
+  if (!entry || !usesBar(entry.id) || !barLoggedAsPlates(S)) return entry
+  if (typeof entry.bar === 'number' && Number.isFinite(entry.bar) && entry.bar >= 0) return entry
+  return { ...entry, bar: barWeightFor(S, entry.id) || 0 }
+}
+
+/**
+ * `entry` with the bar added to every weight, and nothing else: what the weight record compares.
+ * Body weight stays out of it (a heavier body is not a heavier pull-up), the bar does not: the
+ * bar is lifted on every rep, and 20 kg of plates on a 30 kg bar is a heavier set than on a 10 kg
+ * one. A set logged at 0 is the empty bar.
+ */
+export function withBar(S, entry) {
+  const bar = barUnder(S, entry)
+  if (!(bar > 0) || !Array.isArray(entry?.sets)) return entry
+  const f = w => w + bar
+  return {
+    ...entry,
+    sets: entry.sets.map(s => (isSideSet(s)
+      ? { ...mapRow(s, f), sides: { L: mapRow(s.sides.L, f), R: mapRow(s.sides.R, f) } }
+      : mapRow(s, f))),
+  }
 }
 
 const num = v => Number(v) || 0
@@ -138,4 +182,22 @@ export function loadedWorkout(S, w) {
     return out
   })
   return changed ? { ...w, entries } : w
+}
+
+/**
+ * Writes on every saved entry that has no bar stamp yet the bar it is read with now (barUnder):
+ * the bar setting under plates logged alone, 0 when the profile logs the total. Called just
+ * before a bar setting or the plates-only switch changes, so the change reaches the sessions to
+ * come and leaves what the past ones moved as it was. `exId` limits it to one exercise.
+ * Mutates `S.workouts` in place (a store update draft).
+ */
+export function freezeBars(S, exId = null) {
+  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+    if (!Array.isArray(w?.entries)) continue
+    w.entries.forEach((e, i) => {
+      if (!e || (exId != null && e.id !== exId) || !usesBar(e.id)) return
+      if (typeof e.bar === 'number' && Number.isFinite(e.bar) && e.bar >= 0) return
+      w.entries[i] = { ...e, bar: barUnder(S, e) }
+    })
+  }
 }

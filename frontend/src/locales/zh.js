@@ -3954,7 +3954,7 @@ export default {
   'What you type on a barbell set.': '杠铃组里你输入的数字。',
   'With bar': '含杠',
   'Plates only': '仅杠片',
-  'You log the plates only: volume and the 1RM add this bar.': '你只记录杠片：容量和 1RM 会加上这根杠。',
+  'You log the plates only: volume, records and the 1RM add this bar.': '你只记录杠片：容量、纪录和 1RM 会加上这根杠。',
   "Elite+": "精英+",
   "Elite+: competition level": "精英+：竞赛水平",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}：按你的性别、年龄和体重（{2}），这是竞赛水平的表现，即力量项目参赛运动员的水平。",

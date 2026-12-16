@@ -3965,7 +3965,7 @@ export default {
   'What you type on a barbell set.': 'สิ่งที่คุณพิมพ์ในเซ็ตบาร์เบล',
   'With bar': 'รวมบาร์',
   'Plates only': 'เฉพาะแผ่นน้ำหนัก',
-  'You log the plates only: volume and the 1RM add this bar.': 'คุณบันทึกเฉพาะแผ่นน้ำหนัก: วอลุ่มและ 1RM จะบวกบาร์นี้',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'คุณบันทึกเฉพาะแผ่นน้ำหนัก: วอลุ่ม สถิติ และ 1RM จะบวกบาร์นี้',
   "Elite+": "ระดับยอดเยี่ยม+",
   "Elite+: competition level": "ระดับยอดเยี่ยม+: ระดับแข่งขัน",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} ที่ {1}: สำหรับเพศ อายุ และน้ำหนักตัวของคุณ ({2}) นี่คือผลงานระดับแข่งขัน ระดับของนักกีฬาที่แข่งกีฬาด้านพละกำลัง",

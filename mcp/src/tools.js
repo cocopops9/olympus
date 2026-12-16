@@ -10,6 +10,7 @@ import {
   modeOf, workoutVolume, setsDone, effectiveRoutine, effectiveRoutineIds, lastEntryFor, workoutAt
 } from '../../frontend/src/lib/history.js'
 import { queueView, queueNext, pinState } from '../../frontend/src/lib/queue.js'
+import { loadedWorkout } from '../../frontend/src/lib/lifted-load.js'
 import { exOr, registerCustom, searchExercises, CATALOGUE } from '../../frontend/src/lib/exercises.js'
 import { isWarmupRow, isFailureSet } from '../../frontend/src/lib/workout-model.js'
 import {
@@ -91,7 +92,10 @@ function entryView(e, S) {
 // record. Without this the coach's PR and the athlete's PR silently disagree for the same exercise.
 function prTable(S, formula) {
   const byId = new Map()
-  for (const w of (S.workouts || [])) {
+  for (const w0 of (S.workouts || [])) {
+    // The load moved, as estimate_1rm for one exercise and the app's Stats read it: body weight
+    // on a pull-up, the bar under plates logged alone (frontend lib/lifted-load.js).
+    const w = loadedWorkout(S, w0)
     for (const e of (w.entries || [])) {
       const best = bestSetOf(e, formula)
       if (!best) continue
