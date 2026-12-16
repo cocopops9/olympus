@@ -3951,7 +3951,7 @@ export default {
   'What you type on a barbell set.': 'बारबेल सेट में आप क्या लिखते हैं।',
   'With bar': 'बार सहित',
   'Plates only': 'सिर्फ़ प्लेटें',
-  'You log the plates only: volume and the 1RM add this bar.': 'आप सिर्फ़ प्लेटें लिखते हैं: वॉल्यूम और 1RM इस बार को जोड़ते हैं।',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'आप सिर्फ़ प्लेटें लिखते हैं: वॉल्यूम, रिकॉर्ड और 1RM इस बार को जोड़ते हैं।',
   "Elite+": "एलीट+",
   "Elite+: competition level": "एलीट+: प्रतियोगिता स्तर",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1} पर {0}: आपके लिंग, उम्र और वज़न ({2}) के हिसाब से यह प्रतियोगिता स्तर का प्रदर्शन है, शक्ति खेलों में मुकाबला करने वाले एथलीटों का स्तर।",

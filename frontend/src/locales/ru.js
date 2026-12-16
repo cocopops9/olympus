@@ -3955,7 +3955,7 @@ export default {
   'What you type on a barbell set.': 'Что вы вводите в подходе со штангой.',
   'With bar': 'Со штангой',
   'Plates only': 'Только блины',
-  'You log the plates only: volume and the 1RM add this bar.': 'Вы записываете только блины: объём и 1ПМ добавляют этот гриф.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Вы записываете только блины: объём, рекорды и 1ПМ добавляют этот гриф.',
   "Elite+": "Элита+",
   "Elite+: competition level": "Элита+: соревновательный уровень",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: для вашего пола, возраста и веса ({2}) это результат соревновательного уровня, уровень спортсменов силовых видов спорта.",

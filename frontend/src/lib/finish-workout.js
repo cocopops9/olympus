@@ -89,6 +89,9 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
       // The superset the exercise was done in, so the history can show the pairing. Without it
       // the workout forgot at finish what it had been all session.
       ...(entry.sg ? { sg: entry.sg } : {}),
+      // The bar the plates were on (lib/lifted-load.js stampBar), kept when a saved workout is
+      // picked up again or edited.
+      ...(typeof entry.bar === 'number' && Number.isFinite(entry.bar) ? { bar: entry.bar } : {}),
       // The records it set during the session (lib/records.js), for the medals in the history.
       ...(Array.isArray(entry.rec) && entry.rec.length ? { rec: [...entry.rec] } : {}),
     }

@@ -3951,7 +3951,7 @@ export default {
   'What you type on a barbell set.': 'Co wpisujesz w serii ze sztangą.',
   'With bar': 'Ze sztangą',
   'Plates only': 'Same talerze',
-  'You log the plates only: volume and the 1RM add this bar.': 'Wpisujesz same talerze: objętość i 1RM doliczają ten gryf.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Wpisujesz same talerze: objętość, rekordy i 1RM doliczają ten gryf.',
   "Elite+": "Elita+",
   "Elite+: competition level": "Elita+: poziom zawodniczy",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} – {1}: przy twojej płci, wieku i masie ciała ({2}) to wynik na poziomie zawodów, poziom sportowców startujących w sportach siłowych.",

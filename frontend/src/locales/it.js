@@ -3951,7 +3951,7 @@ export default {
   'What you type on a barbell set.': 'Cosa scrivi in una serie col bilanciere.',
   'With bar': 'Con il bilanciere',
   'Plates only': 'Solo dischi',
-  'You log the plates only: volume and the 1RM add this bar.': 'Registri solo i dischi: volume e 1RM aggiungono questo bilanciere.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Registri solo i dischi: volume, record e 1RM aggiungono questo bilanciere.',
   "Elite+": "Elite+",
   "Elite+: competition level": "Elite+: livello da competizione",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} a {1}: per il tuo sesso, la tua età e il tuo peso corporeo ({2}), è una prestazione da competizione, il livello di chi gareggia negli sport di forza.",

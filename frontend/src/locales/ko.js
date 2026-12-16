@@ -3951,7 +3951,7 @@ export default {
   'What you type on a barbell set.': '바벨 세트에 입력하는 값.',
   'With bar': '바 포함',
   'Plates only': '원판만',
-  'You log the plates only: volume and the 1RM add this bar.': '원판만 기록합니다: 볼륨과 1RM에 이 바가 더해집니다.',
+  'You log the plates only: volume, records and the 1RM add this bar.': '원판만 기록합니다: 볼륨, 기록, 1RM에 이 바가 더해집니다.',
   "Elite+": "엘리트+",
   "Elite+: competition level": "엘리트+: 대회 수준",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} {1}: 성별, 나이, 체중({2})을 고려하면 대회 수준의 기록으로, 근력 종목 선수들의 수준입니다.",

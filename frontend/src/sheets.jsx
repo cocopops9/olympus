@@ -8,7 +8,7 @@ import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { volumeOfWorkout, lastEntryFor, streakWeeks, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/bar.js'
-import { barLoggedAsPlates } from './lib/lifted-load.js'
+import { barLoggedAsPlates, freezeBars, stampBar, withBar } from './lib/lifted-load.js'
 import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
 import { beep, vibrate, triumph } from './lib/sound.js'
@@ -858,7 +858,9 @@ function BarWeightEditor({ ex, cfg, extra }) {
   const setKind = k => update(s => {
     s.loadKind = withLoadKind(s.loadKind, ex.id, defaults.every(d => d === k) ? null : k)
   })
+  // The sessions already saved keep the bar they were lifted on (lib/lifted-load.js freezeBars).
   const setBar = v => update(s => {
+    freezeBars(s, ex.id)
     s.barWeights = s.barWeights || {}
     const n = Math.max(0, Math.round((v || 0) * 100) / 100)
     if (n > 0) s.barWeights[ex.id] = n; else delete s.barWeights[ex.id]
@@ -867,6 +869,7 @@ function BarWeightEditor({ ex, cfg, extra }) {
   // Smith carriage weighs nothing in your hands, so the plate math and the drop-set steps must
   // start from what you logged (issue #138). Clearing it goes back to the bar type's default.
   const setNoBar = on => update(s => {
+    freezeBars(s, ex.id)
     s.barWeights = s.barWeights || {}
     if (on) s.barWeights[ex.id] = 0; else delete s.barWeights[ex.id]
   })
@@ -891,7 +894,7 @@ function BarWeightEditor({ ex, cfg, extra }) {
         {noBar ? t('Plates are counted from 0. Turn this off for the default ({0}).', fmtNum(def) + ' ' + st.unit)
           : bar ? (explicit ? t('Set to 0 to go back to the default ({0}).', fmtNum(def) + ' ' + st.unit) : t('Default for this bar type.'))
             : t('The machine or sled itself, before any plate goes on. 0 if it is all plates.')}
-        {bar && !noBar && barLoggedAsPlates(st) ? ' ' + t('You log the plates only: volume and the 1RM add this bar.') : ''}
+        {bar && !noBar && barLoggedAsPlates(st) ? ' ' + t('You log the plates only: volume, records and the 1RM add this bar.') : ''}
         {extra ? ' ' + extra : ''}
       </div>
     </>}
@@ -3749,7 +3752,8 @@ function doFinishWorkout() {
   // it outdoes loses its own. It used to report none at all while the editor's Save awarded them
   // (QA 1.3.9). The confirmed weights are left alone either way.
   if (!past) A.entries.forEach(e => {
-    const loads = e.sets.filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(w => w > 0)
+    // The weight with the bar under plates logged alone, as the history is read (bestWeightFor).
+    const loads = withBar(st, { ...e, sets: e.sets.filter(s => s.done && !isWarmupRow(s)) }).sets.map(s => s.w).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
     const hist = recordHistory(histAll, sessionGym, e.id)
     // Held against history read the way this session logged a dumbbell weight (lib/dumbbells.js).
@@ -3764,6 +3768,9 @@ function doFinishWorkout() {
     prs,
     snapshotFor: e => isCustomEx(EXIDX[e.id]) ? exerciseMuscleSnapshot(EXIDX[e.id]) : null,
   })
+  // Each barbell entry keeps the bar its plates were on (lib/lifted-load.js stampBar), so its
+  // volume and records stay what they were when the bar setting changes later.
+  w.entries = w.entries.map(e => stampBar(st, e))
   w.vol = workoutVolume(w, st)
   // A workout nobody named is named after what it trained (lib/workout-title.js): the title the
   // session showed while it ran, worked out from the sets actually done.
@@ -3779,7 +3786,7 @@ function doFinishWorkout() {
       stampWorkout(w)
       const replaced = A.backfill.replaceId ? s.workouts.find(x => x.id === A.backfill.replaceId) : null
       const touched = [...new Set([...(replaced?.entries || []), ...w.entries].map(e => e?.id).filter(id => id != null))]
-      s.workouts = rebuildPrHistory(completeBackfill(s.workouts, A, w), touched, w)
+      s.workouts = rebuildPrHistory(completeBackfill(s.workouts, A, w), touched, w, s)
       shown = s.workouts.find(x => x === w || (w.id != null && x.id === w.id)) || w
       prs.push(...[...(shown.prs || [])])
     } else {

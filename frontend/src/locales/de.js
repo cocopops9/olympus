@@ -3971,7 +3971,7 @@ export default {
   'What you type on a barbell set.': 'Was du bei einem Langhantelsatz einträgst.',
   'With bar': 'Mit Stange',
   'Plates only': 'Nur Scheiben',
-  'You log the plates only: volume and the 1RM add this bar.': 'Du trägst nur die Scheiben ein: Volumen und 1RM rechnen diese Stange dazu.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Du trägst nur die Scheiben ein: Volumen, Rekorde und 1RM rechnen diese Stange dazu.',
   "Elite+": "Elite+",
   "Elite+: competition level": "Elite+: Wettkampfniveau",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} mit {1}: Für dein Geschlecht, Alter und Körpergewicht ({2}) ist das eine Leistung auf Wettkampfniveau, das Niveau von Athleten im Kraftsport.",

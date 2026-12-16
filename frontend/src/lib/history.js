@@ -5,7 +5,7 @@ import { fmtSpeed } from './speed.js'
 import { hasIncline, inclineFrom } from './incline.js'
 import { isCardio, isSport, EXIDX, isBodyweightEq, isAssisted, betterWeight } from './exercises.js'
 import { barWeightFor } from './bar.js'
-import { loadedWorkout, barLoggedAsPlates } from './lifted-load.js'
+import { loadedWorkout, barLoggedAsPlates, withBar } from './lifted-load.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
@@ -475,10 +475,11 @@ export function bestWeightFor(S, exId, as) {
   // every weight counts as logged, as it always did.
   const H = as ? historyAs(S, exId, as) : S
   // 0 means "nothing logged with a load yet" and must not win a min() for an assisted machine.
+  // The bar under plates logged alone is part of the weight (lib/lifted-load.js withBar).
   let best = 0
   H.workouts.forEach(w => w.entries.forEach(e => {
     if (e.id !== exId) return
-    const entryBest = bestWeightForEntry(e)
+    const entryBest = bestWeightForEntry(withBar(S, e))
     if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
   }))
   return best

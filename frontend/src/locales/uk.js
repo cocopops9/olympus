@@ -3948,7 +3948,7 @@ export default {
   'What you type on a barbell set.': 'Що ви вводите в підході зі штангою.',
   'With bar': 'Зі штангою',
   'Plates only': 'Лише млинці',
-  'You log the plates only: volume and the 1RM add this bar.': 'Ви записуєте лише млинці: обсяг і 1ПМ додають цей гриф.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Ви записуєте лише млинці: обсяг, рекорди і 1ПМ додають цей гриф.',
   "Elite+": "Еліта+",
   "Elite+: competition level": "Еліта+: змагальний рівень",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: для вашої статі, віку й ваги ({2}) це результат змагального рівня, рівень спортсменів силових видів спорту.",

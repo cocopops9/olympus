@@ -1,8 +1,10 @@
 // What a set moved, as volume, records and the 1RM read it (lib/lifted-load.js): body weight on a
 // pull-up or a dip, the bar under plates logged alone.
 import { describe, it, expect } from 'vitest'
-import { liftsBody, bodyweightOn, sessionBodyweight, loadedEntry } from './lifted-load.js'
-import { workoutVolume, volumeOfWorkout, barFloor } from './history.js'
+import { liftsBody, bodyweightOn, sessionBodyweight, loadedEntry, barUnder, stampBar, withBar, freezeBars } from './lifted-load.js'
+import { workoutVolume, volumeOfWorkout, barFloor, bestWeightFor } from './history.js'
+import { rebuildPrHistory } from './workout-date.js'
+import { buildCompletedWorkout } from './finish-workout.js'
 import { recordsOf, bestVolumeFor } from './records.js'
 import { e1rmSeries } from './onerm.js'
 import { exerciseHistory } from './exercise-history.js'
@@ -150,5 +152,57 @@ describe('plates logged alone on the bar', () => {
     const e = entry(BENCH, rows([60, 5]))
     expect(loadedEntry(P, e, 72).sets[0].w).toBe(80)
     expect(e.sets[0].w).toBe(60)
+  })
+})
+
+describe('the bar each session was lifted on', () => {
+  const CURL = '0031'                // barbell curl
+  const plates = (over = {}) => state({ barLog: 'plates', ...over })
+  const session = (d, bar, ...pairs) => ({ id: d, d, start: Date.parse(d), entries: [{ ...entry(CURL, rows(...pairs)), ...(bar == null ? {} : { bar }) }] })
+
+  it('the weight record counts the bar: 20 kg on a 30 kg bar beats 25 kg on a 10 kg bar', () => {
+    const S = plates({ workouts: [session('2026-12-01', 10, [25, 8])] })
+    expect(bestWeightFor(S, CURL)).toBe(35)
+    expect(recordsOf(S, { ...entry(CURL, rows([20, 8])), bar: 30 }, { d: '2026-12-08' })).toContain('weight')
+    // The same plates on the lighter bar again are no record.
+    expect(recordsOf(S, { ...entry(CURL, rows([25, 8])), bar: 10 }, { d: '2026-12-08' })).not.toContain('weight')
+  })
+  it('a running session without a stamp uses the bar set for the exercise', () => {
+    const S = plates({ barWeights: { [CURL]: 30 }, workouts: [session('2026-12-01', 10, [25, 8])] })
+    expect(barUnder(S, entry(CURL, []))).toBe(30)
+    expect(recordsOf(S, entry(CURL, rows([20, 8])), { d: '2026-12-08' })).toContain('weight')
+  })
+  it('body weight stays out of the weight record', () => {
+    const S = state({ workouts: [{ d: '2026-11-20', entries: [entry(WEIGHTED_PULL_UP, rows([10, 5]))] }] })
+    expect(bestWeightFor(S, WEIGHTED_PULL_UP)).toBe(10)
+  })
+  it('with the total logged, nothing is added and nothing is stamped', () => {
+    const S = state({ workouts: [session('2026-12-01', null, [45, 8])] })
+    expect(bestWeightFor(S, CURL)).toBe(45)
+    const e = entry(CURL, rows([45, 8]))
+    expect(stampBar(S, e)).toBe(e)
+    expect(withBar(S, e)).toBe(e)
+  })
+  it('the finish stamps the bar and a later change of the setting leaves the past alone', () => {
+    const S = plates({ barWeights: { [CURL]: 10 } })
+    const done = buildCompletedWorkout({ entries: [stampBar(S, entry(CURL, rows([20, 10])))] }, { end: 2 })
+    expect(done.entries[0].bar).toBe(10)
+    S.workouts = [{ ...done, d: '2026-12-01', start: 1 }]
+    expect(workoutVolume(S.workouts[0], S)).toBe(300)
+    S.barWeights[CURL] = 30
+    expect(workoutVolume(S.workouts[0], S)).toBe(300)
+    expect(bestWeightFor(S, CURL)).toBe(30)
+  })
+  it('changing a bar freezes the unstamped past of that exercise at the bar it had', () => {
+    const S = plates({ workouts: [session('2026-12-01', null, [20, 10]), { d: '2026-12-02', entries: [entry(BENCH, rows([60, 5]))] }] })
+    freezeBars(S, CURL)
+    expect(S.workouts[0].entries[0].bar).toBe(20)          // the barbell default
+    expect(S.workouts[1].entries[0].bar).toBeUndefined()   // another exercise is left alone
+    S.barWeights = { [CURL]: 10 }
+    expect(workoutVolume(S.workouts[0], S)).toBe(400)
+  })
+  it('PR badges rebuilt after an edit hold the bar too', () => {
+    const ws = [session('2026-12-01', 10, [25, 8]), { ...session('2026-12-08', 30, [20, 8]), prs: [CURL] }]
+    expect(rebuildPrHistory(ws, [CURL], ws[1], plates())[1].prs).toEqual([CURL])
   })
 })

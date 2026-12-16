@@ -9,6 +9,7 @@
 // existed) so the date arithmetic and the badge surgery are testable without the UI.
 import { insertChronological, backfillStart } from './backfill.js'
 import { bestWeightForEntry } from './history.js'
+import { withBar } from './lifted-load.js'
 import { beatsWeight } from './exercises.js'
 import { stampWorkout } from './sync-merge.js'
 
@@ -57,7 +58,7 @@ export function retimeWorkout(w, iso, time) {
 // correction; handing out new ones is an invention.
 //
 // Only `exerciseIds` are reconsidered — every other badge in history is left exactly as it was.
-export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
+export function rebuildPrHistory(workouts, exerciseIds, moved = null, S = null) {
   const ids = new Set(exerciseIds || [])
   if (!ids.size) return workouts
   const best = new Map()
@@ -68,7 +69,9 @@ export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
     for (const e of w.entries || []) {
       if (!ids.has(e.id)) continue
       trains = true
-      const top = bestWeightForEntry(e)
+      // The bar under plates logged alone counts (lib/lifted-load.js withBar): the entry's own
+      // stamp, else with the profile `S` its bar setting.
+      const top = bestWeightForEntry(withBar(S, e))
       // Leads everything dated before it. The running best grows whether or not a badge is
       // written, so a session that cannot gain one still raises the bar for the next. "Leads"
       // is the finish sheet's own test (beatsWeight): on an assistance machine the record is the
