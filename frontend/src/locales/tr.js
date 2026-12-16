@@ -3954,7 +3954,7 @@ export default {
   'What you type on a barbell set.': 'Halter setinde yazdığın sayı.',
   'With bar': 'Bar dahil',
   'Plates only': 'Sadece plakalar',
-  'You log the plates only: volume and the 1RM add this bar.': 'Sadece plakaları yazıyorsun: hacim ve 1RM bu barı ekler.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Sadece plakaları yazıyorsun: hacim, rekorlar ve 1RM bu barı ekler.',
   "Elite+": "Elit+",
   "Elite+: competition level": "Elit+: yarışma seviyesi",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1} ile {0}: cinsiyetin, yaşın ve vücut ağırlığın ({2}) için bu yarışma seviyesinde bir performans, kuvvet sporlarında yarışan sporcuların seviyesi.",

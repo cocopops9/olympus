@@ -4009,7 +4009,7 @@ export default {
   'What you type on a barbell set.': 'ما تكتبه في مجموعة البار.',
   'With bar': 'مع البار',
   'Plates only': 'الأقراص فقط',
-  'You log the plates only: volume and the 1RM add this bar.': 'تسجّل الأقراص فقط: الحجم و1RM يضيفان هذا البار.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'تسجّل الأقراص فقط: الحجم والأرقام القياسية و1RM تضيف هذا البار.',
   "Elite+": "نخبة+",
   "Elite+: competition level": "نخبة+: مستوى المنافسات",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0} بـ {1}: بالنسبة إلى جنسك وعمرك ووزنك ({2})، هذا أداء بمستوى المنافسات، مستوى الرياضيين الذين يتنافسون في رياضات القوة.",

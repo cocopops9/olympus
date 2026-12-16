@@ -4033,7 +4033,7 @@ export default {
   'What you type on a barbell set.': 'বারবেল সেটে আপনি কী লেখেন।',
   'With bar': 'বারসহ',
   'Plates only': 'শুধু প্লেট',
-  'You log the plates only: volume and the 1RM add this bar.': 'আপনি শুধু প্লেট লেখেন: ভলিউম ও 1RM এই বার যোগ করে।',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'আপনি শুধু প্লেট লেখেন: ভলিউম, রেকর্ড ও 1RM এই বার যোগ করে।',
   "Elite+": "এলিট+",
   "Elite+: competition level": "এলিট+: প্রতিযোগিতার স্তর",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{1}-এ {0}: তোমার লিঙ্গ, বয়স ও ওজন ({2}) অনুযায়ী এটি প্রতিযোগিতার স্তরের পারফরম্যান্স, শক্তির খেলায় যারা প্রতিযোগিতা করে তাদের স্তর।",

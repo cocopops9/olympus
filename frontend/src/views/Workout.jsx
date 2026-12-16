@@ -12,6 +12,7 @@ import { equipmentVariants } from '../lib/equipment-groups.js'
 const capFirst = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid, onBar } from '../lib/plates.js'
+import { barUnder } from '../lib/lifted-load.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../lib/history.js'
 import { fmtNum, fmtPlate, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN } from '../lib/format.js'
 import { speedUnitOf, toSpeed, fromSpeed, fmtSpeed } from '../lib/speed.js'
@@ -209,7 +210,9 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   // "40 total" is not a record a "22 each" set has to beat.
   const meaning = entryDbLoad(entry)
   const bestHist = bestWeightFor(H, entry.id, meaning)
-  const bestKept = (H.exWeights[entry.id] || {}).w || 0
+  // The kept weight is what goes on the bar; the best adds the bar under plates logged alone.
+  const kept = (H.exWeights[entry.id] || {}).w || 0
+  const bestKept = kept > 0 ? kept + barUnder(S, entry) : 0
   // The kept working weight counts only while nothing is logged: it is a weight to start from,
   // not one lifted, and it can outlive the set it came from. Until 2026-11-26 it was folded in
   // with the logged sets, so a 10,000 kg test long since gone still read "Best: 10,000 kg" on a

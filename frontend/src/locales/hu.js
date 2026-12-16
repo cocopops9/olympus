@@ -3957,7 +3957,7 @@ export default {
   'What you type on a barbell set.': 'Amit egy rudas sorozatnál beírsz.',
   'With bar': 'Rúddal együtt',
   'Plates only': 'Csak tárcsák',
-  'You log the plates only: volume and the 1RM add this bar.': 'Csak a tárcsákat írod be: a volumen és az 1RM hozzáadja ezt a rudat.',
+  'You log the plates only: volume, records and the 1RM add this bar.': 'Csak a tárcsákat írod be: a volumen, a rekordok és az 1RM hozzáadja ezt a rudat.',
   "Elite+": "Elit+",
   "Elite+: competition level": "Elit+: versenyszint",
   "{0} at {1}: for your sex, age and body weight ({2}), this is a competition-level performance, the level of athletes who compete in strength sports.": "{0}, {1}: a nemed, korod és testsúlyod ({2}) alapján ez versenyszintű teljesítmény, az erősportban versenyzők szintje.",
