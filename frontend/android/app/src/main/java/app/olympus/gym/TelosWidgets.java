@@ -20,6 +20,7 @@ import android.os.SystemClock;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -49,6 +50,7 @@ import org.json.JSONObject;
 final class TelosWidgets {
     private TelosWidgets() {}
 
+    private static final String TAG = "TelosWidgets";
     static final String PREFS = "telos_widgets";
     static final String ACTION_OPEN = "app.telos.gym.WIDGET_OPEN";
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -186,19 +188,26 @@ final class TelosWidgets {
 
     static void render(Context ctx, AppWidgetManager mgr, String kind, int id) {
         try {
-            JSONObject snap = snapshot(ctx);
-            RemoteViews views;
-            switch (kind) {
-                case "today": views = today(ctx, mgr, id, snap); break;
-                case "week": views = week(ctx, snap); break;
-                case "streak": views = streak(ctx, snap); break;
-                case "recovery": views = recovery(ctx, snap); break;
-                case "weight": views = weight(ctx, mgr, id, snap); break;
-                case "rest": views = rest(ctx, snap); break;
-                default: return;
-            }
-            mgr.updateAppWidget(id, views);
-        } catch (Exception ignored) { /* a widget left as it was beats a launcher error card */ }
+            RemoteViews views = build(ctx, mgr, kind, id);
+            if (views != null) mgr.updateAppWidget(id, views);
+        } catch (Exception e) {
+            // A widget left as it was beats a launcher error card; the log says why.
+            Log.w(TAG, "widget " + kind + " not drawn", e);
+        }
+    }
+
+    /** What one widget shows now. Package-private for WidgetRenderTest. */
+    static RemoteViews build(Context ctx, AppWidgetManager mgr, String kind, int id) {
+        JSONObject snap = snapshot(ctx);
+        switch (kind) {
+            case "today": return today(ctx, mgr, id, snap);
+            case "week": return week(ctx, snap);
+            case "streak": return streak(ctx, snap);
+            case "recovery": return recovery(ctx, snap);
+            case "weight": return weight(ctx, mgr, id, snap);
+            case "rest": return rest(ctx, snap);
+            default: return null;
+        }
     }
 
     private static RemoteViews base(Context ctx, int layout, JSONObject snap, String openTarget) {
@@ -323,8 +332,9 @@ final class TelosWidgets {
         JSONObject day = dayOf(snap);
         JSONObject wk = day == null ? null : day.optJSONObject("week");
         if (wk == null) {
-            text(v, R.id.k_eyebrow, "TELOS");
-            v.setTextViewText(R.id.k_label, label(snap, "open", "Open Telos"));
+            // Before the app's first snapshot: a quiet dash, and where to go in the small line.
+            text(v, R.id.k_eyebrow, label(snap, "open", "Open Telos").toUpperCase(Locale.getDefault()));
+            v.setTextViewText(R.id.k_label, "–");
             dots(ctx, v, null, K_DOTS, K_LETTERS);
             return v;
         }
@@ -366,6 +376,7 @@ final class TelosWidgets {
         if (r == null) {
             text(v, R.id.r_big, "–");
             text(v, R.id.r_small, "");
+            v.setProgressBar(R.id.r_ring, 1000, 0, false);
             textOrGone(v, R.id.r_fresh, label(snap, "open", "Open Telos"));
             v.setViewVisibility(R.id.r_resting_row, View.GONE);
             return v;
@@ -408,7 +419,7 @@ final class TelosWidgets {
         if (pts != null && pts.length() > 1) {
             Bundle o = mgr.getAppWidgetOptions(id);
             int wDp = o == null ? 150 : Math.max(80, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 150) - 32);
-            v.setImageViewBitmap(R.id.b_spark, spark(ctx, pts, wDp, 34));
+            v.setImageViewBitmap(R.id.b_spark, spark(ctx, pts, wDp, 40));
             v.setViewVisibility(R.id.b_spark, View.VISIBLE);
         } else {
             v.setViewVisibility(R.id.b_spark, View.GONE);
@@ -426,7 +437,8 @@ final class TelosWidgets {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         int color = 0xFF4A63F5;
-        float pad = 4 * d, top = 5 * d, bottom = h - 3 * d;
+        // Room for the end dot and its halo (7 dp) on every side, so neither is cut off.
+        float pad = 8 * d, top = 8 * d, bottom = h - 8 * d;
         int n = pts.length();
         Path line = new Path();
         float lx = 0, ly = 0;

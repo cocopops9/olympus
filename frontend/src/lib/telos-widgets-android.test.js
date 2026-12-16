@@ -45,6 +45,20 @@ describe('Android widgets', () => {
     for (const [, c] of src.matchAll(/R\.color\.(\w+)/g)) expect(colors, `R.color.${c}`).toContain(`name="${c}"`)
   })
 
+  // A widget is drawn by the launcher, which inflates only the classes Android marks @RemoteView.
+  // One other tag (a plain <View> spacer was the first) and the phone shows "Can't load widget",
+  // or nothing at all, for every widget using that layout. Build 2 shipped with exactly that.
+  it('uses only views a launcher may draw', () => {
+    const ALLOWED = new Set(['FrameLayout', 'LinearLayout', 'RelativeLayout', 'GridLayout', 'AnalogClock', 'Button',
+      'Chronometer', 'ImageButton', 'ImageView', 'ProgressBar', 'TextView', 'ViewFlipper', 'ListView', 'GridView',
+      'StackView', 'AdapterViewFlipper', 'ViewStub', 'merge', 'include'])
+    for (const f of readdirSync(join(res, 'layout')).filter(f => f.startsWith('widget_'))) {
+      for (const [, tag] of read(join(res, 'layout', f)).matchAll(/<([A-Za-z][\w.]*)[\s/>]/g)) {
+        expect(ALLOWED.has(tag), `${f}: <${tag}>`).toBe(true)
+      }
+    }
+  })
+
   it('gives every light colour a dark one', () => {
     const names = s => [...s.matchAll(/<color name="(\w+)"/g)].map(m => m[1]).sort()
     expect(names(read(join(res, 'values-night', 'widget_colors.xml')))).toEqual(names(read(join(res, 'values', 'widget_colors.xml'))))
