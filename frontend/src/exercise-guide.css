@@ -9,6 +9,13 @@
 
 .eg-body{position:relative;border-radius:22px;padding:14px 10px 10px;margin-bottom:12px;overflow:hidden;
   background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--acc) 14%,var(--surface)) 0%,var(--surface) 70%)}
+/* The body leaves room for the category tiles (sports, stretching, total body...) to show below
+   it when the picker opens, so the sheet reads as something that goes on. The sizes, measured in
+   the open sheet on a 412 px wide phone: 301 px of sheet top, title, search, hint and Front | Back
+   above the drawing; 44 px under it (turntable padding, card padding, gap) to the tiles; 88 px of
+   the first tile row in view, its icon and its name. The floor and ceiling are the picker's own
+   (index.css .bmp), so a short screen still keeps the muscles big enough to tap. */
+.eg-body .bmp{--bmp-h:clamp(300px,calc(100vh - 433px),540px);--bmp-h:clamp(300px,calc(100dvh - 433px),540px)}
 .eg-hint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--label);margin-bottom:8px}
 .eg-hint .icn{color:var(--acc);width:16px;height:16px}
 /* Every muscle reads as something to press: lightly tinted, brighter under the finger. */
