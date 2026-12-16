@@ -2166,9 +2166,6 @@ export default {
   'Incline (%)': 'Eğim (%)',
   '{0}% incline': '%{0} eğim',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit dosyası olarak dışa aktar',
-  'Could not create the file': 'Dosya oluşturulamadı',
-  'Saved. Garmin Connect can take it from here.': 'Kaydedildi. Gerisini Garmin Connect halleder.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} tanesi',
   '{0} total': '{0} toplam',
@@ -4068,4 +4065,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "Teşekkürler: talebin gönderildi. E-postayla yanıt vereceğiz.",
   "You have sent a lot of requests today. Try again tomorrow.": "Bugün çok sayıda talep gönderdin. Yarın tekrar dene.",
   "Could not send your request.": "Talebin gönderilemedi.",
+  "Text, photos, video and song.": "Metin, fotoğraflar, video ve şarkı.",
+  "The workout stays in your history.": "Antrenman geçmişinde kalır.",
+  "The people who follow you will see it.": "Seni takip edenler görecek.",
+  "A new session today with these exercises.": "Bugün bu egzersizlerle yeni bir seans.",
+  "Reopen this session and keep logging.": "Bu seansı yeniden aç ve kaydetmeye devam et.",
+  "Keep these exercises as a routine.": "Bu egzersizleri rutin olarak kaydet.",
 }

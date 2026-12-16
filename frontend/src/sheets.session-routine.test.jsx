@@ -26,7 +26,8 @@ function renderTop() {
   return host
 }
 
-const button = (host, label) => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === label)
+// A menu row's label is its .tt; the line under it (.ss) says what it does.
+const button = (host, label) => [...host.querySelectorAll('button')].find(b => (b.querySelector('.tt') || b).textContent.trim() === label)
 
 describe('WorkoutDetail — save as routine', () => {
   let navigated

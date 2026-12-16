@@ -2245,9 +2245,6 @@ export default {
   'Incline (%)': 'ঢাল (%)',
   '{0}% incline': '{0}% ঢাল',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit ফাইল হিসেবে এক্সপোর্ট করুন',
-  'Could not create the file': 'ফাইলটি তৈরি করা যায়নি',
-  'Saved. Garmin Connect can take it from here.': 'সেভ হয়েছে। বাকিটা Garmin Connect সামলে নেবে।',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': 'প্রতিটি {0}',
   '{0} total': 'মোট {0}',
@@ -4147,4 +4144,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "ধন্যবাদ: আপনার অনুরোধ পাঠানো হয়েছে। আমরা ই-মেইলে উত্তর দেব।",
   "You have sent a lot of requests today. Try again tomorrow.": "আজ আপনি অনেক অনুরোধ পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।",
   "Could not send your request.": "আপনার অনুরোধ পাঠানো যায়নি।",
+  "Text, photos, video and song.": "লেখা, ছবি, ভিডিও আর গান।",
+  "The workout stays in your history.": "ওয়ার্কআউটটি আপনার ইতিহাসে থেকে যাবে।",
+  "The people who follow you will see it.": "যাঁরা আপনাকে ফলো করেন তাঁরা দেখবেন।",
+  "A new session today with these exercises.": "এই ব্যায়ামগুলো নিয়ে আজ একটি নতুন সেশন।",
+  "Reopen this session and keep logging.": "এই সেশনটি আবার খুলে লগ করতে থাকুন।",
+  "Keep these exercises as a routine.": "এই ব্যায়ামগুলো রুটিন হিসেবে রাখুন।",
 }

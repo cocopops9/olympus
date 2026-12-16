@@ -26,7 +26,8 @@ const type = (el, value) => {
   Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set.call(el, value)
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
-const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text)
+// A menu row's label is its .tt; the line under it (.ss) says what it does.
+const button = (host, text) => [...host.querySelectorAll('button')].find(b => (b.querySelector('.tt') || b).textContent.trim() === text)
 const unmountAll = () => act(() => { mounted.splice(0).forEach(r => r.unmount()) })
 
 const entry = (id, w) => ({ id, sets: [{ w, r: 5, done: true }] })
