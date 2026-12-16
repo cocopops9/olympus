@@ -85,7 +85,6 @@ import { isFav, toggleFav } from './lib/favourites.js'
 import { rankForPicker } from './lib/picker-rank.js'
 import { buildSessionEntries, buildPlannedEntry, builtOutOfProgression } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
-import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, markAllSetsDone } from './lib/backfill.js'
@@ -240,7 +239,7 @@ export function ActionGroup({ title, items }) {
       {rows.map((it, i) => <button key={i} type="button" disabled={it.disabled || undefined} onClick={it.onClick}
         className={'item menu-item' + (it.danger ? ' danger' : '') + (it.accent ? ' accent' : '')}>
         {it.icon && <span className="lrow-i"><Icon name={it.icon} /></span>}
-        <span className="grow"><span className="tt">{it.label}</span></span>
+        <span className="grow"><span className="tt">{it.label}</span>{it.sub && <span className="ss">{it.sub}</span>}</span>
         {it.chevron && <Icon name="chevronRight" className="menu-chev" />}
       </button>)}
     </div>
@@ -2681,14 +2680,6 @@ function WorkoutDetail({ w, close, returnTo }) {
     const rec = { ...(st.workouts.find(x => sameWorkout(x, w)) || w), note: note.trim() }
     toast(await copyText(workoutText({ ...rec, vol: volumeOfWorkout(rec, st) }, { unit: st.unit, nameOf, speedUnit: speedUnitOf(st) })) ? t('Copied') : t('Could not copy'))
   }
-  // A Garmin .fit activity (#447) of the saved record, for Garmin Connect's Import Data.
-  const exportFit = () => {
-    const rec = st.workouts.find(x => sameWorkout(x, w)) || w
-    let bytes
-    try { bytes = workoutFit(rec, { unit: st.unit, version: __APP_VERSION__ }) }
-    catch (e) { toast(t('Could not create the file')); return }
-    saveFitFile(new Blob([bytes], { type: 'application/vnd.ant.fit' }), fitFileName(rec))
-  }
   const shareAsImage = () => {
     const rec = st.workouts.find(x => sameWorkout(x, w)) || w
     ui().openSheet(c2 => <ShareWorkoutImage w={rec} nameOf={nameOf} close={c2} />)
@@ -2703,6 +2694,7 @@ function WorkoutDetail({ w, close, returnTo }) {
     initial.current = latest.current.trim().slice(0, NOTE_MAX)
   }
   const posted = ['posted', 'waiting'].includes(postState(S(), w).state)
+  const live = st.workouts.find(x => sameWorkout(x, w)) || w
   const groups = sessionSections(w.entries)
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
   return <>
@@ -2731,10 +2723,12 @@ function WorkoutDetail({ w, close, returnTo }) {
       onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
     <div style={{ height: 14 }} />
     {st.active && <p className="small muted">{t('Finish the current workout first.')}</p>}
-    {/* The actions, in the order they are reached for (2026-11-24: one long column of eleven
-        look-alike buttons read as a jumble): the one main action, then the record's details,
-        then training from it again, then sharing it, and deleting it last, apart. Every action
-        that opens something else flushes the note first (flush). */}
+    {/* The actions (2026-12-16, simplified again: "too confusing"). The one main action, then
+        the feed post, since the post's pencil is the way in from the feed; then the record's
+        details, each showing its current value; then training from it again, each row saying in
+        a line what it does, since Edit, Resume and Repeat read alike; then two ways to share it.
+        Deleting it comes last, apart. The Garmin .fit export was dropped from here. Every
+        action that opens something else flushes the note first (flush). */}
     {/* The editor starts from the record as it is, so a note typed here goes in first — the same
         flush the date row does, and the unmount hook then has nothing left to write over it. */}
     <Button variant="primary" icon="pencil" disabled={!!st.active} onClick={() => {
@@ -2743,24 +2737,53 @@ function WorkoutDetail({ w, close, returnTo }) {
       catch (error) { toast(t(error.message)) }
     }}>{t('Edit workout')}</Button>
     <div className="wd-actions">
+      {/* Olympus: a post is this workout, published to the feed (components/Social.jsx, lib/auto-post.js).
+          Publishing, the post's words and photos, and taking it out of the feed again all live
+          here, beside everything else the workout has. Needs a server profile. */}
+      {socialReady(user) && <ActionGroup title={posted ? t('Published to the feed') : t('Not in the feed')} items={posted ? [
+        { icon: 'pencil', label: t('Edit post'), sub: t('Text, photos, video and song.'), chevron: true, onClick: () => {
+          flush()
+          const rec = S().workouts.find(x => sameWorkout(x, w)) || w
+          close()
+          postEditorSheet(rec)
+        } },
+        { icon: 'globe', label: t('Remove from feed'), sub: t('The workout stays in your history.'), onClick: () => confirmSheet({
+          title: t('Remove from feed?'),
+          message: t('The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.'),
+          confirmText: t('Remove'), danger: true,
+          onConfirm: () => {
+            update(s => { const rec = s.workouts.find(x => sameWorkout(x, w)); if (rec) unpost(s, rec) })
+            flushPosts().catch(() => {})
+            toast(t('Removed from the feed'))
+          },
+        }) },
+      ] : [
+        !!w.id && { icon: 'globe', label: t('Publish to feed'), sub: t('The people who follow you will see it.'), accent: true, chevron: true, onClick: () => {
+          flush()
+          const rec = S().workouts.find(x => sameWorkout(x, w)) || w
+          close()
+          postEditorSheet(rec)
+        } },
+      ]} />}
       <GymPicker w={w} />
       {/* The note lives in a textarea that only writes on blur, and moving the workout re-keys a
-          legacy record — so flush it first and stop the unmount hook writing it a second time. */}
+          legacy record — so flush it first and stop the unmount hook writing it a second time.
+          The rows show the record as it is now (`live`), so a change made in their sheet shows. */}
       <ActionGroup title={t('Details')} items={[
-        { icon: 'calendar', label: t('Change date & time'), chevron: true, onClick: () => { flush(); workoutDateSheet(w, close) } },
-        { icon: 'stopwatch', label: t('Change duration'), chevron: true, onClick: () => { flush(); workoutDurationSheet(w, close) } },
+        { icon: 'calendar', label: t('Change date & time'), sub: [fmtDate(live.d, true), startTimeOf(live)].filter(Boolean).join(' · '), chevron: true, onClick: () => { flush(); workoutDateSheet(w, close) } },
+        { icon: 'stopwatch', label: t('Change duration'), sub: durPart(live.end - live.start)[0], chevron: true, onClick: () => { flush(); workoutDurationSheet(w, close) } },
       ]} />
       <ActionGroup title={t('Train again')} items={[
+        // The same exercises again, today, as a new session (#58): the rows read what was logged
+        // in this workout. The record itself stays as it is. First: it is the one most reached for.
+        { icon: 'reset', label: t('Repeat today'), sub: t('A new session today with these exercises.'), disabled: !!st.active, onClick: () => { flush(); repeatWorkout(w, close) } },
         // Picks this very workout up again, clock and all: finishing it again replaces it.
-        { icon: 'play', label: t('Resume workout'), accent: true, disabled: !!st.active, onClick: () => {
+        { icon: 'play', label: t('Resume workout'), sub: t('Reopen this session and keep logging.'), disabled: !!st.active, onClick: () => {
           flush()
           try { update(state => { resumeCompletedSession(state, w) }); useUI.getState().stopRest(); closeThenNav(close, '/workout') }
           catch (error) { toast(t(error.message)) }
         } },
-        // The same exercises again, today, as a new session (#58): the rows read what was logged
-        // in this workout. The record itself stays as it is.
-        { icon: 'reset', label: t('Repeat today'), disabled: !!st.active, onClick: () => { flush(); repeatWorkout(w, close) } },
-        { icon: 'plus', label: t('Save as routine'), chevron: true, onClick: () => confirmSheet({
+        { icon: 'plus', label: t('Save as routine'), sub: t('Keep these exercises as a routine.'), chevron: true, onClick: () => confirmSheet({
           title: t('Save as routine?'),
           message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
           confirmText: t('Save'),
@@ -2773,38 +2796,9 @@ function WorkoutDetail({ w, close, returnTo }) {
           }
         }) },
       ]} />
-      {/* Olympus: a post is this workout, published to the feed (components/Social.jsx, lib/auto-post.js).
-          Publishing, the post's words and photos, and taking it out of the feed again all live
-          here, beside everything else the workout has. Needs a server profile. */}
-      {socialReady(user) && <ActionGroup title={posted ? t('Published to the feed') : t('Not in the feed')} items={posted ? [
-        { icon: 'pencil', label: t('Edit post'), chevron: true, onClick: () => {
-          flush()
-          const rec = S().workouts.find(x => sameWorkout(x, w)) || w
-          close()
-          postEditorSheet(rec)
-        } },
-        { icon: 'globe', label: t('Remove from feed'), onClick: () => confirmSheet({
-          title: t('Remove from feed?'),
-          message: t('The post disappears from every feed, with its likes and comments. The workout stays in your history, and you can publish it again.'),
-          confirmText: t('Remove'), danger: true,
-          onConfirm: () => {
-            update(s => { const rec = s.workouts.find(x => sameWorkout(x, w)); if (rec) unpost(s, rec) })
-            flushPosts().catch(() => {})
-            toast(t('Removed from the feed'))
-          },
-        }) },
-      ] : [
-        !!w.id && { icon: 'globe', label: t('Publish to feed'), accent: true, chevron: true, onClick: () => {
-          flush()
-          const rec = S().workouts.find(x => sameWorkout(x, w)) || w
-          close()
-          postEditorSheet(rec)
-        } },
-      ]} />}
       <ActionGroup title={t('Share')} items={[
         { icon: 'share', label: t('Share as image'), chevron: true, onClick: shareAsImage },
         { icon: 'copy', label: t('Copy as text'), onClick: copyAsText },
-        { icon: 'download', label: t('Export as .fit file'), onClick: exportFit },
       ]} />
     </div>
     {/* Matched the way the edits above are, not by id: a workout from before ids has none, and
@@ -2877,13 +2871,6 @@ async function workoutCardImage(model, { map, body }) {
   canvas.height = layout.height
   drawWorkoutCard(ctx, layout, colors, shape ? { body: shape, levels: model.levels } : null)
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
-}
-// The .fit file goes out the way a backup does: the share sheet in the phone app (Files, Drive,
-// Garmin Connect itself), a download in the browser.
-async function saveFitFile(blob, name) {
-  if (MOBILE) { try { await shareExportBlob(blob, name) } catch (e) { /* share sheet dismissed */ } return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
-  toast(t('Saved. Garmin Connect can take it from here.'))
 }
 // The phone app goes through the OS share sheet the way a backup does; a browser that can share
 // files (most phones) opens its own; anything else saves the picture as a download.

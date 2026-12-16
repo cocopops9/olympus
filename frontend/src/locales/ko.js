@@ -2166,9 +2166,6 @@ export default {
   'Incline (%)': '경사 (%)',
   '{0}% incline': '경사 {0}%',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit 파일로 내보내기',
-  'Could not create the file': '파일을 만들 수 없어요',
-  'Saved. Garmin Connect can take it from here.': '저장했어요. 이제 Garmin Connect에 맡기세요.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '개당 {0}',
   '{0} total': '합계 {0}',
@@ -4068,4 +4065,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "감사합니다: 요청을 보냈습니다. 이메일로 답변드릴게요.",
   "You have sent a lot of requests today. Try again tomorrow.": "오늘 요청을 많이 보냈어요. 내일 다시 시도해 주세요.",
   "Could not send your request.": "요청을 보낼 수 없습니다.",
+  "Text, photos, video and song.": "텍스트, 사진, 동영상, 노래.",
+  "The workout stays in your history.": "운동은 기록에 그대로 남습니다.",
+  "The people who follow you will see it.": "나를 팔로우하는 사람들이 보게 됩니다.",
+  "A new session today with these exercises.": "이 운동들로 오늘 새 세션을 시작합니다.",
+  "Reopen this session and keep logging.": "이 세션을 다시 열어 계속 기록합니다.",
+  "Keep these exercises as a routine.": "이 운동들을 루틴으로 저장합니다.",
 }

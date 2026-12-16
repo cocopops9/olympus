@@ -2166,9 +2166,6 @@ export default {
   'Incline (%)': 'Pendenza (%)',
   '{0}% incline': 'pendenza {0}%',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Esporta come file .fit',
-  'Could not create the file': 'Impossibile creare il file',
-  'Saved. Garmin Connect can take it from here.': 'Salvato. Da qui ci pensa Garmin Connect.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} ciascuno',
   '{0} total': '{0} in totale',
@@ -4068,4 +4065,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "Grazie: la tua richiesta è stata inviata. Ti risponderemo via e-mail.",
   "You have sent a lot of requests today. Try again tomorrow.": "Hai inviato molte richieste oggi. Riprova domani.",
   "Could not send your request.": "Impossibile inviare la richiesta.",
+  "Text, photos, video and song.": "Testo, foto, video e canzone.",
+  "The workout stays in your history.": "L'allenamento resta nella tua cronologia.",
+  "The people who follow you will see it.": "Chi ti segue lo vedrà.",
+  "A new session today with these exercises.": "Una nuova sessione oggi con questi esercizi.",
+  "Reopen this session and keep logging.": "Riapri questa sessione e continua a registrare.",
+  "Keep these exercises as a routine.": "Salva questi esercizi come routine.",
 }

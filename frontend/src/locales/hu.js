@@ -2169,9 +2169,6 @@ export default {
   'Incline (%)': 'Emelkedő (%)',
   '{0}% incline': '{0}% emelkedő',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exportálás .fit fájlként',
-  'Could not create the file': 'Nem sikerült létrehozni a fájlt',
-  'Saved. Garmin Connect can take it from here.': 'Elmentve. Innen a Garmin Connect viszi tovább.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} darabonként',
   '{0} total': '{0} összesen',
@@ -4071,4 +4068,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "Köszönjük: a kérésed elküldtük. E-mailben válaszolunk.",
   "You have sent a lot of requests today. Try again tomorrow.": "Ma már sok kérést küldtél. Próbáld újra holnap.",
   "Could not send your request.": "Nem sikerült elküldeni a kérésed.",
+  "Text, photos, video and song.": "Szöveg, fotók, videó és zene.",
+  "The workout stays in your history.": "Az edzés megmarad az előzményeidben.",
+  "The people who follow you will see it.": "Akik követnek, látni fogják.",
+  "A new session today with these exercises.": "Új edzés ma ezekkel a gyakorlatokkal.",
+  "Reopen this session and keep logging.": "Nyisd meg újra ezt az edzést, és naplózz tovább.",
+  "Keep these exercises as a routine.": "Mentsd el ezeket a gyakorlatokat rutinként.",
 }

@@ -2163,9 +2163,6 @@ export default {
   'Incline (%)': 'Нахил (%)',
   '{0}% incline': 'нахил {0}%',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Експортувати як файл .fit',
-  'Could not create the file': 'Не вдалося створити файл',
-  'Saved. Garmin Connect can take it from here.': 'Збережено. Далі справа за Garmin Connect.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} кожна',
   '{0} total': '{0} разом',
@@ -4065,4 +4062,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "Дякуємо: запит надіслано. Ми відповімо електронною поштою.",
   "You have sent a lot of requests today. Try again tomorrow.": "Сьогодні ви надіслали багато запитів. Спробуйте завтра.",
   "Could not send your request.": "Не вдалося надіслати запит.",
+  "Text, photos, video and song.": "Текст, фото, відео й пісня.",
+  "The workout stays in your history.": "Тренування залишиться в історії.",
+  "The people who follow you will see it.": "Його побачать ваші підписники.",
+  "A new session today with these exercises.": "Нове тренування сьогодні з цими вправами.",
+  "Reopen this session and keep logging.": "Знову відкрити це тренування й продовжити запис.",
+  "Keep these exercises as a routine.": "Зберегти ці вправи як програму.",
 }

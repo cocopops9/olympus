@@ -2166,9 +2166,6 @@ export default {
   'Incline (%)': '坡度 (%)',
   '{0}% incline': '坡度 {0}%',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '导出为 .fit 文件',
-  'Could not create the file': '无法创建文件',
-  'Saved. Garmin Connect can take it from here.': '已保存。接下来交给 Garmin Connect 吧。',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '每只 {0}',
   '{0} total': '共 {0}',
@@ -4068,4 +4065,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "谢谢：你的请求已发送。我们会通过电子邮件回复。",
   "You have sent a lot of requests today. Try again tomorrow.": "你今天发送了很多请求。请明天再试。",
   "Could not send your request.": "无法发送你的请求。",
+  "Text, photos, video and song.": "文字、照片、视频和歌曲。",
+  "The workout stays in your history.": "训练记录仍保留在历史中。",
+  "The people who follow you will see it.": "关注你的人会看到它。",
+  "A new session today with these exercises.": "今天用这些动作开始新训练。",
+  "Reopen this session and keep logging.": "重新打开这次训练，继续记录。",
+  "Keep these exercises as a routine.": "将这些动作保存为训练计划。",
 }

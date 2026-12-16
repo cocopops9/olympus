@@ -1390,6 +1390,8 @@ body.chips-dragging *{cursor:inherit}
 .wd-actions{margin:2px 0 18px}
 .wd-actions>.gym{margin:14px 0 0}
 .wd-actions>.menu-group.grouped{margin-top:18px}
+.wd-actions .menu-list .menu-item .grow{text-align:start;min-width:0}
+.wd-actions .menu-list .menu-item .grow>.tt,.wd-actions .menu-list .menu-item .grow>.ss{display:block}
 .wd-actions .menu-list .menu-item .lrow-i{color:var(--acc)}
 .wd-actions .menu-list .menu-item.accent .lrow-i{color:var(--on-acc)}
 .setextra{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px 32px}

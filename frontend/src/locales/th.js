@@ -2177,9 +2177,6 @@ export default {
   'Incline (%)': 'ความชัน (%)',
   '{0}% incline': 'ความชัน {0}%',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'ส่งออกเป็นไฟล์ .fit',
-  'Could not create the file': 'สร้างไฟล์ไม่ได้',
-  'Saved. Garmin Connect can take it from here.': 'บันทึกแล้ว ที่เหลือให้ Garmin Connect จัดการ',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} ต่อข้าง',
   '{0} total': 'รวม {0}',
@@ -4079,4 +4076,10 @@ export default {
   "Thank you: your request was sent. We will answer by e-mail.": "ขอบคุณ: ส่งคำขอของคุณแล้ว เราจะตอบกลับทางอีเมล",
   "You have sent a lot of requests today. Try again tomorrow.": "วันนี้คุณส่งคำขอไปหลายครั้งแล้ว ลองใหม่พรุ่งนี้",
   "Could not send your request.": "ส่งคำขอของคุณไม่ได้",
+  "Text, photos, video and song.": "ข้อความ รูปภาพ วิดีโอ และเพลง",
+  "The workout stays in your history.": "การออกกำลังกายยังอยู่ในประวัติของคุณ",
+  "The people who follow you will see it.": "คนที่ติดตามคุณจะเห็นโพสต์นี้",
+  "A new session today with these exercises.": "เซสชันใหม่วันนี้ด้วยท่าเหล่านี้",
+  "Reopen this session and keep logging.": "เปิดเซสชันนี้อีกครั้งและบันทึกต่อ",
+  "Keep these exercises as a routine.": "เก็บท่าเหล่านี้เป็นรูทีน",
 }

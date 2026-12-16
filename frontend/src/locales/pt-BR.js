@@ -1344,9 +1344,6 @@ export const PT_BR_OVERRIDES = {
   'Incline (%)': 'Inclinação (%)',
   '{0}% incline': '{0}% de inclinação',
   // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exportar como arquivo .fit',
-  'Could not create the file': 'Não foi possível criar o arquivo',
-  'Saved. Garmin Connect can take it from here.': 'Salvo. Daqui em diante é com o Garmin Connect.',
   // --- dumbbell weight meaning (#474) ---
   'As entered': 'Como digitado',
   'The weight of the one you hold. One arm, so it counts once.': 'O peso do que você segura. Um braço só, então conta uma vez.',
@@ -3120,4 +3117,10 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Thank you: your request was sent. We will answer by e-mail.": "Obrigado: sua solicitação foi enviada. Responderemos por e-mail.",
   "You have sent a lot of requests today. Try again tomorrow.": "Você enviou muitas solicitações hoje. Tente de novo amanhã.",
   "Could not send your request.": "Não foi possível enviar sua solicitação.",
+  "Text, photos, video and song.": "Texto, fotos, vídeo e música.",
+  "The workout stays in your history.": "O treino continua no seu histórico.",
+  "The people who follow you will see it.": "Quem segue você vai ver.",
+  "A new session today with these exercises.": "Uma nova sessão hoje com estes exercícios.",
+  "Reopen this session and keep logging.": "Reabra esta sessão e continue registrando.",
+  "Keep these exercises as a routine.": "Salve estes exercícios como rotina.",
 }
