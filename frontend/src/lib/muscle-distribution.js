@@ -6,7 +6,7 @@
 // in kg is deliberately not the axis: 100 kg of leg press against 12 kg of lateral raises says
 // nothing about which region worked harder, and a radar drawn in kg would always point at legs.
 import { loadOfWorkouts } from './muscles.js'
-import { workoutAt, workoutDuration, workoutVolume, doneUnits } from './history.js'
+import { workoutAt, workoutDuration, volumeOfWorkout, doneUnits } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 
 const DAY = 86400000
@@ -57,12 +57,12 @@ function workSetsOf(w) {
   return n
 }
 
-/** Workouts, total duration (ms), volume (profile unit) and work sets of a list of workouts. */
-export function totalsOf(workouts) {
+/** Workouts, total duration (ms), volume (profile unit, as every screen shows it) and work sets of a list of `S`'s workouts. */
+export function totalsOf(workouts, S) {
   let duration = 0, volume = 0, sets = 0
   for (const w of workouts || []) {
     duration += workoutDuration(w)
-    volume += Number.isFinite(w?.vol) ? w.vol : workoutVolume(w)
+    volume += volumeOfWorkout(w, S)
     sets += workSetsOf(w)
   }
   return { workouts: (workouts || []).length, duration, volume: Math.round(volume * 10) / 10, sets }
@@ -74,12 +74,12 @@ export function totalsOf(workouts) {
  * value of either period, so both polygons are drawn against the same rim and can be compared
  * by eye; 0 when neither period trained anything.
  */
-export function muscleDistribution(workouts, days, now = Date.now()) {
+export function muscleDistribution(workouts, days, now = Date.now(), S = null) {
   const span = Math.max(1, Number(days) || 30) * DAY
   const cur = workoutsBetween(workouts, now - span, now)
   const prev = workoutsBetween(workouts, now - 2 * span, now - span)
-  const current = { regions: regionsOf(loadOfWorkouts(cur)), totals: totalsOf(cur) }
-  const previous = { regions: regionsOf(loadOfWorkouts(prev)), totals: totalsOf(prev) }
+  const current = { regions: regionsOf(loadOfWorkouts(cur)), totals: totalsOf(cur, S) }
+  const previous = { regions: regionsOf(loadOfWorkouts(prev)), totals: totalsOf(prev, S) }
   const scale = Math.max(0, ...Object.values(current.regions), ...Object.values(previous.regions))
   return { current, previous, scale }
 }

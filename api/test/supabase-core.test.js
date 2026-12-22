@@ -1,6 +1,7 @@
 /* Olympus on Supabase (supabase/functions/olympus/core.js): the routes the phone app uses, run
    here against the in-memory store, which keeps the same contract as the Postgres one. The app
    must not be able to tell this server from the Node one on these routes. */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -597,4 +598,49 @@ test('account: without a mail service a new e-mail address is saved at once, unv
   const st = (await s.call('GET', '/api/account/password', { token: ana.token })).body;
   assert.equal(st.email, 'other@example.com');
   assert.equal(st.emailCodes, false);
+});
+
+// Bug audit 2026-12-21, finding 1. The Postgres pool has three connections, so a request holding a
+// document's lock must do all its work over that one connection (store.js). Asking for another while
+// two requests queue on the same lock stopped the whole function until the statement timeout.
+test('nothing asks for a second connection while it holds a lock, and looking at the feed takes none', async () => {
+  const inside = new AsyncLocalStorage(), tx = { held: true }, bad = [], locked = [];
+  const base = memoryStore(), files = memoryPhotos();
+  const outside = what => { if (inside.getStore()) bad.push(what); };
+  const store = {
+    read: k => { outside('read ' + k); return base.read(k); },
+    update: (keys, fn) => {
+      outside('update ' + keys); locked.push(...keys);
+      return base.update(keys, h => inside.run(true, () => fn({ ...h, tx })));
+    },
+  };
+  let overTx = 0;
+  const photos = {
+    put: (name, bytes, type, t) => { if (t === tx) overTx++; else outside('photo put ' + name); return files.put(name, bytes); },
+    get: name => { outside('photo get ' + name); return files.get(name); },
+    del: name => { outside('photo del ' + name); return files.del(name); },
+  };
+  const app = createApp({ store, photos });
+  const call = async (method, p, token, body) => {
+    const res = await app.handle(new Request(BASE + p, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: body && JSON.stringify(body) }));
+    return { status: res.status, body: res.headers.get('content-type')?.includes('json') ? await res.json() : null };
+  };
+  const ana = (await call('POST', '/api/app/signup', null, { name: 'Ana', password: PW, email: 'ana@example.com' })).body;
+  const ben = (await call('POST', '/api/app/signup', null, { name: 'Ben', password: PW, email: 'ben@example.com' })).body;
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const up = await call('POST', '/api/social/photos', ana.token, { data: png });
+  assert.equal(up.status, 200);
+  assert.equal(overTx, 1, 'the photo is written over the connection already held');
+  const post = await call('POST', '/api/social/posts', ana.token, { text: 'hi', photos: [up.body.id] });
+  assert.equal(post.status, 200);
+  assert.equal((await call('POST', '/api/chat/send', ben.token, { id: ana.user.id, text: 'hey' })).status, 200);
+
+  locked.length = 0;
+  for (const p of ['feed', 'discover', 'suggested', 'notifications', 'requests', 'blocked', 'muted', 'search?q=an', 'profile?id=' + ana.user.id, 'post?id=' + post.body.post.id, 'photo?id=' + up.body.id, 'connections?kind=followers&id=' + ana.user.id]) {
+    assert.equal((await call('GET', '/api/social/' + p, ana.token)).status, 200, p);
+  }
+  assert.equal((await call('GET', '/api/chat', ana.token)).status, 200);
+  assert.deepEqual(locked, [], 'reading takes no lock');
+  assert.equal((await call('POST', '/api/social/posts/delete', ana.token, { id: post.body.post.id })).status, 200);
+  assert.deepEqual(bad, []);
 });

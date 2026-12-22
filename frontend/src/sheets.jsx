@@ -2914,7 +2914,7 @@ export function Calendar({ start, close }) {
   const startOffset = weekDayOffset(new Date(y, mo, 1).getDay(), ws)
   const daysIn = new Date(y, mo + 1, 0).getDate()
   const monthWs = st.workouts.filter(w => workoutDay(w)?.startsWith(y + '-' + String(mo + 1).padStart(2, '0')))
-  const monthVol = monthWs.reduce((a, w) => a + (w.vol || 0), 0)
+  const monthVol = monthWs.reduce((a, w) => a + volumeOfWorkout(w, st), 0)
   const monthMs = monthWs.reduce((a, w) => a + Math.max(0, (w.end || w.start) - w.start), 0)
   // Rest days (lib/rest-days.js): the days that ended with nothing logged, from the first workout on.
   const trained = trainingDays(st)
@@ -2974,7 +2974,7 @@ export function DayWorkouts({ iso, ws, close }) {
   const st = useStore(s => s.S)
   return <>
     <h3>{fmtDate(iso, true)}</h3>
-    <div className="small muted" style={{ marginBottom: 8 }}>{tn('{0} workout', '{0} workouts', ws.length)} · {fmtDur(ws.reduce((a, w) => a + Math.max(0, (w.end || w.start) - w.start), 0))} · {fmtVol(ws.reduce((a, w) => a + (w.vol || 0), 0), st.unit)}</div>
+    <div className="small muted" style={{ marginBottom: 8 }}>{tn('{0} workout', '{0} workouts', ws.length)} · {fmtDur(ws.reduce((a, w) => a + Math.max(0, (w.end || w.start) - w.start), 0))} · {fmtVol(ws.reduce((a, w) => a + volumeOfWorkout(w, st), 0), st.unit)}</div>
     <div className="list">{ws.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { close(); workoutDetailSheet(w) }} />)}</div>
     <div className="row" style={{ marginTop: 12 }}>
       <Button variant="secondary" icon="calendar" onClick={() => { close(); dayOverrideSheet(iso) }}>{t('Plan or add a note for this day')}</Button>
@@ -2993,7 +2993,7 @@ export function WorkoutRow({ w, onClick }) {
   return <div className="item" {...tappable(onClick)}>
     <WorkoutPicture w={w} glyph={glyph} />
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(w.vol, st.unit)].join(' · ')}</div></div>
+      <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(volumeOfWorkout(w, st), st.unit)].join(' · ')}</div></div>
     {['posted', 'waiting'].includes(postState(st, w).state) && <span className="wrow-media" title={t('Published to the feed')} aria-label={t('Published to the feed')}><Icon name="globe" /></span>}
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
@@ -3619,7 +3619,7 @@ function StoryButton({ w }) {
   const [busy, setBusy] = useState(false)
   const go = async () => {
     setBusy(true)
-    const how = await shareStory(w, { unit: st.unit || 'kg', mobile: MOBILE })
+    const how = await shareStory({ ...w, vol: volumeOfWorkout(w, st) }, { unit: st.unit || 'kg', mobile: MOBILE })
     setBusy(false)
     if (how === 'shared' || how === 'saved') { bumpMedal('stories'); if (how === 'saved') toast(t('Image saved: add it to your story.')) }
     else if (how === 'failed') toast(t('Could not share the image.'))
@@ -3649,7 +3649,7 @@ function FinishSummary({ w, prs, e1prs = [], ups = [], close }) {
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
     <div className="tiles" style={{ textAlign: 'start' }}>
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
-      <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(w.vol, st.unit)}</div></div>
+      <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(volumeOfWorkout(w, st), st.unit)}</div></div>
       <div className="tile"><div className="l">{t('Sets')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
       <div className="tile"><div className="l">{t('PRs')}</div><div className="v" style={{ fontSize: 20 }}>{prs.length || '–'}</div></div>
     </div>

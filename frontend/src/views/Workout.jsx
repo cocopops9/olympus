@@ -429,8 +429,12 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     useUI.getState().toast(t('Now in {0}', otherUnit))
   }
   // The weight column's title is the unit switch: a tap on "Weight (kg)" turns the profile to lb
-  // and every stored weight with it (and back). Not while a saved workout is only being looked at.
-  const unitHead = cls => <button type="button" className={cls + ' unit-hd'} onClick={switchUnit}
+  // and every stored weight with it (and back), once confirmed: it sits where a thumb lands mid-set. Not while a saved workout is only being looked at.
+  const confirmUnit = () => confirmSheet({
+    title: t('Switch to {0}', otherUnit), message: t('Converts every stored weight'),
+    confirmText: t('Switch to {0}', otherUnit), onConfirm: switchUnit,
+  })
+  const unitHead = cls => <button type="button" className={cls + ' unit-hd'} onClick={confirmUnit}
     aria-label={t('Switch to {0}', otherUnit)} title={t('Switch to {0}', otherUnit)}>{loadCol.hd}</button>
   const openMore = () => menuSheet({
     title: exerciseNameFor(ex),

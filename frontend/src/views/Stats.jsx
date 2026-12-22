@@ -206,7 +206,7 @@ function MuscleDistribution({ S }) {
   const [days, setDays] = useState(30)
   // To the minute, as useNow ticks, so the sums are not redone on every render.
   const minute = Math.floor(useNow() / 60000) * 60000
-  const d = useMemo(() => muscleDistribution(S.workouts, days, minute), [S.workouts, days, minute])
+  const d = useMemo(() => muscleDistribution(S.workouts, days, minute, S), [S.workouts, S.bodyweight, S.barLog, S.barWeights, S.unit, days, minute])
   const periods = DIST_PERIODS()
   const unit = S.unit || 'kg'
   const empty = !d.current.totals.workouts && !d.previous.totals.workouts

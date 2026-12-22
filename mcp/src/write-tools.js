@@ -15,7 +15,10 @@
    destructive, so Claude's own permission prompt shows it as such. */
 import { z } from 'zod'
 import { exOr, EXIDX, CATALOGUE, searchExercises } from '../../frontend/src/lib/exercises.js'
-import { defaultConfig, modeOf, bestWeightForEntry } from '../../frontend/src/lib/history.js'
+import { defaultConfig, modeOf, bestWeightForEntry, cleanupSg, workoutVolume } from '../../frontend/src/lib/history.js'
+import { stampBar } from '../../frontend/src/lib/lifted-load.js'
+import { rebuildPrHistory } from '../../frontend/src/lib/workout-date.js'
+import { recordSignature } from '../../frontend/src/lib/records.js'
 import { deleteRoutine } from '../../frontend/src/lib/routines.js'
 import { stampChange } from '../../frontend/src/lib/sync-merge.js'
 import { clampIncline, inclineFits } from '../../frontend/src/lib/incline.js'
@@ -157,6 +160,44 @@ function entriesOf(exercises, S) {
   })
 }
 
+// What the tool can say about a set. A saved set that says the same is the same set.
+const SAID = ['w', 'r', 'sec', 'min', 'speed', 'incline']
+const sameSet = (a, b) => !!a?.done && SAID.every(k => (Number(a[k]) || 0) === (Number(b[k]) || 0)) && !!a.warmup === !!b.warmup
+
+// The corrected entries over the saved ones. The tool only knows exercises, numbers and notes, so
+// what the app keeps besides (the bar the plates were on, the routine and its target, "don't count
+// for progression", the superset; on a set its sides, drops and time) stays with the exercise and
+// with every set that did not change. An exercise that appears twice is matched in order.
+function correctedEntries(exercises, S, saved) {
+  const left = [...(saved || [])]
+  const entries = entriesOf(exercises, S).map((entry, i) => {
+    const at = left.findIndex(e => e?.id === entry.id)
+    if (at < 0) return stampBar(S, entry)
+    const [old] = left.splice(at, 1)
+    const rows = [...(old.sets || [])]
+    const sets = entry.sets.map(set => {
+      const k = rows.findIndex(r => sameSet(r, set))
+      return k < 0 ? set : { ...rows.splice(k, 1)[0], ...set }
+    })
+    const merged = { ...old, sets }
+    merged.topW = bestWeightForEntry(merged) || null
+    if (exercises[i].note != null) { if (entry.note) merged.note = entry.note; else { delete merged.note; delete merged.notePin } }
+    // The records it was given are a claim about the sets it had.
+    if (merged.rec && recordSignature(merged) !== recordSignature(old)) delete merged.rec
+    return merged
+  })
+  cleanupSg(entries)
+  return entries
+}
+
+// The records in the history after workout `w` was added or corrected, as the app works them out
+// for a session logged or edited after the fact (frontend/src/lib/workout-date.js).
+function withRecords(S, w, ids) {
+  S.workouts = rebuildPrHistory(S.workouts, [...new Set(ids)], w, S)
+  return S.workouts.find(x => x.id === w.id)
+}
+const idsIn = entries => (entries || []).map(e => e?.id).filter(id => id != null)
+
 const latestWeight = (S, date) => {
   const xs = (S.bodyweight || []).filter(b => b && b.d <= date && Number(b.w) > 0).sort((a, b) => (a.d < b.d ? -1 : 1))
   return xs.length ? Number(xs[xs.length - 1].w) : null
@@ -187,7 +228,7 @@ export const logWorkout = {
     const date = a.date || todayIn(tzOf(S))
     const routine = a.routine_id ? routinesNamed([a.routine_id], S)[0] : null
     const start = epochAt(date, a.start_time || '18:00', tzOf(S))
-    const entries = entriesOf(a.exercises, S)
+    const entries = entriesOf(a.exercises, S).map(e => stampBar(S, e))
     const w = {
       id: uid(), d: date, start, end: start + (a.duration_min || 60) * 60000,
       routineIds: routine ? [routine.id] : [], routineId: routine ? routine.id : null,
@@ -196,8 +237,9 @@ export const logWorkout = {
     }
     const note = (a.note || '').trim()
     if (note) w.note = note
+    w.vol = workoutVolume(w, S)
     S.workouts = [...(S.workouts || []), w].sort((x, y) => (x.d === y.d ? (x.start || 0) - (y.start || 0) : x.d < y.d ? -1 : 1))
-    return { saved: workoutView(w, S) }
+    return { saved: workoutView(withRecords(S, w, idsIn(entries)), S) }
   }
 }
 
@@ -205,7 +247,7 @@ const findWorkout = (S, id) => (S.workouts || []).find(w => w && String(w.id) ==
 
 export const editWorkout = {
   name: 'edit_workout',
-  description: 'Correct a logged workout: its date, start time, length, name or note, or its exercises and sets (`exercises` replaces them all: send every exercise the workout should keep, with all its sets, as get_workout shows them). Only what you pass changes.',
+  description: 'Correct a logged workout: its date, start time, length, name or note, or its exercises and sets (`exercises` replaces them all: send every exercise the workout should keep, with all its sets, as get_workout shows them; an exercise sent without a note keeps the one it has, an empty note removes it). Only what you pass changes.',
   schema: {
     workout_id: z.string().min(1),
     date: isoDate().optional(),
@@ -227,10 +269,17 @@ export const editWorkout = {
     // the app worked out does (frontend/src/lib/workout-title.js).
     if (a.name != null && a.name.trim()) { w.name = a.name.trim(); delete w.autoName }
     if (a.note != null) { const n = a.note.trim(); if (n) w.note = n; else delete w.note }
-    if (a.exercises) w.entries = entriesOf(a.exercises, S)
+    const touched = idsIn(w.entries)
+    if (a.exercises) {
+      w.entries = correctedEntries(a.exercises, S, w.entries)
+      touched.push(...idsIn(w.entries))
+      w.vol = workoutVolume(w, S)
+    }
     w._ts = -1          // edited: stampChange stamps it, field by field, as the app's own edit
     S.workouts.sort((x, y) => (x.d === y.d ? (x.start || 0) - (y.start || 0) : x.d < y.d ? -1 : 1))
-    return { saved: workoutView(w, S) }
+    // Its sets or its place in time changed: what was a record may not be one now, here or later.
+    const refile = a.exercises || a.date || a.start_time
+    return { saved: workoutView(refile ? withRecords(S, w, touched) : w, S) }
   }
 }
 

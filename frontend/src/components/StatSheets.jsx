@@ -12,7 +12,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { fmtNum, fmtDate, fmtVol, todayISO, isoOf, weekKey, weekStartOf, MONTHS, MONTHS_LONG } from '../lib/format.js'
-import { workoutDay, streakWeeks } from '../lib/history.js'
+import { workoutDay, streakWeeks, volumeOfWorkout } from '../lib/history.js'
 import { EXIDX } from '../lib/exercises.js'
 import { WorkoutRow, workoutDetailSheet } from '../sheets.jsx'
 import Icon from './Icon.jsx'
@@ -84,6 +84,7 @@ export function recordList(S) {
 }
 
 function MonthGroups({ groups, unit }) {
+  const S = useStore(s => s.S)
   const [shown, setShown] = useState(PAGE)
   let left = shown
   const cut = []
@@ -96,7 +97,7 @@ function MonthGroups({ groups, unit }) {
   return <>
     {cut.map(g => {
       const full = groups.find(x => x.key === g.key)
-      const vol = full.items.reduce((n, w) => n + (w.vol || 0), 0)
+      const vol = full.items.reduce((n, w) => n + volumeOfWorkout(w, S), 0)
       return <div key={g.key} className="stsh-group">
         <div className="stsh-gh"><b>{g.label}</b><span className="small dim">{tn('{0} workout', '{0} workouts', full.items.length)} · {fmtVol(vol, unit)}</span></div>
         <div className="list">{g.items.map(w => <WorkoutRow key={w.id} w={w} onClick={() => open(w)} />)}</div>
@@ -122,7 +123,7 @@ function WorkoutsSheet({ month }) {
   const time = mins >= 60 ? t('{0} h', Math.round(mins / 6) / 10) : t('{0} min', mins)
   return <div className="stsh">
     <Head icon={month ? 'calendar' : 'dumbbell'} title={month ? t('This month') : t('Workouts')} value={list.length}
-      sub={list.length ? `${time} · ${fmtVol(list.reduce((n, w) => n + (w.vol || 0), 0), S.unit)}` : null} />
+      sub={list.length ? `${time} · ${fmtVol(list.reduce((n, w) => n + volumeOfWorkout(w, S), 0), S.unit)}` : null} />
     {list.length ? <MonthGroups groups={groups} unit={S.unit} />
       : <div className="empty small">{month ? t('No workouts this month yet.') : t('No workouts yet.')}</div>}
   </div>

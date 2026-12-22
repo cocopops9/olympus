@@ -162,6 +162,44 @@ describe('writing through the connector', () => {
     expect(after.ex[0].intervals).toBeUndefined()
   })
 
+  // Bug audit 2026-12-21, finding 5.
+  test('a logged workout carries its volume, its bar and its records, as one done in the app', async () => {
+    const cur = await w.data(ana.token)
+    cur.state.barLog = 'plates'
+    await w.call('PUT', '/api/data', { token: ana.token, body: { state: { ...cur.state, _ts: w.clock.t }, baseRev: cur.rev } })
+    const id = (await w.tool(url, 'log_workout', { date: '2026-07-26', exercises: [{ exercise: BENCH, sets: [{ weight: 300, reps: 5 }, { weight: 60, reps: 5, warmup: true }] }] })).json.saved.id
+    const saved = (await w.data(ana.token)).state.workouts.find(x => x.id === id)
+    expect(saved.entries[0].bar).toBe(20)
+    expect(saved.vol).toBe((300 + 20) * 5)
+    expect(saved.prs).toEqual([BENCH])
+  })
+
+  test('a correction works out the volume and records again and keeps what the tool does not know', async () => {
+    const cur = await w.data(ana.token)
+    const done = (kg, r, more = {}) => ({ w: kg, r, done: true, ...more })
+    const drop = done(280, 5, { at: 5, type: 'dropset', drops: [{ w: 100, r: 8 }] })
+    cur.state.workouts.push({
+      id: 'mine', d: '2026-07-26', start: Date.parse('2026-07-26T18:00:00Z'), end: Date.parse('2026-07-26T19:00:00Z'), name: 'Push', vol: 9999, prs: [BENCH], _ts: w.clock.t,
+      entries: [{ id: BENCH, bar: 15, rid: 'r1', noProg: true, target: { sets: 2, reps: 5 }, note: 'slow', rec: ['weight'], sg: 'a', topW: 300, sets: [done(300, 5, { at: 4 }), drop] },
+        { id: '0047', bar: 20, sg: 'a', sets: [done(50, 5)] }]
+    })
+    await w.call('PUT', '/api/data', { token: ana.token, body: { state: { ...cur.state, _ts: w.clock.t }, baseRev: cur.rev, stamped: true } })
+    const r = await w.tool(url, 'edit_workout', { workout_id: 'mine', exercises: [{ exercise: BENCH, sets: [{ weight: 30, reps: 5 }, { weight: 280, reps: 5 }] }] })
+    expect(r.isError).toBe(false)
+    let mine = (await w.data(ana.token)).state.workouts.find(x => x.id === 'mine')
+    expect(mine.entries).toHaveLength(1)
+    expect(mine.entries[0]).toMatchObject({ bar: 15, rid: 'r1', noProg: true, target: { sets: 2, reps: 5 }, note: 'slow', topW: 280 })
+    expect(mine.entries[0].sets).toEqual([{ w: 30, r: 5, done: true }, drop])
+    expect(mine.entries[0].rec).toBeUndefined()
+    expect(mine.entries[0].sg).toBeUndefined()                // its partner is gone
+    expect(mine.vol).toBe((30 + 15) * 5 + (280 + 15) * 5 + (100 + 15) * 8)
+
+    await w.tool(url, 'edit_workout', { workout_id: 'mine', exercises: [{ exercise: BENCH, note: '', sets: [{ weight: 1, reps: 5 }] }] })
+    mine = (await w.data(ana.token)).state.workouts.find(x => x.id === 'mine')
+    expect(mine.prs).toEqual([])
+    expect(mine.entries[0].note).toBeUndefined()
+  })
+
   test('a phone that changed something meanwhile keeps its change and Claude\'s once it merges', async () => {
     const phone = await w.data(ana.token)                    // what the phone last read
     const r = await w.tool(url, 'log_workout', { date: '2026-07-26', exercises: [{ exercise: BENCH, sets: [{ weight: 82.5, reps: 5 }] }] })

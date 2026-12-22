@@ -17,6 +17,7 @@
 //
 // Nothing is queued for a profile that has no server account (training on this device only), or
 // when the person switched auto-posting off (S.autoPost === false).
+import { volumeOfWorkout } from './history.js'
 import { useStore } from '../store/useStore.js'
 import { EXIDX } from './exercises.js'
 import { exerciseNameFor } from './i18n.js'
@@ -34,7 +35,7 @@ const RETRY_MS = 60000
 export const autoPostOn = S => S?.autoPost !== false
 
 const nameOfEntry = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
-export const summaryFor = (w, S) => workoutPostSummary(w, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
+export const summaryFor = (w, S) => workoutPostSummary({ ...w, vol: volumeOfWorkout(w, S) }, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
 
 // A post's song as kept until it is sent: an uploaded clip ({ id, title }) or a catalogue track
 // (lib/music.js: { src, id, title, artist, art, preview }).

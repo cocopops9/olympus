@@ -7,6 +7,7 @@
 // the medals read the same offline. The medals of "Your goals" read what the person told their
 // coaches (their goals in S.coachProfile and the notes in lib/coach-memory.js). An administrator
 // can switch the screen to the catalogue of every medal of the app; nobody else is offered it.
+import { volumeOfWorkout } from '../lib/history.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -77,7 +78,7 @@ function MedalDetail({ m, close }) {
   const social = m.group === 'social'
   const last = (st.workouts || [])[st.workouts.length - 1]
   const story = async () => {
-    const how = await shareStory(last, { unit: st.unit, mobile: MOBILE })
+    const how = await shareStory({ ...last, vol: volumeOfWorkout(last, st) }, { unit: st.unit, mobile: MOBILE })
     if (how === 'shared' || how === 'saved') { bumpMedal('stories'); toast(t('Shared!')) }
     else if (how === 'failed') toast(t('Could not share the image.'))
   }
@@ -312,7 +313,7 @@ export default function MedalsView() {
   const last = (S.workouts || [])[S.workouts.length - 1]
   const noGoals = !catalogue && !groups.some(g => g.key === 'goals')
   const story = async () => {
-    const how = await shareStory(last, { unit: S.unit, mobile: MOBILE })
+    const how = await shareStory({ ...last, vol: volumeOfWorkout(last, S) }, { unit: S.unit, mobile: MOBILE })
     if (how === 'shared' || how === 'saved') { bumpMedal('stories'); toast(t('Shared!')) }
     else if (how === 'failed') toast(t('Could not share the image.'))
   }

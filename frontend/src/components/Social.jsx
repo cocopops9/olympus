@@ -2,6 +2,7 @@
 // avatars, a post with its photos, likes and comments, a person row with a follow button, and
 // the sheets for writing a post, editing your profile (bio, private, notifications, blocked
 // people), viewing a photo and listing followers.
+import { volumeOfWorkout } from '../lib/history.js'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -46,7 +47,7 @@ const fail = e => toast(socialErrorText(e, t))
 const nameOfEntry = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
 
 /** A logged workout as the summary a post carries, in the profile's own units and names. */
-export const summaryOf = (w, S) => workoutPostSummary(w, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
+export const summaryOf = (w, S) => workoutPostSummary({ ...w, vol: volumeOfWorkout(w, S) }, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
 
 // The profile picture when there is one and it has loaded: an uploaded photo, or one of the
 // gods' portraits (lib/god-avatars.js, 'god:<id>'). A profile without one shows a god as well,

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { convertWeight, convertStateUnit } from './units.js'
-import { workoutVolume } from './history.js'
+import { workoutVolume, bestWeightFor } from './history.js'
+import { recordsOf } from './records.js'
 import { inventoryFor, withPlatePairs } from './plates.js'
 
 describe('convertWeight', () => {
@@ -142,5 +143,40 @@ describe('convertStateUnit: plate inventories', () => {
     const back = convertStateUnit(kg, 'lb')
     expect(back.plates.lb).toEqual(home)
     expect(back.plates.kg).toMatchObject({ 20: 1, _ts: 60 })
+  })
+})
+
+// Bug audit 2026-12-21, findings 3 and 4. Wrong if: the bar an entry was stamped with keeps its
+// number under the other unit, the same real lift logged again counts as a record, or the stored
+// volume loses the bar or the body weight on the way there or back.
+describe('the bar and the body weight on a unit switch', () => {
+  const day = (id, d, entries) => ({ id, d, start: Date.parse(d + 'T18:00:00'), bw: 80, entries })
+  const set = (w, r) => ({ w, r, done: true })
+  const plates = entries => {
+    const S = { unit: 'kg', barLog: 'plates', bodyweight: [{ d: '2026-01-01', w: 80 }], routines: [], workouts: [day('a', '2026-01-01', entries)] }
+    S.workouts[0].vol = workoutVolume(S.workouts[0], S)
+    return S
+  }
+
+  it('a standard bar becomes the other unit’s standard bar, a custom one is converted, none stays none', () => {
+    const S = plates([{ id: '0025', bar: 20, sets: [set(75, 5)] }, { id: '0025', bar: 12, sets: [set(75, 5)] }, { id: '0025', bar: 0, sets: [set(75, 5)] }, { id: '0047', sets: [set(60, 5)] }])
+    const lb = convertStateUnit(S, 'lb')
+    expect(lb.workouts[0].entries.map(e => e.bar)).toEqual([45, 26.5, 0, undefined])
+    expect(convertStateUnit(lb, 'kg').workouts[0].entries.map(e => e.bar)).toEqual([20, 12, 0, undefined])
+  })
+
+  it('the same lift logged again in lb is no record', () => {
+    const lb = convertStateUnit(plates([{ id: '0025', bar: 20, sets: [set(75, 5)] }]), 'lb')
+    expect(bestWeightFor(lb, '0025')).toBe(210.5)
+    expect(recordsOf(lb, { id: '0025', sets: [set(165.5, 5)] })).toEqual([])
+  })
+
+  it('the stored volume keeps the bar and the body weight, there and back', () => {
+    const S = plates([{ id: '0025', bar: 20, sets: [set(80, 5)] }, { id: '0652', sets: [set(0, 10)] }])
+    expect(S.workouts[0].vol).toBe(1300)
+    const lb = convertStateUnit(S, 'lb')
+    expect(lb.workouts[0].vol).toBe(workoutVolume(lb.workouts[0], lb))
+    expect(Math.abs(lb.workouts[0].vol / (1300 * 2.20462) - 1)).toBeLessThan(0.01)
+    expect(convertStateUnit(lb, 'kg').workouts[0].vol).toBe(1300)
   })
 })
