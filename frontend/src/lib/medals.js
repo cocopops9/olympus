@@ -32,7 +32,7 @@ import { t, tn, exerciseNameFor } from './i18n.js'
 import { EXIDX } from './exercises.js'
 import { fmtNum, weekKey, weekStartOf } from './format.js'
 import { e1rmSeries } from './onerm.js'
-import { lastBW } from './history.js'
+import { lastBW, volumeOfWorkout } from './history.js'
 import { LIFTS, METRICS, valuePoints, ageOn, missingFor, speedForVo2max, levelStart } from './strength-level.js'
 import { TIERS, HORIZON_WEEKS, MIN_WEEKS, KEPT_YEARS, athleteBase, profileOf, valueAt, zOf, tierIndexOf, keptFor } from './athlete-profile.js'
 import { fmtSpeed, speedUnitOf } from './speed.js'
@@ -193,7 +193,8 @@ export function medalsOf(S, social = {}, now = Date.now(), { notes = [], all = f
 
 
   // ---- Volume
-  const vols = W.map(w => ({ d: w.d, y: Number(w.vol) || 0 }))
+  const volOf = new Map(W.map(w => [w, volumeOfWorkout(w, S)]))
+  const vols = W.map(w => ({ d: w.d, y: volOf.get(w) }))
   const startSession = median(vols.slice(0, 5).map(p => p.y)) || (female ? 1200 : 2500) * x
   const bestSession = Math.max(0, ...vols.map(p => p.y))
   let runBest = 0
@@ -201,8 +202,8 @@ export function medalsOf(S, social = {}, now = Date.now(), { notes = [], all = f
   const weeks = new Map(), months = new Map()
   for (const w of W) {
     const wk = weekKey(w.d, ws), mo = monthOf(w.d)
-    weeks.set(wk, (weeks.get(wk) || 0) + (Number(w.vol) || 0))
-    months.set(mo, { vol: (months.get(mo)?.vol || 0) + (Number(w.vol) || 0), n: (months.get(mo)?.n || 0) + 1, d: w.d })
+    weeks.set(wk, (weeks.get(wk) || 0) + volOf.get(w))
+    months.set(mo, { vol: (months.get(mo)?.vol || 0) + volOf.get(w), n: (months.get(mo)?.n || 0) + 1, d: w.d })
   }
   const weekVals = [...weeks.values()], monthVals = [...months.values()].map(m => m.vol)
   const startWeek = median(weekVals.slice(0, 3)) || startSession * 2.5

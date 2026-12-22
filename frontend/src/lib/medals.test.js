@@ -8,7 +8,14 @@ const T0 = Date.UTC(2026, 0, 5, 18)   // a Monday
 const iso = ms => new Date(ms).toISOString().slice(0, 10)
 const workout = (i, { vol = 3000, sets = [], ex = squat, hour = 18, mins = 60 } = {}) => {
   const start = T0 + i * 3 * DAY + (hour - 18) * 3600000
-  return { id: 'w' + i, d: iso(start), start, end: start + mins * 60000, vol, prs: [], entries: sets.length ? [{ id: ex, sets: sets.map(([w, r]) => ({ w, r, done: true })) }] : [] }
+  // The volume medals add up the sets, not the saved number, so what `sets` leaves of `vol` is
+  // done on a leg extension.
+  const rest = vol - sets.reduce((n, [w, r]) => n + w * r, 0)
+  const entries = [
+    ...(sets.length ? [{ id: ex, sets: sets.map(([w, r]) => ({ w, r, done: true })) }] : []),
+    ...(rest > 0 ? [{ id: '0585', sets: [{ w: rest / 100, r: 100, done: true }] }] : []),
+  ]
+  return { id: 'w' + i, d: iso(start), start, end: start + mins * 60000, vol, prs: [], entries }
 }
 const person = (over = {}) => ({ unit: 'kg', body: 'male', birth: '1996-03-01', bodyweight: [{ d: '2026-01-01', w: 80 }], workouts: [], wposts: {}, medals: {}, ...over })
 const NOW = T0 + 200 * DAY

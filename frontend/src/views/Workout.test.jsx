@@ -3422,12 +3422,17 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(mocks.toast).toHaveBeenCalledWith('Now in lb')
   })
 
-  it('switches kg and lb with a tap on the Weight column title', async () => {
+  it('switches kg and lb with a tap on the Weight column title, once confirmed', async () => {
     await mount([exercise('plain-bench', [false])])
     const title = container.querySelector('.sethead button.w-sp')
     expect(title.textContent).toBe('Weight (kg)')
     expect(title.getAttribute('aria-label')).toBe('Switch to lb')
+    mocks.confirmSheet.mockClear(); mocks.setUnit.mockClear()
     await click(title)
+    expect(mocks.setUnit).not.toHaveBeenCalled()
+    const ask = mocks.confirmSheet.mock.calls[0][0]
+    expect(ask.message).toBe('Converts every stored weight')
+    await act(async () => { ask.onConfirm() })
 
     expect(mocks.setUnit).toHaveBeenCalledWith('lb')
     expect(mocks.toast).toHaveBeenCalledWith('Now in lb')

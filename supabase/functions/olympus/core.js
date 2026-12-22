@@ -71,7 +71,9 @@ const sessionVersion = u => u.sv || 0;
 /**
  * `store`:  read(key) -> object | null, and update(keys, fn) running fn({ get, set }) while it
  *           holds those documents' locks (fn may be async; what it set is saved when it returns).
- * `photos`: put(name, bytes, contentType), get(name) -> Uint8Array | null, del(name).
+ *           fn also gets `tx`, the connection the locks are held on, for photos.put: inside fn
+ *           nothing else may reach the store or the photos (store.js says why).
+ * `photos`: put(name, bytes, contentType, tx?), get(name) -> Uint8Array | null, del(name).
  */
 export function createApp({ store, photos, now = () => Date.now(), env = {}, fetchImpl = globalThis.fetch }) {
   const coaches = { hercules: herculesConfig(env, 'hercules'), athena: herculesConfig(env, 'athena'), chiron: herculesConfig(env, 'chiron'), calliope: herculesConfig(env, 'calliope') };
@@ -293,31 +295,42 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     return out;
   }
 
-  // The social layer for one request: its document read under the lock, its photo writes made
-  // before the lock is let go, its photo deletions after.
+  // The social layer over the document `raw`, for one request. What the call wants written is
+  // collected, not written: `out.saved` the new document, `out.writes` photos, `out.deletes` names.
+  const TYPES = { png: 'image/png', wav: 'audio/wav', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm' };
+  function runSocial(users, raw, fn) {
+    const out = { saved: null, writes: [], deletes: [] };
+    const social = createSocial({
+      users: () => users, now,
+      io: {
+        read: () => (raw ? JSON.stringify(raw) : null),
+        save: t => { out.saved = t; },
+        writePhoto: (id, type, buf) => { out.writes.push([`${id}.${type}`, buf, TYPES[type] || 'image/jpeg']); },
+        deletePhoto: (id, type) => { out.deletes.push(`${id}.${type}`); },
+      },
+    });
+    out.result = fn(social);
+    return out;
+  }
+  // A request that changes something: the document read under its lock, the photo writes made over
+  // the same connection (`tx`) before the lock is let go, the photo deletions after.
   async function withSocial(fn) {
     const users = usersOf(await store.read('db'));
-    let result;
-    const deletes = [];
-    await store.update(['social'], async ({ get, set }) => {
-      const raw = get('social');
-      const writes = [];
-      let saved = null;
-      const social = createSocial({
-        users: () => users, now,
-        io: {
-          read: () => (raw ? JSON.stringify(raw) : null),
-          save: t => { saved = t; },
-          writePhoto: (id, type, buf) => { writes.push([`${id}.${type}`, buf, type === 'png' ? 'image/png' : type === 'wav' ? 'audio/wav' : type === 'mp3' ? 'audio/mpeg' : type === 'mp4' ? 'video/mp4' : type === 'webm' ? 'video/webm' : 'image/jpeg']); },
-          deletePhoto: (id, type) => { deletes.push(`${id}.${type}`); },
-        },
-      });
-      result = fn(social);
-      for (const [name, buf, type] of writes) await photos.put(name, buf, type);
-      if (saved != null) set('social', JSON.parse(saved));
+    let out;
+    await store.update(['social'], async ({ get, set, tx }) => {
+      out = runSocial(users, get('social'), fn);
+      for (const [name, buf, type] of out.writes) await photos.put(name, buf, type, tx);
+      if (out.saved != null) set('social', JSON.parse(out.saved));
     });
-    for (const name of deletes) { try { await photos.del(name); } catch { /* best effort */ } }
-    return result;
+    for (const name of out.deletes) { try { await photos.del(name); } catch { /* best effort */ } }
+    return out.result;
+  }
+  // A request that only looks takes no lock, so a feed never waits for an upload. Should the call
+  // turn out to change something after all, its result is dropped and it runs again under the lock.
+  async function readSocial(fn) {
+    const users = usersOf(await store.read('db'));
+    const out = runSocial(users, await store.read('social'), fn);
+    return out.saved != null || out.writes.length || out.deletes.length ? withSocial(fn) : out.result;
   }
 
   // Messages between two profiles (chat.js). The other profile is looked up through the social
@@ -329,7 +342,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     try { return { body: await fn(me, req, q) }; }
     catch (e) { if (e instanceof ChatError) return { status: e.status, body: { error: e.message, code: e.code } }; throw e; }
   };
-  const chatPeer = (me, id) => withSocial(s => s.messageable(me, text(id)));
+  const chatPeer = (me, id) => readSocial(s => s.messageable(me, text(id)));
 
   // The guide's fixed lines, read once and kept (voice.js synthesizeCached): one document a line,
   // and an index of when each was last heard, which decides what makes room when it is full. A
@@ -994,9 +1007,9 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     },
 
     // The social layer, route for route as in api/server.js.
-    'GET /api/social/search': async (req, q) => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.search(me, q.get('q') || '')) } }; },
-    'GET /api/social/suggested': async req => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.suggested(me)) } }; },
-    'GET /api/social/profile': async (req, q) => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.profile(me, q.get('id') || '', { before: q.get('before') })) }; },
+    'GET /api/social/search': async (req, q) => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.search(me, q.get('q') || '')) } }; },
+    'GET /api/social/suggested': async req => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.suggested(me)) } }; },
+    'GET /api/social/profile': async (req, q) => { const { user: me } = await signedIn(req); return { body: await readSocial(s => s.profile(me, q.get('id') || '', { before: q.get('before') })) }; },
     'POST /api/social/profile': async req => {
       const { user: me } = await signedIn(req); const body = await readJson(req);
       const change = {};
@@ -1007,18 +1020,18 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       if (body.portrait === null || typeof body.portrait === 'string') change.portrait = body.portrait;
       return { body: { user: await withSocial(s => s.setProfile(me, change)) } };
     },
-    'GET /api/social/post': async (req, q) => { const { user: me } = await signedIn(req); return { body: { post: await withSocial(s => s.post(me, q.get('id') || '')) } }; },
+    'GET /api/social/post': async (req, q) => { const { user: me } = await signedIn(req); return { body: { post: await readSocial(s => s.post(me, q.get('id') || '')) } }; },
     'POST /api/social/followers/remove': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { user: await withSocial(s => s.removeFollower(me, text(b.id))) } }; },
-    'GET /api/social/requests': async req => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.requests(me)) } }; },
+    'GET /api/social/requests': async req => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.requests(me)) } }; },
     'POST /api/social/requests/answer': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { users: await withSocial(s => s.answerRequest(me, text(b.id), b.accept === true)) } }; },
     'POST /api/social/block': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { user: await withSocial(s => s.block(me, text(b.id), b.block !== false)) } }; },
-    'GET /api/social/blocked': async req => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.blockedList(me)) } }; },
+    'GET /api/social/blocked': async req => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.blockedList(me)) } }; },
     'POST /api/social/mute': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { user: await withSocial(s => s.mute(me, text(b.id), b.mute !== false)) } }; },
-    'GET /api/social/muted': async req => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.mutedList(me)) } }; },
+    'GET /api/social/muted': async req => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.mutedList(me)) } }; },
     // Messages between two profiles (chat.js).
     'GET /api/chat': chatRoute(async me => {
       const list = await chat.list(me.id);
-      const cards = await withSocial(s => s.cards(me, list.map(c => c.id)));
+      const cards = await readSocial(s => s.cards(me, list.map(c => c.id)));
       return { chats: list.filter(c => cards[c.id]).map(c => ({ ...c, user: cards[c.id] })) };
     }),
     'GET /api/chat/unread': chatRoute(async me => ({ unread: await chat.unread(me.id) })),
@@ -1053,7 +1066,7 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
       return { message: await chat.edit(me.id, user.id, b.message, b.text) };
     }),
     'POST /api/chat/delete': chatRoute(async (me, req) => { const b = await readJson(req); await chat.remove(me.id, text(b.id), b.message); return { ok: true }; }),
-    'GET /api/social/notifications': async req => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.notifications(me)) }; },
+    'GET /api/social/notifications': async req => { const { user: me } = await signedIn(req); return { body: await readSocial(s => s.notifications(me)) }; },
     'POST /api/social/notifications/read': async req => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.markRead(me)) }; },
     'POST /api/social/photos': async req => {
       const { user: me } = await signedIn(req); const b = await readJson(req);
@@ -1130,15 +1143,15 @@ export function createApp({ store, photos, now = () => Date.now(), env = {}, fet
     },
     'GET /api/social/photo': async (req, q) => {
       const { user: me } = await signedIn(req);
-      const f = await withSocial(s => s.photo(me, q.get('id') || ''));
+      const f = await readSocial(s => s.photo(me, q.get('id') || ''));
       const bytes = await photos.get(f.name);
       if (!bytes) return { status: 404, body: { error: 'photo not found', code: 'no-photo' } };
       return { status: 200, raw: bytes, headers: { 'Content-Type': f.type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' } };
     },
-    'GET /api/social/connections': async (req, q) => { const { user: me } = await signedIn(req); return { body: { users: await withSocial(s => s.connections(me, q.get('id') || '', q.get('kind'))) } }; },
+    'GET /api/social/connections': async (req, q) => { const { user: me } = await signedIn(req); return { body: { users: await readSocial(s => s.connections(me, q.get('id') || '', q.get('kind'))) } }; },
     'POST /api/social/follow': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { user: await withSocial(s => s.follow(me, text(b.id), b.follow !== false)) } }; },
-    'GET /api/social/feed': async (req, q) => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.feed(me, { before: q.get('before') })) }; },
-    'GET /api/social/discover': async (req, q) => { const { user: me } = await signedIn(req); return { body: await withSocial(s => s.discover(me, { before: q.get('before') })) }; },
+    'GET /api/social/feed': async (req, q) => { const { user: me } = await signedIn(req); return { body: await readSocial(s => s.feed(me, { before: q.get('before') })) }; },
+    'GET /api/social/discover': async (req, q) => { const { user: me } = await signedIn(req); return { body: await readSocial(s => s.discover(me, { before: q.get('before') })) }; },
     'POST /api/social/posts': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.createPost(me, b)) } }; },
     'POST /api/social/posts/edit': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: { post: await withSocial(s => s.editPost(me, b)) } }; },
     'POST /api/social/posts/delete': async req => { const { user: me } = await signedIn(req); const b = await readJson(req); return { body: await withSocial(s => s.deletePost(me, text(b.id), { asAdmin: !!(me.admin || me.staff) })) }; },

@@ -51,14 +51,17 @@ const convTarget = (cfg, from, to) => {
 // default takes over — 45 lb → 20 kg, not 20.5, which with a kg plate set would leave every row
 // "1 kg short". An explicit 0 ("no bar", lib/bar.js) stays 0. A custom bar converts like any
 // other weight (a 33 lb women's bar → 15 kg), and drops out too if it lands on the new default.
+const convBar = (v, eq, from, to) => {
+  if (v === 0) return 0
+  return eq && v === defaultBarWeight(eq, from) ? defaultBarWeight(eq, to) : convertWeight(v, from, to)
+}
 const convBarWeights = (bw, from, to) => {
   const out = {}
   for (const [id, v] of Object.entries(bw || {})) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) continue
     if (v === 0) { out[id] = 0; continue }
     const eq = EXIDX[id]?.eq
-    if (eq && v === defaultBarWeight(eq, from)) continue
-    const c = convertWeight(v, from, to)
+    const c = convBar(v, eq, from, to)
     if (eq && c === defaultBarWeight(eq, to)) continue
     out[id] = c
   }
@@ -68,6 +71,9 @@ const convEntry = (e, from, to) => {
   if (!e || typeof e !== 'object') return e
   return {
     ...e,
+    // The bar the plates were on (lib/lifted-load.js stampBar), by the rule above: a 20 kg bar is the
+    // 45 lb one, as it is for an entry without a stamp, so the same lift logged again is no record.
+    ...(typeof e.bar === 'number' && Number.isFinite(e.bar) && e.bar >= 0 ? { bar: convBar(e.bar, EXIDX[e.id]?.eq, from, to) } : {}),
     ...(e.topW != null ? { topW: convertWeight(e.topW, from, to) } : {}),
     ...(e.target ? { target: convTarget(e.target, from, to) } : {}),
     // The plan the entry was built from (lib/session-start.js) carries the routine's weight too.
@@ -85,11 +91,11 @@ export function convertStateUnit(S, to) {
   // A session carries its body weight of the day and a cached total volume; History rows, the
   // detail header, the month calendar and the heatmap tooltips read those rather than summing
   // sets, so they must move with the sets or show kg totals under an lb label (QA C11). The
-  // volume is re-added from the converted sets, so it agrees with the set list to the number.
+  // volume is re-added from the converted sets, so it agrees with the set list to the number: with
+  // the converted profile (reVolume, below), for the bar and the body weight are part of it.
   const convSession = s => {
     const out = { ...s, entries: (s.entries || []).map(e => convEntry(e, from, to)) }
     if (out.bw != null) out.bw = bw(out.bw)
-    if (Number.isFinite(out.vol)) out.vol = workoutVolume({ entries: out.entries.filter(e => Array.isArray(e?.sets)) })
     return out
   }
   const out = { ...S, unit: to }
@@ -106,5 +112,8 @@ export function convertStateUnit(S, to) {
   if (Array.isArray(S.routines)) out.routines = S.routines.map(r => ({ ...r, ex: (r.ex || []).map(cfg => convTarget(cfg, from, to)) }))
   if (Array.isArray(S.workouts)) out.workouts = S.workouts.map(convSession)
   if (S.active) out.active = convSession(S.active)
+  const reVolume = w => (Number.isFinite(w.vol) ? { ...w, vol: workoutVolume(w, out) } : w)
+  if (out.workouts) out.workouts = out.workouts.map(reVolume)
+  if (out.active) out.active = reVolume(out.active)
   return out
 }

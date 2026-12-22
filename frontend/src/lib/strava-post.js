@@ -7,6 +7,7 @@
 //   S.stravaQ   { [workout id]: '' }  waiting to be posted
 // The server posts a workout once (strava.js `posted`), so a retry whose answer was lost, or two
 // devices emptying the same queue, never doubles an activity.
+import { volumeOfWorkout } from './history.js'
 import { useStore } from '../store/useStore.js'
 import { api } from './api.js'
 import { EXIDX } from './exercises.js'
@@ -32,7 +33,7 @@ export function flushStrava() {
       if (!S.stravaOn) return
       const w = (S.workouts || []).find(x => String(x?.id) === wid)
       // A workout deleted since, or one with nothing to post: off the queue.
-      const activity = w && activityFor(w, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
+      const activity = w && activityFor({ ...w, vol: volumeOfWorkout(w, S) }, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
       let error = null
       if (activity) {
         try { await api('/api/strava/post', { method: 'POST', body: JSON.stringify(activity) }) } catch (e) { error = e }
