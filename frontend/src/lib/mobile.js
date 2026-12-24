@@ -258,8 +258,8 @@ export async function shareExport(json, filename) {
 
 // The same for a binary export — the backup with photos and videos (lib/backup-media.js). The
 // file crosses the native bridge as base64 in 3 MB pieces, never as one string the size of the
-// whole zip, which could be a few hundred MB.
-export async function shareExportBlob(blob, filename) {
+// whole zip, which could be a few hundred MB. `text` goes with the file to the apps that take one.
+export async function shareExportBlob(blob, filename, { text } = {}) {
   const { Filesystem, Directory } = await import('@capacitor/filesystem')
   const { Share } = await import('@capacitor/share')
   const { toBase64 } = await import('./media-store-fs.js')
@@ -271,7 +271,7 @@ export async function shareExportBlob(blob, filename) {
     if (!blob.size) break
   }
   const { uri } = await Filesystem.getUri({ path: filename, directory: Directory.Cache })
-  await Share.share({ title: filename, url: uri })
+  await Share.share({ title: filename, url: uri, ...(text ? { text } : {}) })
 }
 
 // Hand a self-contained HTML document (lib/plan-share.js planPrintHTML) to the OS print flow.

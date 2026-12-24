@@ -69,8 +69,7 @@ import { isBackoff, backoffWeights } from './lib/backoff.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight, pyramidFromFlat, flatFromPyramid, pyramidLabel, PYRAMID_MAX, MAX_PYRAMID_SETS, PYRAMID_PRESETS } from './lib/pyramid.js'
 import { isIntervals, normalizeIntervals, intervalMinutes, MAX_INTERVALS } from './lib/intervals.js'
 import { MOBILE, shareExport, shareExportBlob, printHtml } from './lib/mobile.js'
-import { shareStory } from './lib/story-card.js'
-import { bumpMedal } from './components/Medals.jsx'
+import { shareWorkoutSheet } from './components/ShareWorkout.jsx'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 import { trainedEnd } from './lib/workout-clock.js'
@@ -93,7 +92,6 @@ import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing, 
 import { stampWorkout, mergeWorkoutMedia } from './lib/sync-merge.js'
 import { weeklyWeights, weighInScale, SCALE_FLOOR } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
-import { workoutCardModel, layoutWorkoutCard, drawWorkoutCard, viewAspect, CARD_FONT } from './lib/workout-card.js'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
 import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, canNoteDay, withDayNote } from './lib/day-notes.js'
@@ -2682,7 +2680,7 @@ function WorkoutDetail({ w, close, returnTo }) {
   }
   const shareAsImage = () => {
     const rec = st.workouts.find(x => sameWorkout(x, w)) || w
-    ui().openSheet(c2 => <ShareWorkoutImage w={rec} nameOf={nameOf} close={c2} />)
+    shareWorkoutSheet(rec)
   }
   // A combined session's entries carry a `rid`; group them into per-routine sections in merge
   // order, with each section's supersets paired inside it (sessionSections, which "Copy as text"
@@ -2805,84 +2803,6 @@ function WorkoutDetail({ w, close, returnTo }) {
         filtering on `x.id !== undefined` took every other one of them with it. */}
     <Button variant="danger" icon="trash" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { const gone = s.workouts.find(x => sameWorkout(x, w)); if (gone) forgetPost(s, gone); s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); flushPosts().catch(() => {}); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
   </>
-}
-// "Share as image" (#453): the card lib/workout-card.js lays out, painted in the theme and accent
-// the app is showing right now, previewed before it goes anywhere. The muscle map is the finish
-// summary's, for this one session; whether the card carries it is remembered with the profile.
-function ShareWorkoutImage({ w, nameOf, close }) {
-  const st = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const withMap = st.shareMap !== false
-  const model = useMemo(() => workoutCardModel({ ...w, vol: volumeOfWorkout(w, st) }, { unit: st.unit, nameOf }), [w, st.unit, st.bodyweight, st.barLog, st.barWeights])
-  // The last picture stays up while the next one is drawn, so the toggle never blanks the sheet.
-  const [img, setImg] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const shown = useRef(null)
-  useEffect(() => {
-    let alive = true
-    workoutCardImage(model, { map: withMap, body: st.body })
-      .then(blob => {
-        if (!alive) return
-        if (!blob) { setImg(prev => ({ ...prev, failed: true })); return }
-        if (shown.current) URL.revokeObjectURL(shown.current)
-        shown.current = URL.createObjectURL(blob)
-        setImg({ blob, url: shown.current })
-      })
-      .catch(() => { if (alive) setImg(prev => ({ ...prev, failed: true })) })
-    return () => { alive = false }
-  }, [model, withMap, st.body])
-  useEffect(() => () => { if (shown.current) URL.revokeObjectURL(shown.current) }, [])
-  const name = 'olympus-workout-' + (workoutDay(w) || todayISO()) + '.png'
-  const share = async () => {
-    setBusy(true)
-    await shareImage(img.blob, name, w.name || 'Olympus')
-    setBusy(false)
-    close()
-  }
-  return <>
-    <h3>{t('Share workout')}</h3>
-    <div className="share-card">
-      {img?.url
-        ? <img src={img.url} alt={t('Preview of the image to share')} />
-        : img?.failed ? <div className="share-card-ph small muted">{t('Could not create the image')}</div>
-          : <div className="share-card-ph" aria-hidden="true" />}
-    </div>
-    {model.levels && <div className="sect-b" style={{ marginBottom: 12 }}>
-      <Row icon="figureStrength" iconTint="var(--acc)" title={t('Muscle map')} subtitle={t('Show which muscles this workout trained.')}>
-        <Switch checked={withMap} aria-label={t('Muscle map')} onChange={v => update(s => { s.shareMap = v })} />
-      </Row>
-    </div>}
-    <Button variant="primary" icon="share" disabled={!img?.blob || busy} onClick={share}>{t('Share')}</Button>
-  </>
-}
-async function workoutCardImage(model, { map, body }) {
-  const root = getComputedStyle(document.documentElement)
-  const css = (name, fallback) => root.getPropertyValue(name).trim() || fallback
-  const colors = { bg: css('--bg', '#000'), surface: css('--surface', '#1c1c1e'), tile: css('--surface-2', '#2c2c2e'), label: css('--label', '#fff'), label2: css('--label-2', '#999'), acc: css('--acc', '#f5b50a') }
-  // The body geometry is ~90 KB and lazy everywhere else too (components/BodyMap.jsx).
-  const geometry = map && model.levels ? (await import('./lib/body-paths.js')).default : null
-  const shape = geometry && (geometry[body] || geometry.male)
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return null
-  const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${CARD_FONT}`; return ctx.measureText(text).width }
-  const layout = layoutWorkoutCard(model, { measure, rtl: document.documentElement.dir === 'rtl', map: shape ? { aspect: viewAspect(shape.front) } : null })
-  canvas.width = layout.width
-  canvas.height = layout.height
-  drawWorkoutCard(ctx, layout, colors, shape ? { body: shape, levels: model.levels } : null)
-  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
-}
-// The phone app goes through the OS share sheet the way a backup does; a browser that can share
-// files (most phones) opens its own; anything else saves the picture as a download.
-async function shareImage(blob, name, title) {
-  if (MOBILE) { try { await shareExportBlob(blob, name) } catch (e) { /* share sheet dismissed */ } return }
-  const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null
-  if (file && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title }) } catch (e) { /* dismissed */ }
-    return
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
-  toast(t('Image saved'))
 }
 // The sentence a workout's Delete adds when its photos and videos go with it — every file the
 // record lists, shown or not. Empty when it has none.
@@ -3612,21 +3532,11 @@ function PostStatus({ w }) {
     {state === 'off' && <button className="chip nocap" onClick={() => act(repost)}>{t('Post it')}</button>}
   </div>
 }
-// Olympus: the workout as an image for an Instagram story (lib/story-card.js), through the share
-// sheet; each one shared counts towards the story medals.
+// Olympus: the workout as a picture for an Instagram story or post (components/ShareWorkout.jsx).
 function StoryButton({ w }) {
-  const st = useStore(s => s.S)
-  const [busy, setBusy] = useState(false)
-  const go = async () => {
-    setBusy(true)
-    const how = await shareStory({ ...w, vol: volumeOfWorkout(w, st) }, { unit: st.unit || 'kg', mobile: MOBILE })
-    setBusy(false)
-    if (how === 'shared' || how === 'saved') { bumpMedal('stories'); if (how === 'saved') toast(t('Image saved: add it to your story.')) }
-    else if (how === 'failed') toast(t('Could not share the image.'))
-  }
-  return <button type="button" className="fin-story" disabled={busy} onClick={go}>
+  return <button type="button" className="fin-story" onClick={() => shareWorkoutSheet(w)}>
     <span className="fin-story-i" aria-hidden="true"><Icon name="storyRing" /></span>
-    <span className="fin-story-t"><b>{t('Share to your Instagram story')}</b><small>{busy ? t('Preparing the picture…') : t('A picture of this workout, ready for your story')}</small></span>
+    <span className="fin-story-t"><b>{t('Share to your Instagram story')}</b><small>{t('A picture of this workout, ready for your story')}</small></span>
     <Icon name="chevronRight" className="fin-story-c" />
   </button>
 }

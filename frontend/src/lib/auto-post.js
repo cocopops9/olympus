@@ -34,7 +34,7 @@ const RETRY_MS = 60000
 
 export const autoPostOn = S => S?.autoPost !== false
 
-const nameOfEntry = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
+export const nameOfEntry = e => (EXIDX[e.id] ? exerciseNameFor(EXIDX[e.id]) : (e.n || e.id))
 export const summaryFor = (w, S) => workoutPostSummary({ ...w, vol: volumeOfWorkout(w, S) }, { unit: S.unit, nameOf: nameOfEntry, speedUnit: speedUnitOf(S) })
 
 // A post's song as kept until it is sent: an uploaded clip ({ id, title }) or a catalogue track

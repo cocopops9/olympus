@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { workoutCardModel, layoutWorkoutCard, wrapText, parseColor, mixColor, mapColors, viewAspect, MAX_RECORDS, CARD_WIDTH } from './workout-card.js'
+import { workoutCardModel, layoutWorkoutCard, wrapText, parseColor, mixColor, mapColors, viewAspect, CARD_FORMATS, CARD_WIDTH, INSTALL_LABEL, INSTALL_URL, MAX_LINES, MAX_LINES_WITH_MAP } from './workout-card.js'
 import { fmtDate } from './format.js'
 
 // #453: a finished workout shared as a picture. A fake measure stands in for the canvas — every
@@ -37,8 +37,28 @@ describe('workoutCardModel', () => {
     expect(stat(m)).toEqual(['Duration 58 min', 'Sets 5', 'Volume 1,790 kg'])
   })
 
-  it('lists each new best once, in the order the workout lists the exercises, title-cased', () => {
-    expect(workoutCardModel(w, { unit: 'kg', nameOf }).records).toEqual(['Barbell Bench Press', 'Dumbbell Curl'])
+  it('gives each exercise one line with its best work set, new bests first', () => {
+    const late = { ...w, prs: ['curl'] }
+    expect(workoutCardModel(late, { unit: 'kg', nameOf }).lines).toEqual([
+      { name: 'Dumbbell Curl', set: '12 kg × 10', record: true },
+      { name: 'Barbell Bench Press', set: '60 kg × 8', record: false },
+      { name: 'Dumbbell Lunge', set: expect.any(String), record: false },
+    ])
+  })
+
+  it('names the heaviest set, never a warm-up or an unticked one, and leaves the effort marks out', () => {
+    const one = sets => workoutCardModel({ ...w, prs: [], entries: [{ id: 'bench', target: { mode: 'reps' }, sets }] }, { unit: 'kg', nameOf }).lines
+    expect(one([
+      { w: 100, r: 3, done: true, phase: 'warmup' }, { w: 110, r: 1, done: false },
+      { w: 60, r: 12, done: true }, { w: 80, r: 5, done: true, rir: 1 }, { w: 80, r: 6, done: true, rir: 0, failure: true },
+    ])[0].set).toBe('80 kg × 6')
+    expect(one([{ w: 60, r: 8, done: false }])).toEqual([])
+  })
+
+  it('names a run by its time, and says nothing of a volume it does not have', () => {
+    const m = workoutCardModel({ ...w, vol: 0, prs: [], entries: [{ id: 'run', target: { mode: 'cardio' }, sets: [{ min: 45, speed: 9.5, done: true }] }] }, { unit: 'kg', nameOf, speedUnit: 'kmh' })
+    expect(m.lines[0].set).toMatch(/^45 min/)
+    expect(stat(m).join()).not.toContain('Volume')
   })
 
   it('leaves out a duration it does not know and works the volume out when none was saved', () => {
@@ -46,7 +66,7 @@ describe('workoutCardModel', () => {
     const m = workoutCardModel(imported, { unit: 'lb', nameOf })
     // 60×8 + 60×6 bench, 12×10 curl, 10×8 a side on the lunge; the warm-up adds nothing.
     expect(stat(m)).toEqual(['Sets 5', 'Volume 1,120 lb'])
-    expect(m.records).toEqual([])
+    expect(m.lines.some(l => l.record)).toBe(false)
   })
 
   it('carries the session\'s muscle map, shaded against its own hardest-worked muscle', () => {
@@ -88,97 +108,105 @@ describe('wrapText', () => {
 })
 
 describe('layoutWorkoutCard', () => {
+  const line = (i, record = false) => ({ name: 'Lift ' + i, set: '60 kg × 8', record })
   const model = {
     title: 'Push', date: 'Thu, 3 Sep 2026',
     stats: [{ label: 'Duration', value: '58 min' }, { label: 'Sets', value: '5' }, { label: 'Volume', value: '1,790 kg' }],
-    records: ['Barbell Bench Press'],
+    lines: [line(0, true), ...Array.from({ length: 11 }, (_, i) => line(i + 1))],
     levels: { chest: 4 },
   }
+  const long = {
+    ...model,
+    title: 'A very long routine name that will never fit on one line of the card at all',
+    stats: [...model.stats.slice(0, 2), { label: 'Volume', value: '123,456,789.5 kg' }],
+    lines: model.lines.map(l => ({ ...l, name: 'an exercise with a name far too long to fit on one line of the card' })),
+  }
+  const map = { aspect: 1280 / 727 }
   const texts = layout => layout.items.filter(i => i.kind === 'text').map(i => i.text)
   const kinds = (layout, kind) => layout.items.filter(i => i.kind === kind)
-  const map = { aspect: 1280 / 727 }
+  // The left and right edges a text item covers: its x is the edge it is anchored at.
+  const span = (layout, i) => { const w = measure(i.text, i.weight, i.size); return layout.rtl ? [i.x - w, i.x] : [i.x, i.x + w] }
+  const every = fn => {
+    for (const format of Object.keys(CARD_FORMATS)) for (const m of [model, long, { ...model, lines: [] }]) for (const mp of [map, null]) for (const rtl of [false, true]) {
+      fn(layoutWorkoutCard(m, { measure, format, map: mp, rtl }), format)
+    }
+  }
 
-  it('stacks the title, date, stat tiles, records and the Olympus footer, top to bottom', () => {
-    const layout = layoutWorkoutCard(model, { measure })
-    expect(layout.width).toBe(CARD_WIDTH)
-    expect(texts(layout)).toEqual(['Push', 'Thu, 3 Sep 2026', 'Duration', '58 min', 'Sets', '5', 'Volume', '1,790 kg', 'New personal records', 'Barbell Bench Press', 'Olympus'])
-    expect(kinds(layout, 'tile')).toHaveLength(3)
-    expect(kinds(layout, 'trophy')).toHaveLength(1)
-    const ys = layout.items.filter(i => i.kind === 'text' && !['Sets', '5', 'Volume', '1,790 kg'].includes(i.text)).map(i => i.y)
-    expect([...ys].sort((a, b) => a - b)).toEqual(ys)
-    expect(Math.max(...ys)).toBeLessThan(layout.height)
+  it('is the size Instagram takes: 9:16 for a story, 4:5 for a post', () => {
+    const size = format => { const l = layoutWorkoutCard(model, { measure, format }); return [l.width, l.height] }
+    expect(size('story')).toEqual([CARD_WIDTH, 1920])
+    expect(size('post')).toEqual([CARD_WIDTH, 1350])
   })
 
-  it('lays the tiles out side by side, equal and inside the card', () => {
-    const tiles = kinds(layoutWorkoutCard(model, { measure }), 'tile')
-    expect(new Set(tiles.map(t => t.w)).size).toBe(1)
-    expect(new Set(tiles.map(t => t.y)).size).toBe(1)
-    for (let i = 1; i < tiles.length; i++) expect(tiles[i].x).toBeGreaterThan(tiles[i - 1].x + tiles[i - 1].w)
-    expect(tiles[2].x + tiles[2].w).toBeLessThanOrEqual(CARD_WIDTH)
+  it('always carries the install address and a QR code of whole pixels a camera can read', () => {
+    expect(INSTALL_URL).toContain(INSTALL_LABEL)
+    every(layout => {
+      expect(texts(layout)).toContain(INSTALL_LABEL)
+      const [qr] = kinds(layout, 'qr')
+      // 29 modules (version 3) and the 2-module margin on each side, at 6 px each.
+      expect(Math.floor(qr.size / 33)).toBeGreaterThanOrEqual(6)
+    })
   })
 
-  it('shrinks a number too wide for its tile instead of running into the next one', () => {
-    const big = { ...model, stats: [...model.stats.slice(0, 2), { label: 'Volume', value: '123,456,789.5 kg' }] }
-    const layout = layoutWorkoutCard(big, { measure })
-    const tile = kinds(layout, 'tile')[2]
-    const value = layout.items.find(i => i.text === '123,456,789.5 kg')
-    expect(value.size).toBeLessThan(56)
-    expect(value.x + measure(value.text, value.weight, value.size)).toBeLessThanOrEqual(tile.x + tile.w)
+  it('keeps everything that has to be read clear of what Instagram draws over a story', () => {
+    every((layout, format) => {
+      const { top, bottom, height } = CARD_FORMATS[format]
+      for (const i of layout.items.filter(i => ['text', 'qr', 'panel', 'map', 'trophy'].includes(i.kind))) {
+        const y0 = i.kind === 'text' ? i.y - i.size : i.y
+        const y1 = i.kind === 'text' ? i.y : i.y + (i.h || i.size)
+        expect(y0, i.text || i.kind).toBeGreaterThanOrEqual(top)
+        expect(y1, i.text || i.kind).toBeLessThanOrEqual(height - bottom)
+      }
+    })
   })
 
-  it('keeps every line inside the card', () => {
-    const long = { ...model, title: 'A very long routine name that will never fit on one line of the card at all', records: ['an exercise with a name far too long to fit on one line of the card'] }
-    const layout = layoutWorkoutCard(long, { measure, map })
-    for (const item of layout.items.filter(i => i.kind === 'text')) {
-      expect(item.x + measure(item.text, item.weight, item.size), item.text).toBeLessThanOrEqual(layout.width)
+  it('keeps every line inside the card, and the title, bodies and lines above the install panel', () => {
+    every(layout => {
+      const [panel] = kinds(layout, 'panel')
+      for (const i of kinds(layout, 'text')) {
+        const [x0, x1] = span(layout, i)
+        expect(x0, i.text).toBeGreaterThanOrEqual(0)
+        expect(x1, i.text).toBeLessThanOrEqual(layout.width)
+        if (i.color !== 'onAcc') expect(i.y, i.text).toBeLessThan(panel.y)
+      }
+      for (const m of kinds(layout, 'map')) expect(m.y + m.h).toBeLessThan(panel.y)
+    })
+  })
+
+  it('never runs a number into the bodies beside it, or an exercise into its set', () => {
+    for (const format of Object.keys(CARD_FORMATS)) {
+      const layout = layoutWorkoutCard(long, { measure, format, map })
+      const value = kinds(layout, 'text').find(i => i.text === '123,456,789.5 kg')
+      expect(span(layout, value)[1]).toBeLessThan(kinds(layout, 'map')[0].x)
+      const row = kinds(layout, 'text').filter(i => i.y === kinds(layout, 'text').find(j => j.text === '60 kg × 8').y).map(i => span(layout, i)).sort((a, b) => a[0] - b[0])
+      expect(row).toHaveLength(2)
+      expect(row[0][1]).toBeLessThan(row[1][0])
     }
   })
 
-  it('adds the front and back of the body, centred, with a less-to-more legend, when asked', () => {
-    const without = layoutWorkoutCard(model, { measure })
-    const layout = layoutWorkoutCard(model, { measure, map })
-    expect(kinds(without, 'map')).toHaveLength(0)
-    const [front, back] = kinds(layout, 'map')
-    expect([front.view, back.view]).toEqual(['front', 'back'])
-    expect(front.h / front.w).toBeCloseTo(map.aspect)
-    expect(front.x - 0).toBeCloseTo(CARD_WIDTH - (back.x + back.w))
-    expect(kinds(layout, 'swatch').map(s => s.level)).toEqual([0, 1, 2, 3, 4])
-    expect(texts(layout)).toEqual(expect.arrayContaining(['Less', 'More']))
-    expect(layout.height).toBeGreaterThan(without.height)
-    // The map sits between the tiles and the records.
-    const tilesEnd = Math.max(...kinds(layout, 'tile').map(t => t.y + t.h))
-    const records = layout.items.find(i => i.text === 'New personal records')
-    expect(front.y).toBeGreaterThan(tilesEnd)
-    expect(records.y).toBeGreaterThan(front.y + front.h)
-  })
-
-  it('leaves the map out of a card whose workout has none, even when asked', () => {
+  it('draws the front and back of the body only when asked and when a muscle was worked', () => {
+    const maps = kinds(layoutWorkoutCard(model, { measure, map }), 'map')
+    expect(maps.map(m => m.view)).toEqual(['front', 'back'])
+    expect(maps[0].h / maps[0].w).toBeCloseTo(map.aspect)
+    expect(kinds(layoutWorkoutCard(model, { measure }), 'map')).toHaveLength(0)
     expect(kinds(layoutWorkoutCard({ ...model, levels: null }, { measure, map }), 'map')).toHaveLength(0)
   })
 
-  it('counts the new bests past the limit instead of growing without end', () => {
-    const many = { ...model, records: Array.from({ length: 9 }, (_, i) => 'lift ' + i) }
-    const layout = layoutWorkoutCard(many, { measure })
-    expect(kinds(layout, 'trophy')).toHaveLength(MAX_RECORDS - 1)
-    expect(texts(layout)).toContain('and 4 more')
+  it('lists fewer exercises beside the bodies than without them, with a trophy on a new best', () => {
+    const rows = o => kinds(layoutWorkoutCard(model, { measure, ...o }), 'rule').length
+    expect(rows({ map })).toBe(MAX_LINES_WITH_MAP)
+    expect(rows({})).toBe(MAX_LINES)
+    expect(kinds(layoutWorkoutCard(model, { measure, map }), 'trophy')).toHaveLength(1)
   })
 
-  it('leaves the records section out when there are none', () => {
-    const layout = layoutWorkoutCard({ ...model, records: [] }, { measure })
-    expect(texts(layout)).not.toContain('New personal records')
-    expect(layout.items.some(i => i.kind === 'trophy')).toBe(false)
-  })
-
-  it('mirrors for a right-to-left language: lines start at the right edge, tiles run right to left', () => {
+  it('mirrors for a right-to-left language', () => {
     const ltr = layoutWorkoutCard(model, { measure, map })
     const rtl = layoutWorkoutCard(model, { measure, map, rtl: true })
-    expect(rtl.rtl).toBe(true)
     const title = l => l.items.find(i => i.text === 'Push')
     expect(title(rtl).x).toBe(rtl.width - title(ltr).x)
-    expect(kinds(rtl, 'trophy')[0].x).toBeGreaterThan(rtl.width / 2)
-    const first = l => kinds(l, 'tile')[0]
-    expect(first(rtl).x + first(rtl).w).toBeCloseTo(rtl.width - first(ltr).x)
-    expect(kinds(rtl, 'swatch').map(s => s.level)).toEqual([4, 3, 2, 1, 0])
+    const box = (l, kind) => kinds(l, kind)[0]
+    expect(box(rtl, 'qr').x + box(rtl, 'qr').size).toBe(rtl.width - box(ltr, 'qr').x)
+    expect(box(rtl, 'map').x + box(rtl, 'map').w).toBeCloseTo(rtl.width - box(ltr, 'map').x)
   })
 })
 
