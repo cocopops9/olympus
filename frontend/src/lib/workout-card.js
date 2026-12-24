@@ -1,12 +1,13 @@
-// A finished workout as a picture, for "Share as image" in its detail sheet (#453): plain text
-// loses its layout in most chat apps, a card keeps it. Three steps, so the part that decides what
-// the card says and where it goes is testable without a canvas:
-//   workoutCardModel  — what the card says: name, date, duration, sets, volume, new bests and
-//                       how hard each muscle was worked
+// A finished workout as a picture to share (#453), on Instagram first of all. Three steps, so the
+// part that decides what the card says and where it goes is testable without a canvas:
+//   workoutCardModel  — what the card says: name, date, duration, sets, volume, the best set of
+//                       each exercise (new bests first) and how hard each muscle was worked
 //   layoutWorkoutCard — where everything goes, given a way to measure text
 //   drawWorkoutCard   — paints a layout onto a 2D canvas context
-// Nothing here stores anything; the workout is read, never written.
-import { sessionSections, workoutVolume, workoutDuration, workoutDay, doneUnits } from './history.js'
+// Nothing here stores anything; the workout is read, never written. components/ShareWorkout.jsx
+// is the sheet that previews and shares it.
+import { sessionSections, workoutVolume, workoutDuration, workoutDay, doneUnits, setLabel } from './history.js'
+import { setLabelParts, isPlainPair } from './set-label-parts.js'
 import { EXIDX } from './exercises.js'
 import { isWarmupRow } from './workout-model.js'
 import { MUSCLES, INERT, levelsOf, loadOfWorkouts } from './muscles.js'
@@ -14,51 +15,95 @@ import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from './format.js'
 import { t, exerciseNameClass } from './i18n-core.js'
 
 export const CARD_WIDTH = 1080
-const PAD = 88
-const MIN_HEIGHT = 720
-// More than this many new bests and the rest are counted instead of listed: a card that grows
-// past a phone screen is not glanceable any more.
-export const MAX_RECORDS = 6
-const TITLE_LINES = 2
-const STAT_SIZE = 56
-const MAP_MAX_HEIGHT = 560
+/** Where the app is installed from: the site's install section, for Android and iPhone alike. */
+export const INSTALL_URL = 'https://cocopops9.github.io/olympus/#install'
+// As printed on the card, short enough to type: the front page leads to the same place.
+export const INSTALL_LABEL = 'cocopops9.github.io/olympus'
 
 /**
- * What the card says. `unit` is the profile's, `nameOf(entry)` the exercise's display name — the
+ * The two shapes Instagram takes. `top` and `bottom` are kept free of anything that has to be
+ * read: over a story Instagram draws the profile and the reply bar, and Meta's own guidance is to
+ * leave 14 % (about 250 px) at the top and 20 % (about 340 px) at the bottom of 1080 × 1920. A
+ * 4:5 post has nothing drawn over it. `frieze` is the height of the scene at the top, and
+ * `key` closes the picture with a strip of Greek key at the foot: the space between it and the
+ * panel is where a story's Link sticker fits.
+ */
+export const CARD_FORMATS = {
+  story: { width: CARD_WIDTH, height: 1920, top: 300, bottom: 340, frieze: 428, key: true },
+  post: { width: CARD_WIDTH, height: 1350, top: 64, bottom: 64, frieze: 300 },
+}
+const PAD = 72
+const PANEL_H = 230
+const SECTION_GAP = 36
+const ROW_H = 68
+const HERO_MIN = 400
+const STAT_COL = 300
+const STAT_ROW_H = 140
+const STAT_SIZE = 76
+const BODY_GAP = 28
+const TITLE_SIZE = 84
+const TITLE_LINES = 2
+/** The most exercise lines a card without the bodies lists. */
+export const MAX_LINES = 7
+/** With the bodies, which are what the eye goes to first and need the room. */
+export const MAX_LINES_WITH_MAP = 3
+
+/**
+ * What the card says. `unit` is the profile's, `nameOf(entry)` the exercise's display name: the
  * same pair "Copy as text" takes (workoutText). Sets are work sets, as the volume is: warm-ups are
  * left out of both, the way they are left out of records and progression everywhere else. A
  * per-side set counts once per side, as the workout screen counts it. `levels` is the finish
  * summary's muscle map for this one session (levelsOf over loadOfWorkouts), null when no set
- * reached a muscle the map can show — a card of only cardio has nothing to shade.
+ * reached a muscle the map can show: a card of only cardio has nothing to shade.
  */
-export function workoutCardModel(w, { unit, nameOf }) {
+export function workoutCardModel(w, { unit, nameOf, speedUnit }) {
   const entries = w.entries || []
   const sets = entries.reduce((n, e) => n + (e.sets || []).reduce((m, s) => m + (isWarmupRow(s) ? 0 : doneUnits(s)), 0), 0)
-  // New bests in the order the sheet lists the exercises, each named once — a combined session
-  // can hold the same lift twice.
+  // One line per exercise in the order the sheet lists them, each named once: a combined session
+  // can hold the same lift twice. New bests come first.
   const prs = new Set(w.prs || [])
-  const records = []
+  const lines = []
   for (const i of sessionSections(entries).flatMap(section => section.units).flat()) {
     const entry = entries[i]
-    if (!entry || !prs.has(entry.id) || records.some(r => r.id === entry.id)) continue
+    const best = entry && bestSet(entries.filter(e => e.id === entry.id).flatMap(e => e.sets || []))
+    if (!best || lines.some(l => l.id === entry.id)) continue
     const name = nameOf(entry)
-    records.push({ id: entry.id, name: exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name })
+    lines.push({ id: entry.id, name: exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name, set: setText(entry, best, unit, speedUnit), record: prs.has(entry.id) })
   }
   const day = workoutDay(w)
   const ms = workoutDuration(w)
+  const volume = w.vol ?? workoutVolume(w)
   const levels = levelsOf(loadOfWorkouts([w]))
   return {
-    title: w.name || '',
+    title: w.name || t('Workout'),
     date: day ? fmtDate(day, true, true) : '',
-    // Imported history has no clock: an unknown duration is left out rather than shown as 0.
+    // Imported history has no clock and a run lifts nothing: what is not known or does not apply
+    // is left out rather than shown as 0.
     stats: [
       ...(ms >= 60000 ? [{ label: t('Duration'), value: fmtDur(ms) }] : []),
       { label: t('Sets'), value: fmtNum(sets) },
-      { label: t('Volume'), value: fmtVol(w.vol ?? workoutVolume(w), unit) },
+      ...(volume > 0 ? [{ label: t('Volume'), value: fmtVol(volume, unit) }] : []),
     ],
-    records: records.map(r => r.name),
+    lines: [...lines.filter(l => l.record), ...lines.filter(l => !l.record)].map(({ name, set, record }) => ({ name, set, record })),
     levels: MUSCLES.some(m => levels[m] > 0) ? levels : null,
   }
+}
+// The set to name an exercise by: the heaviest finished work set, more reps on a tie; without
+// weight, the most reps or the longest.
+function bestSet(sets) {
+  const done = sets.filter(s => !isWarmupRow(s) && doneUnits(s) > 0)
+  const rank = s => [s.w || 0, s.r || 0, s.min || 0, s.sec || 0]
+  const beats = (a, b) => { const x = rank(a), y = rank(b); const i = x.findIndex((v, k) => v !== y[k]); return i >= 0 && x[i] > y[i] }
+  return done.reduce((best, s) => (!best || beats(s, best) ? s : best), null)
+}
+// The set as the history words it, with the unit a reader outside the app needs ("60 kg × 8") and
+// without the effort marks (RIR, failure), which only mean something in the athlete's own log.
+function setText(entry, set, unit, speedUnit) {
+  const { rir, rpe, failure, ...plain } = set
+  const label = setLabel(entry.id, plain, entry.target, speedUnit)
+  const parts = setLabelParts(label)
+  if (!isPlainPair(parts)) return parts.length === 1 && parts[0].r != null && parts[0].w == null ? `${parts[0].r} ${t('reps')}` : label
+  return `${parts[0].w} ${unit}${parts[0].tag ? ' ' + parts[0].tag : ''} × ${parts[0].r}`
 }
 
 // Greedy word wrap to `max` lines; the last line that does not fit is cut with an ellipsis.
@@ -93,104 +138,109 @@ function fitSize(text, width, measure, weight, max, min = 28) {
 }
 
 /**
- * Where everything goes. `measure(text, weight, size)` returns a width in pixels — the canvas's
- * measureText in the app, a fake in the tests. `rtl` mirrors the card for Arabic: text anchors
- * at the right edge, the tiles run right to left and the trophy sits to the right of its line.
- * `map` is `{ aspect }`, one body view's height over its width, to include the muscle map, or
- * null to leave it out; a model without levels has none either way. Returns the canvas size and
- * a flat list of items for drawWorkoutCard; a text item carries its size and weight, the font
- * family is the drawer's.
+ * Where everything goes. `format` is one of CARD_FORMATS. `measure(text, weight, size)` returns a
+ * width in pixels: the canvas's measureText in the app, a fake in the tests. `rtl` mirrors the
+ * card for Arabic. `map` is `{ aspect }`, one body view's height over its width, or null to leave
+ * the bodies out; a model without levels has none either way.
+ *
+ * The install panel is placed first, at the foot of the safe area, because it is the part that
+ * must never be covered or pushed out; the title goes at the top, and the bodies and the exercise
+ * lines share what is left. Returns the canvas size and a flat list of items for drawWorkoutCard.
  */
-export function layoutWorkoutCard(model, { measure, rtl = false, width = CARD_WIDTH, map = null }) {
-  const items = []
+export function layoutWorkoutCard(model, { measure, format = 'story', rtl = false, map = null }) {
+  const { width, height, top, bottom, frieze, key } = CARD_FORMATS[format] || CARD_FORMATS.story
   const inner = width - PAD * 2
-  const start = rtl ? width - PAD : PAD
-  const dir = rtl ? -1 : 1
-  let y = PAD
-  const text = (str, size, weight, color, x = start, extra) => {
-    items.push({ kind: 'text', text: str, x, y: y + size, size, weight, color, ...extra })
-    y += Math.round(size * 1.3)
+  const items = []
+  // `x` counts from the reading side, so the same numbers lay out both directions.
+  const at = (x, w = 0) => (rtl ? width - PAD - x - w : PAD + x)
+  const text = (str, x, y, size, weight, color, extra) => items.push({ kind: 'text', text: str, x: at(x), y, size, weight, color, ...extra })
+
+  items.push({ kind: 'frieze', x: 0, y: 0, w: width, h: frieze })
+
+  if (key) items.push({ kind: 'key', x: 0, y: height - 56, w: width, h: 32 })
+
+  // The install panel.
+  const panelY = height - bottom - PANEL_H
+  const qr = PANEL_H - 32
+  items.push({ kind: 'panel', x: PAD, y: panelY, w: inner, h: PANEL_H })
+  items.push({ kind: 'qr', x: at(16, qr), y: panelY + 16, size: qr })
+  const ctaX = qr + 52
+  const ctaW = inner - ctaX - 36
+  const cta = wrapText(t('Train with me on Olympus'), ctaW, s => measure(s, 800, 44), 2)
+  const ctaY = panelY + (PANEL_H - cta.length * 54 - 58) / 2 + 42
+  cta.forEach((line, i) => text(line, ctaX, ctaY + i * 54, 44, 800, 'onAcc'))
+  text(INSTALL_LABEL, ctaX, ctaY + cta.length * 54 + 6, fitSize(INSTALL_LABEL, ctaW, measure, 600, 36), 600, 'onAcc', { ltr: true })
+
+  // The brand, with the date across from it.
+  let y = top
+  items.push({ kind: 'logo', x: at(0, 88), y, size: 88 })
+  text('OLYMPUS', 108, y + 59, 42, 800, 'label')
+  if (model.date) {
+    const size = fitSize(model.date, inner - 108 - measure('OLYMPUS', 800, 42) - 40, measure, 500, 34, 24)
+    text(model.date, inner - measure(model.date, 500, size), y + 57, size, 500, 'label2')
+  }
+  y += 88 + 40
+
+  for (const line of wrapText(model.title, inner, s => measure(s, 800, TITLE_SIZE), TITLE_LINES)) {
+    y += TITLE_SIZE
+    text(line, 0, y, TITLE_SIZE, 800, 'label')
+    y += 12
+  }
+  y += 40
+
+  // What is left between the title and the panel is shared by the bodies and the exercise lines:
+  // the bodies keep at least HERO_MIN, the lines are dropped from the end until both fit.
+  const free = panelY - SECTION_GAP - y
+  const withMap = !!(map && model.levels)
+  const statsH = withMap ? HERO_MIN : STAT_ROW_H
+  const maxRows = Math.max(0, Math.floor((free - statsH - SECTION_GAP) / ROW_H))
+  const rows = model.lines.slice(0, Math.min(maxRows, withMap ? MAX_LINES_WITH_MAP : MAX_LINES))
+  const rowsH = rows.length ? rows.length * ROW_H + SECTION_GAP : 0
+
+  if (withMap) {
+    // The numbers stacked on the reading side, the bodies filling the other.
+    const bodiesW = inner - STAT_COL - 24
+    const h = Math.min(free - rowsH, (bodiesW - BODY_GAP) / 2 * map.aspect)
+    const w = h / map.aspect
+    const left = STAT_COL + 24 + (bodiesW - w * 2 - BODY_GAP) / 2
+    // Slack is spread around the hero instead of left as one hole above the panel.
+    y += Math.max(0, free - rowsH - h) / 2
+    items.push({ kind: 'glow', x: at(left, w * 2 + BODY_GAP) + w + BODY_GAP / 2, y: y + h * 0.4, r: h * 0.85 })
+    items.push({ kind: 'map', view: 'front', x: at(left, w), y, w, h })
+    items.push({ kind: 'map', view: 'back', x: at(left + w + BODY_GAP, w), y, w, h })
+    const step = h / model.stats.length
+    model.stats.forEach((stat, i) => {
+      const mid = y + step * (i + 0.5)
+      text(stat.value, 0, mid + 14, fitSize(stat.value, STAT_COL, measure, 800, STAT_SIZE), 800, 'label')
+      text(fitLine(stat.label, STAT_COL, measure, 600, 32), 0, mid + 58, 32, 600, 'acc')
+    })
+    y += h
+  } else {
+    const col = inner / Math.max(1, model.stats.length)
+    y += Math.max(0, free - rowsH - STAT_ROW_H) / 2
+    model.stats.forEach((stat, i) => {
+      text(stat.value, col * i, y + 76, fitSize(stat.value, col - 28, measure, 800, STAT_SIZE), 800, 'label')
+      text(fitLine(stat.label, col - 28, measure, 600, 32), col * i, y + 122, 32, 600, 'acc')
+    })
+    y += STAT_ROW_H
   }
 
-  items.push({ kind: 'bar', x: start, y, w: 96 * dir, h: 10 })
-  y += 10 + 52
-  for (const line of wrapText(model.title, inner, s => measure(s, 700, 76), TITLE_LINES)) text(line, 76, 700, 'label')
-  if (model.date) { y += 4; text(model.date, 38, 400, 'label2') }
-
-  // The numbers as tiles, the way the finish summary shows them.
-  y += 36
-  const gap = 20
-  const n = model.stats.length
-  const tileW = (inner - gap * (n - 1)) / n
-  const tileH = 150
-  model.stats.forEach((stat, i) => {
-    const x = rtl ? width - PAD - (i + 1) * tileW - i * gap : PAD + i * (tileW + gap)
-    const textX = rtl ? x + tileW - 28 : x + 28
-    const room = tileW - 56
-    items.push({ kind: 'tile', x, y, w: tileW, h: tileH })
-    const [label] = wrapText(stat.label, room, s => measure(s, 500, 28), 1)
-    items.push({ kind: 'text', text: label, x: textX, y: y + 28 + 28, size: 28, weight: 500, color: 'label2' })
-    const size = fitSize(stat.value, room, measure, 700, STAT_SIZE)
-    items.push({ kind: 'text', text: stat.value, x: textX, y: y + tileH - 32, size, weight: 700, color: 'label' })
-  })
-  y += tileH
-
-  // Front and back side by side, as large as the width allows without running past a phone
-  // screen, with the finish summary's five-step legend under them.
-  if (map && model.levels) {
-    y += 48
-    const viewGap = 40
-    let viewW = (inner - viewGap) / 2
-    let viewH = viewW * map.aspect
-    if (viewH > MAP_MAX_HEIGHT) { viewH = MAP_MAX_HEIGHT; viewW = viewH / map.aspect }
-    const left = (width - (viewW * 2 + viewGap)) / 2
-    items.push({ kind: 'map', view: 'front', x: left, y, w: viewW, h: viewH })
-    items.push({ kind: 'map', view: 'back', x: left + viewW + viewGap, y, w: viewW, h: viewH })
-    y += viewH + 32
-    const sw = 26
-    const swGap = 8
-    const less = t('Less')
-    const more = t('More')
-    const labelGap = 16
-    const total = measure(less, 400, 28) + labelGap + 5 * sw + 4 * swGap + labelGap + measure(more, 400, 28)
-    let x = (width - total) / 2
-    // Read the way the language reads: "Less" first on the reading side, the ramp toward "More".
-    const parts = rtl ? [more, 4, 3, 2, 1, 0, less] : [less, 0, 1, 2, 3, 4, more]
-    for (const part of parts) {
-      if (typeof part === 'number') {
-        items.push({ kind: 'swatch', x, y, size: sw, level: part })
-        x += sw + (parts.indexOf(part) === parts.length - 2 ? labelGap : swGap)
-      } else {
-        const w = measure(part, 400, 28)
-        // Drawn left-anchored whatever the direction, so the row lands where it was measured.
-        items.push({ kind: 'text', text: part, x, y: y + sw - 3, size: 28, weight: 400, color: 'label2', anchor: 'left' })
-        x += w + labelGap
-      }
-    }
-    y += sw
+  // One line per exercise, new bests first with their trophy.
+  if (rows.length) y += SECTION_GAP
+  for (const row of rows) {
+    const base = y + 46
+    items.push({ kind: 'rule', x: PAD, y, w: inner, h: 2 })
+    const indent = row.record ? 52 : 0
+    if (row.record) items.push({ kind: 'trophy', x: at(0, 38), y: base - 34, size: 38 })
+    const setSize = fitSize(row.set, inner * 0.45, measure, 700, 36, 24)
+    const setW = measure(row.set, 700, setSize)
+    text(row.set, inner - setW, base, setSize, 700, row.record ? 'acc' : 'label', { ltr: true })
+    text(fitLine(row.name, inner - indent - setW - 32, measure, 500, 36), indent, base, 36, 500, 'label')
+    y += ROW_H
   }
-
-  if (model.records.length) {
-    y += 52
-    text(t('New personal records'), 34, 600, 'acc')
-    y += 10
-    const icon = 44
-    const indent = icon + 22
-    const shown = model.records.length > MAX_RECORDS ? model.records.slice(0, MAX_RECORDS - 1) : model.records
-    for (const name of shown) {
-      items.push({ kind: 'trophy', x: rtl ? start - icon : start, y: y + 4, size: icon })
-      const [line] = wrapText(name, inner - indent, s => measure(s, 500, 42), 1)
-      text(line, 42, 500, 'label', start + indent * dir)
-      y += 14
-    }
-    if (shown.length < model.records.length) text(t('and {0} more', model.records.length - shown.length), 38, 400, 'label2', start + indent * dir)
-  }
-
-  y += 64
-  const height = Math.max(MIN_HEIGHT, Math.round(y + 34 + PAD))
-  items.push({ kind: 'text', text: 'Olympus', x: start, y: height - PAD, size: 34, weight: 700, color: 'acc' })
   return { width, height, rtl, items }
 }
+const fitLine = (str, width, measure, weight, size) => wrapText(str, width, s => measure(s, weight, size), 1)[0] || ''
 
 /* ---------- colours ---------- */
 
@@ -251,35 +301,52 @@ export const viewAspect = view => {
   return w > 0 && h > 0 ? h / w : 1.76
 }
 
+/** The card's own colours: the picture leaves the app, so it wears the brand and not the theme. */
+export const CARD_COLORS = { bg: '#0b0a08', label: '#fbf6ea', label2: '#b9ae97', surface: '#2a251b', acc: '#f2b51c', onAcc: '#1a1204', rule: 'rgba(251,246,234,.14)' }
+
 /**
- * Paint a layout. `colors` holds bg, surface, tile, label, label2 and acc as CSS colours — the
- * app's current theme and accent, read off the root element by the caller. `map`, when the
- * layout has a map in it, is `{ body, levels }`: body-paths.js geometry for the profile's body
- * ({ front, back }) and the model's levels.
+ * Paint a layout. `images` holds the pictures it needs, each optional: `logo`, `frieze` (the
+ * month's scene) and `qr` (a canvas of one pixel per module). `map`, when the layout has bodies
+ * in it, is `{ body, levels }`: body-paths.js geometry ({ front, back }) and the model's levels.
  */
-export function drawWorkoutCard(ctx, layout, colors, map = null, family = CARD_FONT) {
+export function drawWorkoutCard(ctx, layout, { images = {}, map = null, colors = CARD_COLORS, family = CARD_FONT } = {}) {
   const { width, height, rtl, items } = layout
   const shades = mapColors(colors)
   ctx.fillStyle = colors.bg
   ctx.fillRect(0, 0, width, height)
-  const inset = 36
-  ctx.fillStyle = colors.surface
-  roundRect(ctx, inset, inset, width - inset * 2, height - inset * 2, 48)
-  ctx.fill()
   ctx.textBaseline = 'alphabetic'
   for (const item of items) {
-    if (item.kind === 'bar') {
+    if (item.kind === 'frieze') {
+      if (images.frieze) drawFrieze(ctx, images.frieze, item, colors.bg)
+    } else if (item.kind === 'key') {
+      drawKey(ctx, item, colors.acc)
+    } else if (item.kind === 'glow') {
+      const glow = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, item.r)
+      glow.addColorStop(0, 'rgba(242,181,28,.20)')
+      glow.addColorStop(1, 'rgba(242,181,28,0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(item.x - item.r, item.y - item.r, item.r * 2, item.r * 2)
+    } else if (item.kind === 'logo') {
+      // The logo's file has a white ground: clipped round, as the app icon is.
+      if (images.logo) {
+        ctx.save()
+        roundRect(ctx, item.x, item.y, item.size, item.size, item.size * 0.24)
+        ctx.clip()
+        ctx.drawImage(images.logo, item.x, item.y, item.size, item.size)
+        ctx.restore()
+      }
+    } else if (item.kind === 'panel') {
       ctx.fillStyle = colors.acc
-      roundRect(ctx, Math.min(item.x, item.x + item.w), item.y, Math.abs(item.w), item.h, item.h / 2)
+      roundRect(ctx, item.x, item.y, item.w, item.h, 36)
       ctx.fill()
-    } else if (item.kind === 'tile') {
-      ctx.fillStyle = colors.tile || colors.bg
-      roundRect(ctx, item.x, item.y, item.w, item.h, 28)
+    } else if (item.kind === 'qr') {
+      ctx.fillStyle = '#fff'
+      roundRect(ctx, item.x, item.y, item.size, item.size, 22)
       ctx.fill()
-    } else if (item.kind === 'swatch') {
-      ctx.fillStyle = shades.levels[item.level]
-      roundRect(ctx, item.x, item.y, item.size, item.size, 7)
-      ctx.fill()
+      if (images.qr) drawQr(ctx, images.qr, item)
+    } else if (item.kind === 'rule') {
+      ctx.fillStyle = colors.rule
+      ctx.fillRect(item.x, item.y, item.w, item.h)
     } else if (item.kind === 'map') {
       const view = map?.body?.[item.view]
       if (view) drawView(ctx, view, item, map.levels, shades)
@@ -294,13 +361,52 @@ export function drawWorkoutCard(ctx, layout, colors, map = null, family = CARD_F
       for (const d of TROPHY) ctx.stroke(new Path2D(d))
       ctx.restore()
     } else {
-      ctx.direction = item.anchor === 'left' ? 'ltr' : rtl ? 'rtl' : 'ltr'
-      ctx.textAlign = item.anchor === 'left' ? 'left' : 'start'
+      // An address or "60 kg × 8" reads left to right in every language; only its anchor mirrors.
+      ctx.direction = rtl && !item.ltr ? 'rtl' : 'ltr'
+      ctx.textAlign = rtl ? 'right' : 'left'
       ctx.fillStyle = colors[item.color] || colors.label
       ctx.font = `${item.weight} ${item.size}px ${family}`
       ctx.fillText(item.text, item.x, item.y)
     }
   }
+}
+// The scene fills its band (cropped at the sides when the band is taller) and sinks into the
+// background, so the brand under it starts on plain black.
+function drawFrieze(ctx, image, box, bg) {
+  const scale = Math.max(box.w / image.width, box.h / image.height)
+  const sw = box.w / scale
+  const sh = box.h / scale
+  ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, box.x, box.y, box.w, box.h)
+  const [r, g, b] = parseColor(bg)
+  const fade = ctx.createLinearGradient(0, box.y, 0, box.y + box.h)
+  fade.addColorStop(0, `rgba(${r},${g},${b},.35)`)
+  fade.addColorStop(0.45, `rgba(${r},${g},${b},.45)`)
+  fade.addColorStop(1, `rgba(${r},${g},${b},1)`)
+  ctx.fillStyle = fade
+  ctx.fillRect(box.x, box.y, box.w, box.h + 1)
+}
+// The running Greek key of components/Meander.jsx, on its 12 × 8 tile.
+function drawKey(ctx, box, color) {
+  const scale = box.h / 8
+  const tile = new Path2D('M0 7.5H9.5V.5H3V5H6.5V3')
+  ctx.save()
+  ctx.globalAlpha = 0.55
+  ctx.strokeStyle = color
+  ctx.lineWidth = 1.1
+  ctx.translate(box.x, box.y)
+  ctx.scale(scale, scale)
+  for (let x = 0; x < box.w / scale; x += 12) { ctx.stroke(tile); ctx.translate(12, 0) }
+  ctx.restore()
+}
+// Whole pixels per module and no smoothing: a blurred edge is what makes a small code unreadable.
+function drawQr(ctx, code, box) {
+  const px = Math.floor(box.size / code.width)
+  const size = px * code.width
+  const inset = Math.floor((box.size - size) / 2)
+  ctx.save()
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(code, box.x + inset, box.y + inset, size, size)
+  ctx.restore()
 }
 function drawView(ctx, view, box, levels, shades) {
   const [minX, minY, vw, vh] = String(view.vb).split(/\s+/).map(Number)

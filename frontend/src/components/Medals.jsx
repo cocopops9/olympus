@@ -7,7 +7,6 @@
 // the medals read the same offline. The medals of "Your goals" read what the person told their
 // coaches (their goals in S.coachProfile and the notes in lib/coach-memory.js). An administrator
 // can switch the screen to the catalogue of every medal of the app; nobody else is offered it.
-import { volumeOfWorkout } from '../lib/history.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -19,9 +18,8 @@ import { loadNotes, loadHidden } from '../lib/coach-memory.js'
 import { medalModel, onMedalModel, refreshMedalTargets } from '../lib/medal-targets.js'
 import { socialReady } from '../lib/social.js'
 import { fetchReferral } from '../lib/referral.js'
-import { shareStory } from '../lib/story-card.js'
+import { shareWorkoutSheet } from './ShareWorkout.jsx'
 import { medalSound } from '../lib/sound.js'
-import { MOBILE } from '../lib/mobile.js'
 import { inviteSheet } from './Community.jsx'
 import { coachGoalsSheet } from './CoachGoals.jsx'
 import { aboutYouSheet } from './AboutYou.jsx'
@@ -74,14 +72,8 @@ function MedalDetail({ m, close }) {
   const nav = useNavigate()
   const user = useStore(s => s.user)
   const st = useStore(s => s.S)
-  const toast = useUI(s => s.toast)
   const social = m.group === 'social'
   const last = (st.workouts || [])[st.workouts.length - 1]
-  const story = async () => {
-    const how = await shareStory({ ...last, vol: volumeOfWorkout(last, st) }, { unit: st.unit, mobile: MOBILE })
-    if (how === 'shared' || how === 'saved') { bumpMedal('stories'); toast(t('Shared!')) }
-    else if (how === 'failed') toast(t('Could not share the image.'))
-  }
   return <div className="mdl-detail">
     <MedalBadge m={m} size={120} glow={m.earned} />
     <div className="mdl-tier">{tierName(m.tier)}</div>
@@ -95,7 +87,7 @@ function MedalDetail({ m, close }) {
         <p className="small muted">{t('{0}% of the way', Math.floor(m.progress * 100))}</p>
       </>}
     {social && m.id.startsWith('invite') && socialReady(user) && <Button variant="primary" icon="person" onClick={() => { close(); inviteSheet() }}>{t('Invite friends')}</Button>}
-    {social && m.id.startsWith('stories') && last && <Button variant="primary" icon="camera" onClick={story}>{t('Share to your story')}</Button>}
+    {social && m.id.startsWith('stories') && last && <Button variant="primary" icon="camera" onClick={() => shareWorkoutSheet(last)}>{t('Share to your story')}</Button>}
     {social && m.id.startsWith('posts') && <Button variant="primary" icon="share" onClick={() => { close(); nav('/profile?tab=posts') }}>{t('Share a workout')}</Button>}
     {m.group === 'goals' && <Button variant="tinted" icon="target" onClick={() => { close(); coachGoalsSheet() }}>{t('Edit goals')}</Button>}
     <div style={{ height: 8 }} />
@@ -299,7 +291,6 @@ export default function MedalsView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
-  const toast = useUI(s => s.toast)
   // The catalogue of every medal of the app is for administrators; for anybody else the control is not on the screen.
   const admin = user?.admin === true
   const [showAll, setShowAll] = useState(false)
@@ -312,11 +303,6 @@ export default function MedalsView() {
   const pct = all.length ? earned / all.length : 0
   const last = (S.workouts || [])[S.workouts.length - 1]
   const noGoals = !catalogue && !groups.some(g => g.key === 'goals')
-  const story = async () => {
-    const how = await shareStory({ ...last, vol: volumeOfWorkout(last, S) }, { unit: S.unit, mobile: MOBILE })
-    if (how === 'shared' || how === 'saved') { bumpMedal('stories'); toast(t('Shared!')) }
-    else if (how === 'failed') toast(t('Could not share the image.'))
-  }
   return <div className="narrow mdl-view">
     <div className="hdr">
       <button className="iconbtn" onClick={() => nav(-1)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
@@ -358,7 +344,7 @@ export default function MedalsView() {
         <p className="small">{t('The best medals are won together: invite your friends and share your workouts.')}</p>
         <div className="mdl-cta-b">
           {socialReady(user) && <Button size="sm" variant="primary" icon="person" onClick={inviteSheet}>{t('Invite friends')}</Button>}
-          {last && <Button size="sm" variant="tinted" icon="camera" onClick={story}>{t('Share to your story')}</Button>}
+          {last && <Button size="sm" variant="tinted" icon="camera" onClick={() => shareWorkoutSheet(last)}>{t('Share to your story')}</Button>}
         </div>
       </div>}
       <div className="mdl-grid">
