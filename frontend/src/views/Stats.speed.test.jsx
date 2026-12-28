@@ -43,7 +43,7 @@ describe('Stats — cardio speed', () => {
     expect(chart.unit).toBe('mph')
     expect(chart.points.map(p => p.y)).toEqual([6, 10])
     expect(host.textContent).toContain('10 mph')
-    expect(host.textContent).toContain('20 min @ 10 mph')
+    expect(host.textContent).toContain('20 min · 10 mph')
   })
 
   it('keeps km/h for a kg profile', () => {

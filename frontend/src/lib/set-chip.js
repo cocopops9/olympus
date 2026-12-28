@@ -2,7 +2,7 @@
 // The one-line "100×10 · 80×10" read as two numbers with nothing saying which was the weight and
 // which the reps (2026-11-22): a chip shows the load with its unit over the reps with theirs.
 // Only a rep set has that shape. A timed set, cardio and a set logged per side keep the line
-// setLabel writes for them, which already names its units ("0:45", "20 min @ 8 km/h", "L … · R …").
+// setLabel writes for them, which already names its units ("0:45", "20 min · 8 km/h", "L … · R …").
 import { fmtNum } from './format.js'
 import { setReadOf, setLabel, isBw, burstRepsOf, effortOfSet } from './history.js'
 import { isWarmupRow, isFailureSet, isSideSet, dropsOf } from './workout-model.js'

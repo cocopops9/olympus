@@ -1054,14 +1054,11 @@ body.chips-dragging *{cursor:inherit}
 .sethead .r-sp{flex:1;text-align:center}
 .sethead .eff-sp{text-align:center}
 .sethead .ck-sp{width:30px;flex:none}
-/* Speed or distance, over the sets of a cardio exercise (components/CardioMeasure.jsx). */
-.seg.cardio-measure{margin-bottom:10px;width:100%}
-.focus-set .seg.cardio-measure{margin-top:12px}
 /* The weight column's title is a button: a tap switches kg and lb. It looks like the other titles,
    with a dotted underline to say it does something, and a taller touch area than the line itself. */
-.sethead .unit-hd{background:none;border:0;padding:8px 0;margin:-8px 0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;
+.sethead .unit-hd,.stp-l .unit-hd{background:none;border:0;padding:8px 0;margin:-8px 0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;
   text-decoration:underline dotted;text-decoration-color:var(--label-4,currentColor);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
-.sethead .unit-hd:active{color:var(--acc)}
+.sethead .unit-hd:active,.stp-l .unit-hd:active{color:var(--acc)}
 .setrow{display:flex;align-items:center;gap:8px;padding:7px 0;position:relative}
 .setrow+.setrow::before{
   content:'';position:absolute;inset-inline-start:32px;inset-inline-end:0;top:0;height:var(--hair);background:var(--sep);
@@ -1158,6 +1155,14 @@ body.chips-dragging *{cursor:inherit}
 .setrow.eff3 .effcell,.sethead.eff3 .eff-sp{flex:.7 1 0}
 .setrow.eff3 .stp.w button,.setrow.eff3 .stp.r button{width:26px}
 .setrow.eff3 .stp .num{font-size:14px}
+/* Speed and distance run to four or five figures ("13.75", "2.28"), more than a rep count: their
+   column of a cardio row is wider than the other two, and the gaps give up the difference. */
+.setrow.cardio.eff3,.sethead.cardio.eff3{gap:4px}
+.setrow.eff3 .stp.r.measure,.sethead.eff3 .r-sp.measure{--num:40px;flex:1.5}
+/* On a 360 px phone the three columns only fit beside the tick with narrower − and +. */
+@media (max-width:380px){
+  .setrow.cardio.eff3 .stp.w,.setrow.cardio.eff3 .stp.r,.sethead.cardio.eff3 .w-sp,.sethead.cardio.eff3 .r-sp{--btn-floor:12px}
+}
 /* the same reserved widths as a plain row's, at the smaller font */
 .setrow.eff3 .stp.w,.sethead.eff3 .w-sp{--num:41px}
 .setrow.eff3 .stp.r,.sethead.eff3 .r-sp{--num:30px}

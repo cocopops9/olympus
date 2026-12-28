@@ -315,6 +315,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const byDistance = measured && entry.sets.some(loggedByDistance)
   const distanceCol = { f: 'km', step: 0.1, dec: true, hd: t('Distance ({0})', distanceLabel(speedUnit)),
     read: kmOf, view: v => toDistance(v, speedUnit), store: v => fromDistance(v, speedUnit) }
+  const convertRows = convert => update(s => { const e = s.active.entries[entryIdx]; e.sets = e.sets.map(convert) }, true)
   const speedCol = { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
     view: v => shownSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
   const col2 = cardio && isSport(ex) ? null : cardio ? (byDistance ? distanceCol : speedCol)
@@ -664,14 +665,14 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     if (!useStore.getState().S.active?.entries?.[entryIdx]?.sets?.[i]?.done) onToggle(i)
   }
   const plainRow = (s, i) => (
-    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed || runs ? ' timed' : '')}>
+    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed || runs ? ' timed' : '') + (cardio ? ' cardio' : '')}>
       <button type="button" className="n" aria-label={failSay(s, sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i)))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{setNumOf(s, i)}{failMark(s)}</button>
       {/* Both words sit in the pill's one grid cell (::before/::after, hidden), so Left and
           Right are as wide as the longer of the two in every language and the inputs
           after them line up (#322). */}
       {sideTagOf(s) && <span className="tag acc nocap sidepill" data-l={t('Left')} data-r={t('Right')}><span>{sideTagOf(s)}</span></span>}
       {cell(s, i, col1, 'w')}
-      {col2 && cell(s, i, col2, 'r')}
+      {col2 && cell(s, i, col2, cardio ? 'r measure' : 'r')}
       {col3 && (col3.eff ? effortCell(s, i, col3) : cell(s, i, col3, 'r inc'))}
       {/* A timed set is started, not typed: the timer counts the hold down and checks the
           set off itself. The checkbox stays for anyone who timed it on their own watch. */}
@@ -775,9 +776,9 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}
-      {measured && <CardioMeasure byDistance={byDistance}
-        onChange={convert => update(s => { const e = s.active.entries[entryIdx]; e.sets = e.sets.map(convert) }, true)} />}
-      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" />{col1 === loadCol ? unitHead('w-sp') : <span className="w-sp">{col1.hd}</span>}{col2 && (col2 === loadCol ? unitHead('r-sp') : <span className="r-sp">{col2.hd}</span>)}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{(timed || (cardio && !editing)) && <span className="ck-sp" />}<span className="ck-sp" /></div>
+      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (cardio ? ' cardio' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" />{col1 === loadCol ? unitHead('w-sp') : <span className="w-sp">{col1.hd}</span>}{col2 && (col2 === loadCol ? unitHead('r-sp')
+        : measured ? <CardioMeasure className="r-sp measure" byDistance={byDistance} label={col2.hd} onChange={convertRows} />
+        : <span className="r-sp">{col2.hd}</span>)}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{(timed || (cardio && !editing)) && <span className="ck-sp" />}<span className="ck-sp" /></div>
       <span id={optsId} className="vh">{t('Options: copy, remove')}</span>
       {entry.sets.map((s, i) => {
         const warm = isWarmupRow(s)

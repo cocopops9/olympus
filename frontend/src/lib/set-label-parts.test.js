@@ -42,6 +42,8 @@ describe('set label parts', () => {
 
   it('reads cardio, sports and timed sets', () => {
     expect(setLabelParts('5 min @ 12 km/h')).toEqual([{ min: '5', speed: '12', su: 'km/h' }])
+    expect(setLabelParts('5 min · 12 km/h')).toEqual([{ min: '5', speed: '12', su: 'km/h' }])
+    expect(setLabelParts('1:05:00 · 10 km/h')).toEqual([{ clock: '1:05:00', speed: '10', su: 'km/h' }])
     expect(setLabelParts('2:30 min @ 7,5 mph')).toEqual([{ min: '2:30', speed: '7,5', su: 'mph' }])
     expect(setLabelParts('1:05:00 @ 10 km/h')).toEqual([{ clock: '1:05:00', speed: '10', su: 'km/h' }])
     expect(setLabelParts('20 min @ 6 km/h · 5% incline')).toEqual([{ min: '20', speed: '6', su: 'km/h' }, { text: ' · 5% incline' }])
