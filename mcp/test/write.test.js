@@ -142,6 +142,18 @@ describe('writing through the connector', () => {
     expect(ed.json.saved.exercises[0].sets).toEqual([{ done: true, min: 1, speed: 12 }, { done: true, min: 0.5, speed: 17.5 }])
   })
 
+  // The app keeps more decimals than the tool says, and the distance of a set logged by distance.
+  // Wrong if: a correction that repeats such a set rounds its speed or loses its distance.
+  test('a correction keeps the distance and speed of a set it did not change', async () => {
+    const cur = await w.data(ana.token)
+    const run = { min: 28, km: 5, speed: 10.7143, done: true }
+    cur.state.workouts.push({ id: 'run', d: '2026-07-27', start: Date.parse('2026-07-27T18:00:00Z'), end: Date.parse('2026-07-27T18:30:00Z'), name: 'Run', _ts: w.clock.t, entries: [{ id: TREADMILL, sets: [run] }] })
+    await w.call('PUT', '/api/data', { token: ana.token, body: { state: { ...cur.state, _ts: w.clock.t }, baseRev: cur.rev, stamped: true } })
+    await w.tool(url, 'edit_workout', { workout_id: 'run', exercises: [{ exercise: TREADMILL, sets: [{ minutes: 28, speed: 10.7 }, { minutes: 5, speed: 8 }] }] })
+    const saved = (await w.data(ana.token)).state.workouts.find(x => x.id === 'run')
+    expect(saved.entries[0].sets).toEqual([run, { done: true, min: 5, speed: 8 }])
+  })
+
   test('a routine plans a cardio pace, an incline, or interval segments the way the routine editor saves them', async () => {
     const hiit = Array.from({ length: 5 }, () => [{ minutes: 1, speed: 12 }, { minutes: 0.5, speed: 17.5 }]).flat()
     const made = await w.tool(url, 'create_routine', { name: 'HIIT', exercises: [{ exercise: TREADMILL, intervals: hiit }, { exercise: 'walking on incline treadmill', minutes: 30, speed: 5.5, incline: 12 }] })

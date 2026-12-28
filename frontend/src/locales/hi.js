@@ -550,7 +550,7 @@ export default {
   'Pick a body part': 'एक बॉडी पार्ट चुनें',
   '“{0}” already exists': '“{0}” पहले से मौजूद है',
   '“{0}” created': '“{0}” बन गई',
-  'Cardio exercises log time + speed instead of weight × reps.': 'कार्डियो एक्सरसाइज़ में वज़न × रेप्स की जगह समय + गति दर्ज होती है।',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "कार्डियो व्यायाम में वज़न × रेप की जगह समय के साथ गति या दूरी दर्ज होती है।",
   'custom': 'कस्टम',
   'Edit': 'संपादित करें',
   'Saved': 'सहेजा गया',
@@ -4072,4 +4072,6 @@ export default {
   "Install link": "इंस्टॉल लिंक",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "शेयर करते समय लिंक कॉपी हो जाता है। स्टोरी में उसे टैप करने लायक बनाने के लिए Instagram का लिंक स्टिकर जोड़ें और उसमें पेस्ट करें।",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram पोस्ट में लिंक पर टैप नहीं किया जा सकता: लोग तस्वीर पर दिए पते और QR कोड से ऐप तक पहुँचते हैं।",
+  "Distance": "दूरी",
+  "Distance ({0})": "दूरी ({0})",
 }

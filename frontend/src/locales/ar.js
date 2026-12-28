@@ -454,7 +454,7 @@ export default {
   'Pick a body part': 'اختر عضلة',
   '“{0}” already exists': '«{0}» موجود مسبقاً',
   '“{0}” created': 'تم إنشاء «{0}»',
-  'Cardio exercises log time + speed instead of weight × reps.': 'تسجّل تمارين الكارديو الوقت + السرعة بدلاً من الوزن × التكرارات.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "تمارين الكارديو تسجّل الوقت مع السرعة أو المسافة بدلاً من الوزن × التكرارات.",
   'custom': 'مخصص',
   'Edit': 'تعديل',
   'Saved': 'تم الحفظ',
@@ -4127,4 +4127,6 @@ export default {
   "Install link": "رابط التثبيت",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "يُنسخ الرابط عند المشاركة. لجعله قابلاً للنقر في قصتك، أضف ملصق الرابط في Instagram والصقه فيه.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "لا يمكن النقر على الروابط في منشورات Instagram: يصل الناس إلى التطبيق من العنوان ورمز QR على الصورة.",
+  "Distance": "المسافة",
+  "Distance ({0})": "المسافة ({0})",
 }

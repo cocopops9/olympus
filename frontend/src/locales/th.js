@@ -551,7 +551,7 @@ export default {
   'Pick a body part': 'เลือกส่วนร่างกาย',
   '“{0}” already exists': '“{0}” มีอยู่แล้ว',
   '“{0}” created': 'สร้าง “{0}” แล้ว',
-  'Cardio exercises log time + speed instead of weight × reps.': 'ท่าคาร์ดิโอจะบันทึกเวลา + ความเร็ว แทนน้ำหนัก × จำนวนครั้ง',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "ท่าคาร์ดิโอบันทึกเวลากับความเร็วหรือระยะทาง แทนน้ำหนัก × ครั้ง",
   'custom': 'สร้างเอง',
   'Edit': 'แก้ไข',
   'Saved': 'บันทึกแล้ว',
@@ -4083,4 +4083,6 @@ export default {
   "Install link": "ลิงก์ติดตั้ง",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "ลิงก์จะถูกคัดลอกเมื่อคุณแชร์ หากต้องการให้แตะได้ในสตอรี่ ให้เพิ่มสติกเกอร์ลิงก์ของ Instagram แล้ววางลิงก์",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "ลิงก์ในโพสต์ Instagram แตะไม่ได้: ผู้คนเข้าถึงแอปได้จากที่อยู่และคิวอาร์โค้ดบนรูป",
+  "Distance": "ระยะทาง",
+  "Distance ({0})": "ระยะทาง ({0})",
 }

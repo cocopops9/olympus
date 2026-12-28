@@ -550,7 +550,7 @@ export default {
   'Pick a body part': '부위를 선택하세요',
   '“{0}” already exists': '“{0}”은(는) 이미 있습니다',
   '“{0}” created': '“{0}” 생성됨',
-  'Cardio exercises log time + speed instead of weight × reps.': '유산소 운동은 무게 × 횟수 대신 시간 + 속도를 기록합니다.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "유산소 운동은 중량 × 횟수 대신 시간과 속도 또는 거리를 기록합니다.",
   'custom': '커스텀',
   'Edit': '편집',
   'Saved': '저장됨',
@@ -4072,4 +4072,6 @@ export default {
   "Install link": "설치 링크",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "공유하면 링크가 복사돼요. 스토리에서 누를 수 있게 하려면 Instagram의 링크 스티커를 추가하고 붙여넣으세요.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram 게시물의 링크는 누를 수 없어요. 사진에 있는 주소와 QR 코드로 앱을 찾을 수 있어요.",
+  "Distance": "거리",
+  "Distance ({0})": "거리 ({0})",
 }

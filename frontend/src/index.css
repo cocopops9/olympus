@@ -1054,6 +1054,9 @@ body.chips-dragging *{cursor:inherit}
 .sethead .r-sp{flex:1;text-align:center}
 .sethead .eff-sp{text-align:center}
 .sethead .ck-sp{width:30px;flex:none}
+/* Speed or distance, over the sets of a cardio exercise (components/CardioMeasure.jsx). */
+.seg.cardio-measure{margin-bottom:10px;width:100%}
+.focus-set .seg.cardio-measure{margin-top:12px}
 /* The weight column's title is a button: a tap switches kg and lb. It looks like the other titles,
    with a dotted underline to say it does something, and a taller touch area than the line itself. */
 .sethead .unit-hd{background:none;border:0;padding:8px 0;margin:-8px 0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;

@@ -551,7 +551,7 @@ export default {
   'Pick a body part': 'Válassz testrészt',
   '“{0}” already exists': '„{0}” már létezik',
   '“{0}” created': '„{0}” létrehozva',
-  'Cardio exercises log time + speed instead of weight × reps.': 'A kardió gyakorlatok időt + sebességet rögzítenek súly × ismétlés helyett.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "A kardiógyakorlatok súly × ismétlés helyett időt és sebességet vagy távolságot rögzítenek.",
   'custom': 'egyéni',
   'Edit': 'Szerkesztés',
   'Saved': 'Elmentve',
@@ -4075,4 +4075,6 @@ export default {
   "Install link": "Telepítési link",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "A link megosztáskor a vágólapra kerül. Hogy a történetedben koppintható legyen, add hozzá az Instagram Link matricáját, és illeszd be.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Az Instagram-bejegyzésekben a linkekre nem lehet koppintani: az apphoz a képen lévő cím és QR-kód vezet.",
+  "Distance": "Távolság",
+  "Distance ({0})": "Távolság ({0})",
 }

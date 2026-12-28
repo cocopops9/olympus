@@ -162,7 +162,11 @@ function entriesOf(exercises, S) {
 
 // What the tool can say about a set. A saved set that says the same is the same set.
 const SAID = ['w', 'r', 'sec', 'min', 'speed', 'incline']
-const sameSet = (a, b) => !!a?.done && SAID.every(k => (Number(a[k]) || 0) === (Number(b[k]) || 0)) && !!a.warmup === !!b.warmup
+// The tool rounds a speed to one decimal; the app keeps more for a set logged by distance or typed in mph.
+const said = (set, k) => (k === 'speed' ? round1(Number(set[k]) || 0) : Number(set[k]) || 0)
+const sameSet = (a, b) => !!a?.done && SAID.every(k => said(a, k) === said(b, k)) && !!a.warmup === !!b.warmup
+// A set that did not change keeps the app's own numbers.
+const unchanged = (saved, set) => ({ ...saved, ...set, ...(saved.speed != null ? { speed: saved.speed } : {}) })
 
 // The corrected entries over the saved ones. The tool only knows exercises, numbers and notes, so
 // what the app keeps besides (the bar the plates were on, the routine and its target, "don't count
@@ -177,7 +181,7 @@ function correctedEntries(exercises, S, saved) {
     const rows = [...(old.sets || [])]
     const sets = entry.sets.map(set => {
       const k = rows.findIndex(r => sameSet(r, set))
-      return k < 0 ? set : { ...rows.splice(k, 1)[0], ...set }
+      return k < 0 ? set : unchanged(rows.splice(k, 1)[0], set)
     })
     const merged = { ...old, sets }
     merged.topW = bestWeightForEntry(merged) || null

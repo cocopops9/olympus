@@ -550,7 +550,7 @@ export default {
   'Pick a body part': 'Bir vücut bölgesi seç',
   '“{0}” already exists': '“{0}” zaten var',
   '“{0}” created': '“{0}” oluşturuldu',
-  'Cardio exercises log time + speed instead of weight × reps.': 'Kardiyo egzersizleri ağırlık × tekrar yerine süre + hız kaydeder.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "Kardiyo egzersizlerinde ağırlık × tekrar yerine süre ile hız veya mesafe kaydedilir.",
   'custom': 'özel',
   'Edit': 'Düzenle',
   'Saved': 'Kaydedildi',
@@ -4072,4 +4072,6 @@ export default {
   "Install link": "Yükleme bağlantısı",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "Paylaştığında bağlantı kopyalanır. Hikâyende dokunulabilir olması için Instagram’ın Bağlantı çıkartmasını ekleyip yapıştır.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram gönderilerinde bağlantılara dokunulamaz: uygulamaya resimdeki adres ve QR koduyla ulaşılır.",
+  "Distance": "Mesafe",
+  "Distance ({0})": "Mesafe ({0})",
 }

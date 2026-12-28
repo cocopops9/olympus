@@ -15,7 +15,9 @@ import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta
 import { barUnder } from '../lib/lifted-load.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf } from '../lib/history.js'
 import { fmtNum, fmtPlate, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN } from '../lib/format.js'
-import { speedUnitOf, toSpeed, fromSpeed, fmtSpeed } from '../lib/speed.js'
+import { speedUnitOf, fromSpeed, fmtSpeed, shownSpeed, distanceLabel, toDistance, fromDistance } from '../lib/speed.js'
+import { distanceFrom, kmOf, logByDistance, loggedByDistance, withDistance, withMinutes } from '../lib/cardio-distance.js'
+import CardioMeasure from '../components/CardioMeasure.jsx'
 import { clampIncline, hasIncline, inclineFits, inclineFrom, INCLINE_STEP } from '../lib/incline.js'
 import { beep, vibrate, unlock, triumph } from '../lib/sound.js'
 import { newRecords, recordsOf, recordSignature } from '../lib/records.js'
@@ -76,8 +78,10 @@ const HOLD_KEY_GRACE_MS = 1500
 /* The start screen (no active workout) is views/WorkoutStart.jsx. */
 
 
-// A set-row column's number as it is shown. Most columns show what is stored; one with a `view`
-// (cardio speed, stored in km/h) converts it for the screen.
+// A set-row column's number. Most columns show what the row stores; one with a `read` takes it
+// from the whole row (a distance worked out of a speed), one with a `view` (cardio speed and
+// distance, stored metric) converts it for the screen.
+const valueOf = (col, set) => (col.read ? col.read(set) : set[col.f])
 const viewOf = (col, value) => (col.view && value != null && value !== '' ? col.view(value) : value)
 
 // Arabic and Hebrew letters, the presentation forms included. A set summary with one in it is a
@@ -303,10 +307,17 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       : loadCol
   // Speed is stored in km/h and shown in the profile's unit (lib/speed.js): `view` turns the
   // stored number into the one on screen, `store` the one typed or stepped back into km/h.
+  // Cardio is logged by speed or by distance, whichever the athlete picked for this exercise
+  // (lib/cardio-distance.js). An interval run is planned by speed and a sport has neither.
   const speedUnit = speedUnitOf(S)
   // A sport has minutes only: no speed column.
-  const col2 = cardio && isSport(ex) ? null : cardio ? { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
-    view: v => toSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
+  const measured = cardio && !isSport(ex) && !runs
+  const byDistance = measured && entry.sets.some(loggedByDistance)
+  const distanceCol = { f: 'km', step: 0.1, dec: true, hd: t('Distance ({0})', distanceLabel(speedUnit)),
+    read: kmOf, view: v => toDistance(v, speedUnit), store: v => fromDistance(v, speedUnit) }
+  const speedCol = { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
+    view: v => shownSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
+  const col2 = cardio && isSport(ex) ? null : cardio ? (byDistance ? distanceCol : speedCol)
     : timed ? loadCol : repCol
   // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
   // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`
@@ -330,7 +341,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     // with a fresh clone before the next tap fires. Reading from the store avoids that stale-
     // closure problem entirely and keeps every tap operating on the real current value.
     const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]
-    const cur = fresh ? fresh[col.f] : s[col.f]
+    const cur = valueOf(col, fresh || s)
     if (mode === 'reps' && col.f === 'w') return onField(i, col.f, stepLoad(cur, col.step, dir))
     // The step is in the unit on screen: +0.5 mph, not +0.5 km/h shown as +0.31.
     const next = Math.max(0, Math.round(((viewOf(col, cur) || 0) + dir * col.step) * 100) / 100)
@@ -349,7 +360,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
         ? <RowStopwatch row={s} />
         : col.clock
         ? <ClockValue value={s[col.f] || 0} title={t('Duration')} onChange={v => onField(i, col.f, v)} />
-        : <NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, s[col.f]) ?? ''}
+        : <NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, valueOf(col, s)) ?? ''}
           onChange={v => onField(i, col.f, col.store ? col.store(v) : v)} />}</span>
       {wc.steppers && <button aria-label={t('Increase')} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>}
     </div>
@@ -764,6 +775,8 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}
+      {measured && <CardioMeasure byDistance={byDistance}
+        onChange={convert => update(s => { const e = s.active.entries[entryIdx]; e.sets = e.sets.map(convert) }, true)} />}
       <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" />{col1 === loadCol ? unitHead('w-sp') : <span className="w-sp">{col1.hd}</span>}{col2 && (col2 === loadCol ? unitHead('r-sp') : <span className="r-sp">{col2.hd}</span>)}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{(timed || (cardio && !editing)) && <span className="ck-sp" />}<span className="ck-sp" /></div>
       <span id={optsId} className="vh">{t('Options: copy, remove')}</span>
       {entry.sets.map((s, i) => {
@@ -1213,7 +1226,12 @@ function ActiveWorkout() {
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
-    if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
+    if (field === 'min' || field === 'km') {
+      // In an exercise logged by distance every row is, so a new duration never moves the
+      // distance on screen (lib/cardio-distance.js).
+      const row = e.sets.some(loggedByDistance) ? logByDistance(e.sets[i]) : e.sets[i]
+      e.sets[i] = field === 'min' ? withMinutes(row, v) : withDistance(row, v)
+    } else if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
     clearSuggested(e.sets[i], field)
     // Typing a duration IS the new plan, the same way ticking the row ends it: a plan a displaced
     // hold put aside must not outrank what you just typed, or the field would read 45 and the ▶
@@ -1231,7 +1249,7 @@ function ActiveWorkout() {
   const addSet = idx => mutEntry(idx, e => {
     const l = e.sets[e.sets.length - 1]
     const m = modeOf({ ...(e.target || {}), id: e.id })
-    if (m === 'cardio') e.sets.push({ min: l ? l.min : (e.target.min || 20), speed: l ? l.speed : (e.target.speed ?? 8), ...inclineFrom(l), done: false })
+    if (m === 'cardio') e.sets.push({ min: l ? l.min : (e.target.min || 20), speed: l ? l.speed : (e.target.speed ?? 8), ...distanceFrom(l), ...inclineFrom(l), done: false })
     else if (m === 'time') {
       const sec = l ? l.sec : (e.target.sec || 45)
       const w = l ? (l.w || 0) : (e.target.weight || 0)
@@ -1806,6 +1824,8 @@ function ActiveWorkout() {
       checked = e.sets[i].done
       // Ticked, the numbers on the row are what was done, not a suggestion any more.
       if (checked) clearSuggested(e.sets[i])
+      // Ticked untouched in an exercise logged by distance, the row keeps the distance it showed.
+      if (checked && e.sets.some(loggedByDistance)) e.sets[i] = logByDistance(e.sets[i])
       // When the work happened, for the session's end (lib/finish-workout.js sessionEnd).
       if (!editing && (side ? e.sets[i].sides[side].done : checked)) e.sets[i].at = Date.now()
       // A finished row has no use for a plan set aside by a hold that did not finish.

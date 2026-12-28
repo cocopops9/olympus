@@ -550,7 +550,7 @@ export default {
   'Pick a body part': 'Wybierz partię ciała',
   '“{0}” already exists': '„{0}” już istnieje',
   '“{0}” created': '„{0}” utworzono',
-  'Cardio exercises log time + speed instead of weight × reps.': 'Ćwiczenia cardio zapisują czas + prędkość zamiast ciężaru × powt.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "Ćwiczenia cardio zapisują czas z prędkością lub dystansem zamiast ciężaru × powtórzeń.",
   'custom': 'własne',
   'Edit': 'Edytuj',
   'Saved': 'Zapisano',
@@ -4072,4 +4072,6 @@ export default {
   "Install link": "Link do instalacji",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "Link kopiuje się przy udostępnianiu. Aby dało się go dotknąć w relacji, dodaj naklejkę Link na Instagramie i wklej go.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "W postach na Instagramie nie da się dotykać linków: do aplikacji prowadzą adres i kod QR na obrazku.",
+  "Distance": "Dystans",
+  "Distance ({0})": "Dystans ({0})",
 }

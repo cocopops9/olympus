@@ -1,7 +1,8 @@
 // Pure helpers over the state object S (ported 1:1 from the vanilla app).
 import { syncSupersetMeta } from './superset-meta.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum } from './format.js'
-import { fmtSpeed } from './speed.js'
+import { fmtSpeed, fmtDistance } from './speed.js'
+import { distanceFrom, loggedByDistance } from './cardio-distance.js'
 import { hasIncline, inclineFrom } from './incline.js'
 import { isCardio, isSport, EXIDX, isBodyweightEq, isAssisted, betterWeight } from './exercises.js'
 import { barWeightFor } from './bar.js'
@@ -177,7 +178,9 @@ export function setLabel(id, s, cfg, speedUnit) {
   // A treadmill grade rides along when the set has one (lib/incline.js); a flat set reads as it did.
   // A sport has no speed to give: "90 min", not "90 min @ 0 km/h".
   if (mode === 'cardio' && isSport(EXIDX[c.id])) return fmtCardioMin(s.min || 0)
-  if (mode === 'cardio') return `${fmtCardioMin(s.min || 0)} @ ${fmtSpeed(s.speed || 0, speedUnit)}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
+  if (mode === 'cardio') return `${fmtCardioMin(s.min || 0)} @ ${fmtSpeed(s.speed || 0, speedUnit)}`
+    + (loggedByDistance(s) ? ' · ' + fmtDistance(s.km, speedUnit) : '')
+    + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
   // A set taken to failure carries its "F" behind the numbers, the mark lifting logs use for it;
   // the history, the text export and the set menu all read it from here.
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
@@ -607,7 +610,7 @@ function buildWorkSets(S, cfg, options = {}) {
     if (isIntervals(cfg)) return intervalRows(cfg)
     for (let i = 0; i < n; i++) {
       const prev = prevAt(i)
-      sets.push({ min: prev ? prev.min : (cfg.min || 20), speed: prev ? prev.speed : (cfg.speed ?? 8), ...inclineFrom(prev), done: false })
+      sets.push({ min: prev ? prev.min : (cfg.min || 20), speed: prev ? prev.speed : (cfg.speed ?? 8), ...distanceFrom(prev), ...inclineFrom(prev), done: false })
     }
     return sets
   }
@@ -1071,6 +1074,7 @@ export function insertWarmupRow(rows, mode, target, step = 2.5, floor = 0) {
     ? {
       min: prev ? prev.min : (work ? work.min : (target.min || 20)),
       speed: prev ? prev.speed : (work ? work.speed : (target.speed ?? 8)),
+      ...distanceFrom(prev || work),
       ...inclineFrom(prev || work),
       done: false, phase: 'warmup', warmup: true,
     }

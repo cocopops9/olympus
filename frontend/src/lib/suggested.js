@@ -3,7 +3,7 @@
 // numbers show faded (`sug` on a set row: the fields still untouched) until you change them or
 // tick the set, so what you typed and what the app guessed never look the same. Live-session
 // bookkeeping only: a finished workout never keeps it (lib/finish-workout.js finishedRow).
-const FIELDS = ['w', 'r', 'sec', 'min', 'speed', 'incline']
+const FIELDS = ['w', 'r', 'sec', 'min', 'speed', 'km', 'incline']
 
 /** `sets` with every row not yet done marked as suggested in the fields it has. */
 export function markSuggested(sets) {

@@ -550,7 +550,7 @@ export default {
   'Pick a body part': '请选择身体部位',
   '“{0}” already exists': '「{0}」已存在',
   '“{0}” created': '「{0}」已创建',
-  'Cardio exercises log time + speed instead of weight × reps.': '有氧动作记录时间 + 速度，而不是重量 × 次数。',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "有氧运动记录时间加速度或距离，而不是重量 × 次数。",
   'custom': '自定义',
   'Edit': '编辑',
   'Saved': '已保存',
@@ -4072,4 +4072,6 @@ export default {
   "Install link": "安装链接",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "分享时会复制链接。要让它在快拍中可以点按，请添加 Instagram 的“链接”贴纸并粘贴。",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram 帖子中的链接无法点按：大家可以通过图片上的网址和二维码找到应用。",
+  "Distance": "距离",
+  "Distance ({0})": "距离 ({0})",
 }

@@ -6,7 +6,7 @@
 // settings never disagree about a number, and a plan shared between a km/h and an mph profile
 // needs no conversion. The weight unit works the other way round (lib/units.js walks every
 // stored weight), because a load has to land on plates in the unit you load; a speed does not.
-import { fmtNum } from './format.js'
+import { fmtNum, fmtPlate } from './format.js'
 
 // Exact: the international mile is 1609.344 m.
 export const KMH_PER_MPH = 1.609344
@@ -36,6 +36,20 @@ export function fromSpeed(value, unit) {
   if (unit !== 'mph' || value == null || value === '' || !Number.isFinite(Number(value))) return value
   return Math.round(Number(value) * KMH_PER_MPH * 100) / 100
 }
+
+/*
+ * A distance follows the speed unit: km with km/h, miles with mph. Sets keep km. The screen shows
+ * three decimals, a metre, so that a half marathon of 21.0975 km reads as typed to the metre.
+ */
+export const distanceLabel = unit => (unit === 'mph' ? 'mi' : 'km')
+export const toDistance = (km, unit) => Math.round((Number(km) || 0) / (unit === 'mph' ? KMH_PER_MPH : 1) * 1000) / 1000
+export const fromDistance = (value, unit) => Math.round((Number(value) || 0) * (unit === 'mph' ? KMH_PER_MPH : 1) * 1e5) / 1e5
+
+/** A speed as an input shows it: two decimals, since one worked out of a distance has more. */
+export const shownSpeed = (kmh, unit) => Math.round(toSpeed(Number(kmh) || 0, unit) * 100) / 100
+
+/** "5 km" or "3.11 mi": a stored km distance, shown in the unit that goes with `unit`. */
+export const fmtDistance = (km, unit) => `${fmtPlate(toDistance(km, unit))} ${distanceLabel(unit)}`
 
 /** "8 km/h" or "5 mph" — a stored km/h speed, shown in `unit`. */
 export const fmtSpeed = (kmh, unit) => `${fmtNum(toSpeed(Number(kmh) || 0, unit))} ${speedLabel(unit)}`
