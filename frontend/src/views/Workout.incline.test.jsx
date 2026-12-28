@@ -39,7 +39,7 @@ afterEach(() => { if (root) unmount() })
 const cells = () => container.querySelector('.setrow').querySelectorAll('.stp')
 const inclineCell = () => container.querySelector('.setrow .stp.inc')
 const stored = () => useStore.getState().S.active.entries[0].sets[0]
-const heads = () => [...container.querySelectorAll('.sethead span')].map(s => s.textContent).filter(Boolean)
+const heads = () => [...container.querySelectorAll('.sethead span, .sethead button')].map(s => s.textContent).filter(Boolean)
 function type(input, value) {
   act(() => {
     Object.getOwnPropertyDescriptor(input.constructor.prototype, 'value').set.call(input, value)

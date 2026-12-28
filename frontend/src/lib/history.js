@@ -168,7 +168,7 @@ export function setReadOf(id, s, cfg) {
   // it was — seconds for a timed set, minutes for cardio — so those are not read back as "0 reps".
   if (!cfg && !(s.r > 0)) { if (s.min > 0 || s.speed > 0) mode = 'cardio'; else if (s.sec > 0) mode = 'time' }
   // A target with no mode of its own takes it from the exercise, and an exercise can change: a
-  // custom one moved to Cardio after months of rep sets read them all as "0 min @ 0 km/h", next
+  // custom one moved to Cardio after months of rep sets read them all as "0 min · 0 km/h", next
   // to the volume those same sets still count. A set with reps and nothing cardio was a rep set.
   if (!EXPLICIT_MODES.has(cfg?.mode) && mode !== 'reps' && s.r > 0 && !(s.min > 0 || s.speed > 0 || s.sec > 0)) mode = 'reps'
   return { c, mode }
@@ -176,9 +176,9 @@ export function setReadOf(id, s, cfg) {
 export function setLabel(id, s, cfg, speedUnit) {
   const { c, mode } = setReadOf(id, s, cfg)
   // A treadmill grade rides along when the set has one (lib/incline.js); a flat set reads as it did.
-  // A sport has no speed to give: "90 min", not "90 min @ 0 km/h".
+  // A sport has no speed to give: "90 min", not "90 min · 0 km/h".
   if (mode === 'cardio' && isSport(EXIDX[c.id])) return fmtCardioMin(s.min || 0)
-  if (mode === 'cardio') return `${fmtCardioMin(s.min || 0)} @ ${fmtSpeed(s.speed || 0, speedUnit)}`
+  if (mode === 'cardio') return `${fmtCardioMin(s.min || 0)} · ${fmtSpeed(s.speed || 0, speedUnit)}`
     + (loggedByDistance(s) ? ' · ' + fmtDistance(s.km, speedUnit) : '')
     + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
   // A set taken to failure carries its "F" behind the numbers, the mark lifting logs use for it;
@@ -272,9 +272,9 @@ export function exLine(cfg, unit, speedUnit) {
   // Interval cardio: the segments' count and running minutes, then the speeds it moves between.
   if (mode === 'cardio' && isIntervals(cfg)) {
     const speeds = [...new Set(cfg.intervals.map(iv => iv.speed).filter(v => v > 0))]
-    return setsRepsOf(cfg) + (speeds.length ? ' @ ' + speeds.map(v => fmtSpeed(v, speedUnit)).join(' / ') : '')
+    return setsRepsOf(cfg) + (speeds.length ? ' · ' + speeds.map(v => fmtSpeed(v, speedUnit)).join(' / ') : '')
   }
-  if (mode === 'cardio') return `${n} × ${fmtCardioMin(cfg.min || 20)} @ ${fmtSpeed(cfg.speed || 8, speedUnit)}`
+  if (mode === 'cardio') return `${n} × ${fmtCardioMin(cfg.min || 20)} · ${fmtSpeed(cfg.speed || 8, speedUnit)}`
   // A timed hold has no rep count to spell a split out of ("8/side" below) — "per side" says it
   // happens twice, once each side (buildWorkSets), rather than trying to divide a duration.
   if (mode === 'time') return `${setsRepsOf(cfg)}${load}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`

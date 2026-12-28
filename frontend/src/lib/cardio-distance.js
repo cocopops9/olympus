@@ -26,7 +26,8 @@ export const distanceFrom = set => (loggedByDistance(set) ? { km: set.km } : {})
 /** The set logged by distance from now on. Its speed and duration do not change. */
 export function logByDistance(set) {
   if (loggedByDistance(set)) return set
-  const next = { ...set, km: kmOf(set) }
+  // Worked out to 10 m: a speed given to 0.1 km/h does not fix the metres of a run.
+  const next = { ...set, km: Math.round(kmOf(set) * 100) / 100 }
   // A distance worked out from a suggested speed is a suggestion too (lib/suggested.js).
   if (set.sug?.includes('speed')) next.sug = [...set.sug, 'km']
   return next

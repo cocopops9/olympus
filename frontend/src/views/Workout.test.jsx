@@ -1567,7 +1567,7 @@ describe('workout focus view', () => {
     expect(container.querySelectorAll('[data-testid="focus-set"]').length).toBe(1)
     expect(container.textContent).toContain('2/3')
     expect(container.textContent).toContain('3–5 Reps')
-    expect(container.textContent).toContain('@ 60 kg')
+    expect(container.textContent).toContain('60 kg')
     expect(container.textContent).toContain('Rest 120s')
     expect(buttonNamed('Set 2').getAttribute('aria-current')).toBe('step')
     expect(buttonNamed('Set 1').classList.contains('done')).toBe(true)

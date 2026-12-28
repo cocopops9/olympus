@@ -93,8 +93,41 @@ describe('the reference line in mph', () => {
 
   it('shows last time and the best set in mph for a profile in pounds', () => {
     mount({ unit: 'lb', workouts: [past] })
-    expect(refText()).toContain('20 min @ 10 mph')
+    expect(refText()).toContain('20 min · 10 mph')
     mount({ unit: 'lb', workouts: [past], logRef: 'best' })
-    expect(refText()).toContain('20 min @ 10 mph')
+    expect(refText()).toContain('20 min · 10 mph')
+  })
+})
+
+// The title over the column is the switch between speed and distance: what one shows is worked
+// out from the other and the minutes, in both directions.
+describe('switching a run between speed and distance', () => {
+  const title = () => container.querySelector('.sethead .unit-hd')
+  const flip = () => act(() => title().click())
+
+  it('converts the value in both directions with the duration', () => {
+    mount()                     // 20 min at 8 km/h
+    flip()
+    expect(title().textContent).toBe('Distance (km)')
+    expect(shown()).toBe('2.67')
+    type('5')
+    flip()
+    expect(title().textContent).toBe('Speed (km/h)')
+    expect(shown()).toBe('15')  // 5 km in 20 min
+    type('12')
+    flip()
+    expect(shown()).toBe('4')   // 12 km/h for 20 min
+  })
+
+  it('does the same in the Focus view', () => {
+    mount({ workoutView: 'focus' })
+    const value = () => container.querySelector('button[aria-label="Decrease speed"], button[aria-label="Decrease distance"]').closest('.stp').querySelector('input').value
+    const label = () => container.querySelector('.stp-l .unit-hd')
+    expect(value()).toBe('8')
+    act(() => label().click())
+    expect(label().textContent).toBe('Distance (km)')
+    expect(value()).toBe('2.67')
+    act(() => label().click())
+    expect(value()).toBe('8')
   })
 })

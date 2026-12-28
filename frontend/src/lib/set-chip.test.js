@@ -50,7 +50,7 @@ describe('setChipOf: a rep set', () => {
 describe('setChipOf: sets that keep their line', () => {
   it('a cardio set', () => {
     expect(setChipOf(CARDIO, { min: 20, speed: 8 }, { id: CARDIO, mode: 'cardio' }, { unit: 'kg', speedUnit: 'kmh' }))
-      .toEqual({ text: '20 min @ 8 km/h' })
+      .toEqual({ text: '20 min · 8 km/h' })
   })
   it('a timed set', () => {
     expect(setChipOf(LIFT, { sec: 45 }, { id: LIFT, mode: 'time' }, kg)).toEqual({ text: '0:45' })

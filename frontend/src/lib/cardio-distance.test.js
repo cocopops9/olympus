@@ -33,6 +33,7 @@ describe('a cardio set logged by distance', () => {
   it('switches there and back without moving the speed or the minutes', () => {
     const set = { min: 20, speed: 9.66, done: false }
     expect(logByDistance(set).km).toBe(3.22)
+    expect(logByDistance({ min: 10, speed: 13.7 }).km).toBe(2.28)
     expect(logBySpeed(logByDistance(set))).toEqual(set)
   })
 

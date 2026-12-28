@@ -9,10 +9,11 @@
 //   "20 each × 8"        a dumbbell load that says   { w: '20', tag: 'each', r: '8' }
 //                        what it means (any language)
 //   "12", "10+4+2"       bodyweight reps             { r: '12' }
-//   "5 min @ 12 km/h"    cardio                      { min: '5', speed: '12', su: 'km/h' }
-//   "1:05:00 @ 12 km/h"  cardio past an hour         { clock: '1:05:00', speed: '12', su: 'km/h' }
+//   "5 min · 12 km/h"    cardio                      { min: '5', speed: '12', su: 'km/h' }
+//   "1:05:00 · 12 km/h"  cardio past an hour         { clock: '1:05:00', speed: '12', su: 'km/h' }
 //   "90 min"             a sport                     { min: '90' }
 //   "0:45", "0:45 · 20"  a timed set (and its load)  { clock: '0:45' }, then { w: '20' } for the load
+// Posts published before 2026-12-28 have "@" where the "·" before a speed is now.
 // Everything else (drop arrows, sides, the failure mark, an effort tail, an incline) stays text.
 
 // A number as fmtNum writes it in any UI language: digits with the locale's grouping and
@@ -21,12 +22,13 @@
 const NUM = "\\d(?:[\\d.,'’\u00a0\u202f]*\\d)?"
 const REPS = '\\d+(?:\\+\\d+)*'
 const SPEED = `(?<speed>${NUM}) (?<su>km/h|mph)`
+const BEFORE_SPEED = ' [·@] '
 
 // Tried left to right at each position; the first alternative that matches wins, so the longer
 // shapes come before the ones they contain.
 const TOKEN = new RegExp([
-  `(?<cmin>${NUM}(?::\\d\\d)?) min(?: @ ${SPEED})?`,
-  `(?<cclock>\\d+:\\d\\d:\\d\\d)(?: @ (?<speed2>${NUM}) (?<su2>km/h|mph))?`,
+  `(?<cmin>${NUM}(?::\\d\\d)?) min(?:${BEFORE_SPEED}${SPEED})?`,
+  `(?<cclock>\\d+:\\d\\d:\\d\\d)(?:${BEFORE_SPEED}(?<speed2>${NUM}) (?<su2>km/h|mph))?`,
   `(?<tclock>\\d+:\\d\\d)(?: · (?<tw>${NUM}))?`,
   `\\+(?<aw>${NUM}) × (?<ar>${REPS})`,
   `(?<dw>${NUM}) (?<tag>[^\\d×·↘()]+?) × (?<dr>${REPS})`,

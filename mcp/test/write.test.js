@@ -134,7 +134,7 @@ describe('writing through the connector', () => {
     ])
     expect(saved.entries[1].sets).toEqual([{ done: true, min: 20, speed: 25 }])
     const read = (await w.tool(url, 'get_workout', { workout_id: saved.id })).json
-    expect(read.entries[0].sets.map(s => s.label)).toEqual(['1 min @ 12 km/h', '0:30 min @ 17.5 km/h · 2% incline', '25 min @ 12 km/h', '15 min @ 12 km/h'])
+    expect(read.entries[0].sets.map(s => s.label)).toEqual(['1 min · 12 km/h', '0:30 min · 17.5 km/h · 2% incline', '25 min · 12 km/h', '15 min · 12 km/h'])
     expect(read.entries[0].sets[1]).toMatchObject({ speed: 17.5, incline: 2 })
 
     // and a correction puts the speed where it was missing
@@ -164,7 +164,7 @@ describe('writing through the connector', () => {
     expect(plan.ex[0].intervals).toEqual(hiit.map(iv => ({ min: iv.minutes, speed: iv.speed, rest: 0 })))
     expect(plan.ex[1]).toMatchObject({ min: 30, speed: 5.5, incline: 12 })
     const read = (await w.tool(url, 'get_routine', { routine_id: rid })).json
-    expect(read.exercises[0].summary).toBe('10 intervals · 7.5 min @ 12 / 17.5 km/h')
+    expect(read.exercises[0].summary).toBe('10 intervals · 7.5 min · 12 / 17.5 km/h')
     expect(read.exercises[0].intervals).toHaveLength(10)
 
     // a steady pace passed later replaces the segments
