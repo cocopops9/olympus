@@ -13,6 +13,7 @@
 // live session and never reach a saved workout (lib/finish-workout.js). Pausing the workout clock
 // does not hold the stopwatch, because the run or the match goes on: only its own pause does.
 import { CARDIO_MAX_SEC, minOfSecs } from './cardio-time.js'
+import { withMinutes } from './cardio-distance.js'
 
 const accOf = row => (Number.isFinite(row?.swAcc) ? Math.max(0, row.swAcc) : 0)
 
@@ -54,7 +55,7 @@ export function pauseStopwatch(row, now = Date.now()) {
  */
 export function stopStopwatch(row, now = Date.now()) {
   if (!stopwatchActive(row)) return row
-  return { ...withoutStopwatch(row), min: minOfSecs(stopwatchSec(row, now)) }
+  return withMinutes(withoutStopwatch(row), minOfSecs(stopwatchSec(row, now)))
 }
 
 /** The row without a stopwatch, as a saved workout keeps it. */

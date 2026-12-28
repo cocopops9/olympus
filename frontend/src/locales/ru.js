@@ -540,7 +540,7 @@ export default {
   'Pick a body part': 'Выберите часть тела',
   '“{0}” already exists': '«{0}» уже существует',
   '“{0}” created': '«{0}» создано',
-  'Cardio exercises log time + speed instead of weight × reps.': 'Кардио-упражнения записывают время + скорость вместо веса × повторов.',
+  'Cardio exercises log time with speed or distance instead of weight × reps.': "В кардиоупражнениях записываются время и скорость или дистанция вместо веса × повторения.",
   'custom': 'своё',
   'Edit': 'Изменить',
   'Saved': 'Сохранено',
@@ -4076,4 +4076,6 @@ export default {
   "Install link": "Ссылка на установку",
   "The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.": "Ссылка копируется, когда вы делитесь. Чтобы на неё можно было нажать в истории, добавьте наклейку «Ссылка» в Instagram и вставьте её.",
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "В публикациях Instagram ссылки не нажимаются: в приложение ведут адрес и QR-код на картинке.",
+  "Distance": "Дистанция",
+  "Distance ({0})": "Дистанция ({0})",
 }

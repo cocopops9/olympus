@@ -19,6 +19,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { exOr } from './exercises.js'
 import { modeOf, isTimed } from './history.js'
 import { isWarmupRow, setType, isFailureSet } from './workout-model.js'
+import { kmOf } from './cardio-distance.js'
 import { MEASUREMENT_FIELDS, measurementUnit, toMeasurementDisplay } from './measurements.js'
 
 export const EXPORT_DATA = ['workouts', 'bodyweight', 'measurements', 'routines']
@@ -92,7 +93,7 @@ export function workoutRows(S, range) {
         const type = warm ? 'Warm Up' : isFailureSet(s) ? 'Failure' : setType(s) === 'dropset' ? 'Drop Set' : 'Normal'
         const cardio = mode === 'cardio' || s.min > 0 || s.speed > 0
         const secs = cardio ? Math.round((Number(s.min) || 0) * 60) : isTimed(cfg) || s.sec > 0 ? Number(s.sec) || 0 : 0
-        const km = cardio && s.min > 0 && s.speed > 0 ? round(s.min / 60 * s.speed, 3) : ''
+        const km = cardio && kmOf(s) > 0 ? round(kmOf(s), 3) : ''
         rows.push([
           when, w.name || '', duration, nameOf(e.id, S), order, type,
           cardio ? '' : blank(round(s.w)), cardio ? '' : blank(s.r), blank(s.rpe), s.rir ?? '', blank(secs), km,

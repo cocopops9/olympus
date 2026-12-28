@@ -5,6 +5,7 @@
 // sets are what was lifted and stay as they are.
 import { buildSets, applyIntensifierPlan, modeOf } from './history.js'
 import { isWarmupRow } from './workout-model.js'
+import { kmOf, loggedByDistance } from './cardio-distance.js'
 import { buildPlannedEntry, plannedConfigOf, builtOutOfProgression } from './session-start.js'
 import { defaultIncrement, weightIncrement } from './progression.js'
 import { dropGrid } from './plates.js'
@@ -13,7 +14,7 @@ import { markSuggested } from './suggested.js'
 import { cleanGym, activeGym, sessionPast } from './gyms.js'
 
 // The fields of a row that say what is lifted (lib/suggested.js FIELDS): the ones a new gym moves.
-const VALUES = ['w', 'r', 'sec', 'min', 'speed', 'incline']
+const VALUES = ['w', 'r', 'sec', 'min', 'speed', 'km', 'incline']
 
 /**
  * `current` with each row not done taking the numbers of the row at the same place in `fresh`:
@@ -36,6 +37,8 @@ export function refillUndone(current, fresh) {
       next[f] = from[f]
     }
     if (!changed) return row
+    // The new numbers come by speed: the row's distance is worked out again, not left over.
+    if (loggedByDistance(row) && !loggedByDistance(from) && 'speed' in from) next.km = kmOf({ min: next.min, speed: next.speed })
     delete next.weightOrigin
     return markSuggested([next])[0]
   })

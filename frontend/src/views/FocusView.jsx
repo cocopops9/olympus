@@ -16,7 +16,9 @@ import {
   setDropAt, setSideClusterAt, setSideDropAt, setSideField,
 } from '../lib/workout-model.js'
 import { tapIncrement, stepWeight } from '../lib/progression.js'
-import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
+import { speedUnitOf, fromSpeed, shownSpeed, distanceLabel, toDistance, fromDistance } from '../lib/speed.js'
+import { kmOf, loggedByDistance } from '../lib/cardio-distance.js'
+import CardioMeasure from '../components/CardioMeasure.jsx'
 import { isIntervals } from '../lib/intervals.js'
 import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet } from '../sheets.jsx'
 import { baseWeightFor, inventoryFor, loadKindFor, rowLoad, onBar } from '../lib/plates.js'
@@ -134,6 +136,9 @@ export default function FocusView({
   const locked = !set.done && setIdx > firstOpenSet
   const readOnly = set.done || locked
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
+  // Logged by speed or by distance (lib/cardio-distance.js). An interval run is planned by speed.
+  const measured = mode === 'cardio' && !isSport(ex) && !isIntervals(entry.target)
+  const byDistance = measured && entry.sets.some(loggedByDistance)
   const effort = effortOf(S)
   const effortField = EFFORT[effort]?.f
   const effortValue = effortField ? set[effortField] ?? null : null
@@ -324,16 +329,21 @@ export default function FocusView({
       <div data-testid="focus-set" className={'focus-set' + (set.done ? ' complete' : '') + (locked ? ' locked' : '')}>
         {isSideSet(set) ? <div className="focus-sides">{sideFields('L')}{sideFields('R')}</div> : <>
           {mode === 'cardio' ? <>
+            {measured && <CardioMeasure byDistance={byDistance}
+              onChange={convert => entry.sets.forEach((_, i) => onMutateSet(i, convert))} />}
             {/* An interval run's segment can be half a minute, and is started like a hold: the
                 countdown beeps when the speed is to change (lib/intervals.js). */}
             <Stepper label={t('Duration (min)')} ariaLabel="duration" clock value={set.min || 0} step={isIntervals(entry.target) ? 0.5 : 1} decimal={isIntervals(entry.target)} disabled={readOnly}
               onChange={value => onField(setIdx, 'min', value)} />
             {isIntervals(entry.target) && <Button icon="play" aria-label={t('Start set')} disabled={readOnly || busy}
               onClick={() => onStartTimed(setIdx, onProgress)}>{t('Start')}</Button>}
-            {/* Stored in km/h, shown and typed in the profile's speed unit, as on every other
+            {/* Stored metric, shown and typed in the profile's speed unit, as on every other
                 cardio input (lib/speed.js). */}
-            {!isSport(ex) && <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} ariaLabel="speed" value={toSpeed(set.speed || 0, speedUnit)} step={0.5} disabled={readOnly}
-              onChange={value => onField(setIdx, 'speed', fromSpeed(value, speedUnit))} />}
+            {!isSport(ex) && (byDistance
+              ? <Stepper label={t('Distance ({0})', distanceLabel(speedUnit))} ariaLabel="distance" value={toDistance(kmOf(set), speedUnit)} step={0.1} disabled={readOnly}
+                onChange={value => onField(setIdx, 'km', fromDistance(value, speedUnit))} />
+              : <Stepper label={speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)')} ariaLabel="speed" value={shownSpeed(set.speed, speedUnit)} step={0.5} disabled={readOnly}
+                onChange={value => onField(setIdx, 'speed', fromSpeed(value, speedUnit))} />)}
             {/* The treadmill's grade, where the exercise has one (lib/incline.js). */}
             {(inclineFits(ex) || entry.sets.some(hasIncline)) && <Stepper label={t('Incline (%)')} ariaLabel="incline" value={set.incline || 0} step={INCLINE_STEP} max={INCLINE_MAX} disabled={readOnly}
               onChange={value => onField(setIdx, 'incline', clampIncline(value))} />}

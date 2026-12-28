@@ -7,6 +7,7 @@
 // and whether it was done on a machine indoors (`trainer`). Strava shows the duration and the
 // distance itself, so the description carries what it cannot: the exercises and their sets.
 import { workoutText } from './workout-text.js'
+import { kmOf } from './cardio-distance.js'
 import { modeForEntry, hasCompletedWork, isWarmupRow } from './workout-model.js'
 
 // Strava's sport types (developers.strava.com, SportType). Anything else goes as "Workout"; the
@@ -75,14 +76,13 @@ export function sportTypeOf(w) {
   return type === 'Workout' ? { sport_type: type } : { sport_type: type, trainer: true }
 }
 
-/** Metres covered on the cardio sets (minutes × speed, speed kept in km/h: lib/speed.js). */
+/** Metres covered on the cardio sets (lib/cardio-distance.js). */
 export function distanceOf(w) {
   let km = 0
   for (const e of worked(w)) {
     for (const s of e.sets || []) {
       if (!hasCompletedWork(s) || isWarmupRow(s)) continue
-      const min = Number(s.min), speed = Number(s.speed)
-      if (min > 0 && speed > 0) km += (min / 60) * speed
+      km += kmOf(s)
     }
   }
   return Math.round(km * 1000)
