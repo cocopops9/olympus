@@ -4074,4 +4074,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram gönderilerinde bağlantılara dokunulamaz: uygulamaya resimdeki adres ve QR koduyla ulaşılır.",
   "Distance": "Mesafe",
   "Distance ({0})": "Mesafe ({0})",
+  "Open in Instagram Stories": "Instagram Hikâyelerinde aç",
+  "Post on Instagram": "Instagram’da paylaş",
+  "Other apps": "Diğer uygulamalar",
 }

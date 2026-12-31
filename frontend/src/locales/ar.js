@@ -4129,4 +4129,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "لا يمكن النقر على الروابط في منشورات Instagram: يصل الناس إلى التطبيق من العنوان ورمز QR على الصورة.",
   "Distance": "المسافة",
   "Distance ({0})": "المسافة ({0})",
+  "Open in Instagram Stories": "فتح في قصص Instagram",
+  "Post on Instagram": "النشر على Instagram",
+  "Other apps": "تطبيقات أخرى",
 }

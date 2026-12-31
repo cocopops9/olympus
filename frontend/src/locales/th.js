@@ -4085,4 +4085,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "ลิงก์ในโพสต์ Instagram แตะไม่ได้: ผู้คนเข้าถึงแอปได้จากที่อยู่และคิวอาร์โค้ดบนรูป",
   "Distance": "ระยะทาง",
   "Distance ({0})": "ระยะทาง ({0})",
+  "Open in Instagram Stories": "เปิดในสตอรี่ Instagram",
+  "Post on Instagram": "โพสต์บน Instagram",
+  "Other apps": "แอปอื่น",
 }

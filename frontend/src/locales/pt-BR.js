@@ -3126,4 +3126,7 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Nos posts do Instagram não dá para tocar em links: as pessoas chegam ao app pelo endereço e pelo código QR da imagem.",
   "Distance": "Distância",
   "Distance ({0})": "Distância ({0})",
+  "Open in Instagram Stories": "Abrir nos Stories do Instagram",
+  "Post on Instagram": "Postar no Instagram",
+  "Other apps": "Outros apps",
 }

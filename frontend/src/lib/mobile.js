@@ -256,12 +256,17 @@ export async function shareExport(json, filename) {
   await Share.share({ title: filename, url: w.uri })
 }
 
-// The same for a binary export — the backup with photos and videos (lib/backup-media.js). The
-// file crosses the native bridge as base64 in 3 MB pieces, never as one string the size of the
-// whole zip, which could be a few hundred MB. `text` goes with the file to the apps that take one.
-export async function shareExportBlob(blob, filename, { text } = {}) {
+// Instagram's story or post editor, opened with the picture already in it (InstagramPlugin.java).
+// Throws where that cannot be done: no Instagram, or a version whose editors are not recognised.
+export async function shareToInstagram(blob, filename, { story }) {
+  const uri = await cacheBlob(blob, filename)
+  const { registerPlugin } = await import('@capacitor/core')
+  await registerPlugin('Instagram').share({ uri, story })
+}
+
+// A blob written to a temp file another app can be handed; resolves to its file:// address.
+async function cacheBlob(blob, filename) {
   const { Filesystem, Directory } = await import('@capacitor/filesystem')
-  const { Share } = await import('@capacitor/share')
   const { toBase64 } = await import('./media-store-fs.js')
   const CHUNK = 3 * 1024 * 1024
   for (let o = 0; o < blob.size || o === 0; o += CHUNK) {
@@ -271,6 +276,15 @@ export async function shareExportBlob(blob, filename, { text } = {}) {
     if (!blob.size) break
   }
   const { uri } = await Filesystem.getUri({ path: filename, directory: Directory.Cache })
+  return uri
+}
+
+// The same for a binary export — the backup with photos and videos (lib/backup-media.js). The
+// file crosses the native bridge as base64 in 3 MB pieces, never as one string the size of the
+// whole zip, which could be a few hundred MB. `text` goes with the file to the apps that take one.
+export async function shareExportBlob(blob, filename, { text } = {}) {
+  const { Share } = await import('@capacitor/share')
+  const uri = await cacheBlob(blob, filename)
   await Share.share({ title: filename, url: uri, ...(text ? { text } : {}) })
 }
 

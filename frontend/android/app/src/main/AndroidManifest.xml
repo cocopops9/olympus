@@ -120,8 +120,10 @@
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
 
-    <!-- Whether the Health Connect app is there, on Android 13 and lower. -->
+    <!-- Whether the Health Connect app is there, on Android 13 and lower, and Instagram. -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- The workout picture opens Instagram's own editors (InstagramPlugin). -->
+        <package android:name="com.instagram.android" />
     </queries>
 </manifest>
