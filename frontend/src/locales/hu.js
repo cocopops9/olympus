@@ -4077,4 +4077,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Az Instagram-bejegyzésekben a linkekre nem lehet koppintani: az apphoz a képen lévő cím és QR-kód vezet.",
   "Distance": "Távolság",
   "Distance ({0})": "Távolság ({0})",
+  "Open in Instagram Stories": "Megnyitás az Instagram-történetekben",
+  "Post on Instagram": "Közzététel az Instagramon",
+  "Other apps": "Más alkalmazások",
 }

@@ -4067,4 +4067,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram 貼文中的連結無法點按：大家可以透過圖片上的網址和 QR 碼找到應用程式。",
   "Distance": "距離",
   "Distance ({0})": "距離 ({0})",
+  "Open in Instagram Stories": "在 Instagram 限時動態中開啟",
+  "Post on Instagram": "發佈到 Instagram",
+  "Other apps": "其他應用程式",
 }

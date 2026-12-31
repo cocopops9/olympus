@@ -2,6 +2,10 @@
 // (lib/workout-card.js lays it out and paints it). One sheet for every way in: the finish screen,
 // the workout's details and the story medals.
 //
+// The Android app opens Instagram's story or post editor itself, with the picture drawn for that
+// shape: from the system share sheet either shape can go to either editor, and then has to be
+// resized by hand. "Other apps" keeps the share sheet for everything else.
+//
 // Instagram takes a picture from another app but no link with it: the only tappable link in a
 // story is its own Link sticker, which the person adds. So the way to the install page travels
 // three ways: printed on the picture with a QR code, on the clipboard ready for the sticker, and
@@ -10,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { MOBILE, shareExportBlob } from '../lib/mobile.js'
+import { MOBILE, isAndroid, shareExportBlob, shareToInstagram } from '../lib/mobile.js'
 import { copyText } from '../lib/clipboard.js'
 import { atticMonthFor } from '../lib/greek-months.js'
 import { nameOfEntry } from '../lib/auto-post.js'
@@ -39,6 +43,8 @@ function ShareWorkout({ w, close }) {
   const [img, setImg] = useState(null)
   const [busy, setBusy] = useState(false)
   const shown = useRef(null)
+  const [android, setAndroid] = useState(false)
+  useEffect(() => { isAndroid().then(setAndroid) }, [])
   useEffect(() => {
     let alive = true
     setImg(prev => prev && { ...prev, blob: null, failed: false })
@@ -56,11 +62,17 @@ function ShareWorkout({ w, close }) {
   useEffect(() => () => { if (shown.current) URL.revokeObjectURL(shown.current) }, [])
 
   const copyLink = async () => toast(await copyText(INSTALL_URL) ? t('Copied') : t('Could not copy'))
-  const share = async () => {
+  const share = async ({ instagram = false } = {}) => {
     setBusy(true)
     // Not awaited: the browser's share sheet has to open within the tap that asked for it.
     copyText(INSTALL_URL)
-    const how = await sharePicture(img.blob, 'olympus-workout-' + (workoutDay(w) || todayISO()) + '.png')
+    const name = 'olympus-workout-' + (workoutDay(w) || todayISO()) + '.png'
+    let how = null
+    if (instagram) {
+      // No Instagram on this phone: the share sheet below is the way.
+      how = await shareToInstagram(img.blob, name, { story: format === 'story' }).then(() => 'shared', () => null)
+    }
+    how = how || await sharePicture(img.blob, name)
     setBusy(false)
     if (how === 'cancelled') return
     if (how === 'failed') { toast(t('Could not share the image.')); return }
@@ -88,7 +100,15 @@ function ShareWorkout({ w, close }) {
     <p className="small muted share-hint">{format === 'story'
       ? t('The link is copied when you share. To make it tappable in your story, add Instagram’s Link sticker and paste it.')
       : t('Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.')}</p>
-    <Button variant="primary" icon="share" disabled={!img?.blob || busy} onClick={share}>{t('Share')}</Button>
+    {android
+      ? <>
+        <Button variant="primary" icon="camera" disabled={!img?.blob || busy} onClick={() => share({ instagram: true })}>
+          {format === 'story' ? t('Open in Instagram Stories') : t('Post on Instagram')}
+        </Button>
+        <div style={{ height: 8 }} />
+        <Button icon="share" disabled={!img?.blob || busy} onClick={() => share()}>{t('Other apps')}</Button>
+      </>
+      : <Button variant="primary" icon="share" disabled={!img?.blob || busy} onClick={() => share()}>{t('Share')}</Button>}
   </>
 }
 

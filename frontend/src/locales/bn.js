@@ -4153,4 +4153,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram পোস্টে লিংকে ট্যাপ করা যায় না: ছবির ঠিকানা ও QR কোড থেকে সবাই অ্যাপে পৌঁছায়।",
   "Distance": "দূরত্ব",
   "Distance ({0})": "দূরত্ব ({0})",
+  "Open in Instagram Stories": "Instagram স্টোরিতে খুলুন",
+  "Post on Instagram": "Instagram-এ পোস্ট করুন",
+  "Other apps": "অন্যান্য অ্যাপ",
 }

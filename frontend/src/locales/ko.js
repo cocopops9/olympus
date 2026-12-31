@@ -4074,4 +4074,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Instagram 게시물의 링크는 누를 수 없어요. 사진에 있는 주소와 QR 코드로 앱을 찾을 수 있어요.",
   "Distance": "거리",
   "Distance ({0})": "거리 ({0})",
+  "Open in Instagram Stories": "Instagram 스토리에서 열기",
+  "Post on Instagram": "Instagram에 게시",
+  "Other apps": "다른 앱",
 }

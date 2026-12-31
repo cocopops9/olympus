@@ -4071,4 +4071,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "У дописах Instagram посилання не натискаються: до застосунку ведуть адреса та QR-код на зображенні.",
   "Distance": "Дистанція",
   "Distance ({0})": "Дистанція ({0})",
+  "Open in Instagram Stories": "Відкрити в історіях Instagram",
+  "Post on Instagram": "Опублікувати в Instagram",
+  "Other apps": "Інші застосунки",
 }

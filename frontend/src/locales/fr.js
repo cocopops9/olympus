@@ -4074,4 +4074,7 @@ export default {
   "Links in Instagram posts can’t be tapped: people reach the app from the address and the QR code on the picture.": "Dans les publications Instagram, les liens ne sont pas cliquables : on accède à l’app par l’adresse et le code QR de l’image.",
   "Distance": "Distance",
   "Distance ({0})": "Distance ({0})",
+  "Open in Instagram Stories": "Ouvrir dans les stories Instagram",
+  "Post on Instagram": "Publier sur Instagram",
+  "Other apps": "Autres applis",
 }
